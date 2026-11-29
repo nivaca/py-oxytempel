@@ -16,7 +16,9 @@
 - La instalación con straight.el, en el README, la guía y la hoja de
   referencia: una receta de `use-package` que toma del repositorio
   `elisp/oxytempel.el` y `oxytempel.py`, de modo que XPath funciona y el
-  clon sirve también de línea de órdenes.
+  clon sirve también de línea de órdenes.  Carga oxytempel con el primer
+  búfer XML (`:hook (nxml-mode . oxytempel-mode)`), que tiene igual sus
+  teclas.
 - El README dice que el archivo de preferencias de Oxygen se puede
   convertir tal cual, sin exportar.
 

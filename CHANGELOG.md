@@ -15,7 +15,9 @@
 - Installing with straight.el, in the README, the guide and the
   cheatsheet: a `use-package` recipe that takes `elisp/oxytempel.el` and
   `oxytempel.py` from the repository, so XPath works and the clone also
-  serves as the command line.
+  serves as the command line.  It loads oxytempel with the first XML
+  buffer (`:hook (nxml-mode . oxytempel-mode)`), whose keys are bound all
+  the same.
 - The README says that Oxygen's settings file can be converted as it is,
   with no export.
 
