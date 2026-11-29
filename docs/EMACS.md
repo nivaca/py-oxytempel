@@ -36,7 +36,8 @@ calls it to evaluate XPath.
 **With straight.el.**  If Emacs packages are managed with
 [straight.el](https://github.com/radian-software/straight.el), this form
 in the init file installs oxytempel from its repository, and Tempel with
-it, and turns the mode on:
+it.  oxytempel is loaded, and its mode turned on, when the first XML file
+is opened, not at startup:
 
 ```elisp
 (use-package tempel
@@ -45,9 +46,14 @@ it, and turns the mode on:
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel"
              :files ("elisp/oxytempel.el" "oxytempel.py"))
-  :demand t                 ; on before any file is opened
-  :config (oxytempel-mode 1))
+  :hook (nxml-mode . oxytempel-mode))   ; with the first XML file
 ```
+
+The keys of section 7 are bound in that first XML buffer too.  Templates
+of no particular type (offered in every mode) are only there after the
+first XML file of the session; to have them from the start, write
+`:demand t` and `:config (oxytempel-mode 1)` in place of the `:hook`
+line.
 
 The `:files` line matters: the repository keeps `oxytempel.el` in the
 folder `elisp/`, which straight.el would not look in, and it brings
@@ -146,7 +152,7 @@ had a shortcut in Oxygen (section 7).  If `oxygen.eld` is not in
 
 With straight.el, put it in the `:custom` of the `use-package` form,
 `(oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")`, which is set
-before `:config` turns the mode on.
+before the mode is first turned on.
 
 Tempel itself has no keys to insert a template; one binds them.  A usual
 configuration, with `use-package` and straight.el (without straight.el,
@@ -164,9 +170,8 @@ leave out the `:straight` lines):
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel"
              :files ("elisp/oxytempel.el" "oxytempel.py"))
-  :demand t                 ; on before any file is opened
-  :custom (oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")
-  :config (oxytempel-mode 1))
+  :hook (nxml-mode . oxytempel-mode)    ; with the first XML file
+  :custom (oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld"))
 ```
 
 The keys `M-+` and `M-*` are only a suggestion, the ones Tempel's README

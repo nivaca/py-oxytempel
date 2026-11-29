@@ -31,13 +31,12 @@ Con straight.el, en el archivo de inicio (\texttt{oxygen.eld} se hace en la pág
 \ind :straight (:host github\\
 \ind\ind :repo "nivaca/py-oxytempel"\\
 \ind\ind :files ("elisp/oxytempel.el" "oxytempel.py"))\\
-\ind :demand t\\
+\ind :hook (nxml-mode . oxytempel-mode)\\
 \ind :custom (oxytempel-templates-file\\
-\ind\ind "\textasciitilde/emacs/oxygen.eld")\\
-\ind :config (oxytempel-mode 1))
+\ind\ind "\textasciitilde/emacs/oxygen.eld"))
 \end{block}
 \texttt{:files} hace falta (el \texttt{.el} está en \texttt{elisp/}, y el \texttt{.py} va a su lado);
-\texttt{:demand t} enciende el modo antes de abrir archivos; \texttt{:custom}, solo si el archivo no está
+\texttt{:hook}: se carga y se enciende con el primer archivo XML (las plantillas sin tipo, desde entonces); \texttt{:custom}, solo si el archivo no está
 en \cmd{user-emacs-directory}. Actualizar: \kbd{M-x straight-pull-package RET oxytempel}, y reiniciar.
 Sin straight.el: \cmd{(require 'oxytempel)} \cmd{(oxytempel-mode 1)}.
 

@@ -170,8 +170,9 @@ archivo de preferencias tal cual, y se corre:
 Con straight.el, la parte de Emacs se instala desde el repositorio con
 una receta que nombra los archivos, porque `oxytempel.el` está en
 `elisp/`: `(:host github :repo "nivaca/py-oxytempel" :files
-("elisp/oxytempel.el" "oxytempel.py"))`, con `:demand t` para que el modo
-esté encendido antes de abrir archivos; el clon sirve también de línea de
+("elisp/oxytempel.el" "oxytempel.py"))`, con `:hook (nxml-mode .
+oxytempel-mode)`, que lo carga y enciende el modo con el primer búfer XML
+(las teclas quedan también en ese búfer); el clon sirve también de línea de
 órdenes.  Sin straight.el basta con `(require 'oxytempel)` y
 `(oxytempel-mode 1)`.  Las opciones están en el grupo `oxytempel` de
 `customize`: el archivo de plantillas (`oxytempel-templates-file`), el

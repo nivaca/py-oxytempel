@@ -182,11 +182,17 @@ with `:files ("elisp/oxytempel.el" "oxytempel.py")` solves it, and brings
 the Python file beside the Lisp one, where `oxytempel.el` looks for it;
 `oxytempel.py` finds its data through the link, because it resolves its
 own path.  I tried the recipe in an Emacs without configuration, with a
-straight.el directory of its own: the mode is on at startup, the key of a
-template is there in the first XML file, and XPath works.  The recipe
-first had `:after tempel`, which looked natural, but Tempel is loaded
-late, at the first key that uses it, and the files opened before would
-have had no keys; `:demand t` is what is needed.
+straight.el directory of its own, and then with my own configuration.
+The recipe first had `:after tempel`, which looked natural, but Tempel is
+loaded late, at the first key that uses it, and the files opened before
+would have had no keys.  `:demand t` fixed that by loading oxytempel at
+startup, which is more than needed: the templates are for XML, so the
+recipe now loads it with the first XML buffer,
+`:hook (nxml-mode . oxytempel-mode)`.  The keys are bound in that same
+buffer, because the mode adds its function to
+`after-change-major-mode-hook`, which Emacs runs after `nxml-mode-hook`;
+the test showed it.  The price is small: a template of no type is offered
+only after the first XML file.
 
 Testing
 -------

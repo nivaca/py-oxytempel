@@ -43,8 +43,7 @@ parte de Emacs desde el repositorio, y Tempel con ella:
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel"
              :files ("elisp/oxytempel.el" "oxytempel.py"))
-  :demand t                 ; activo antes de abrir archivos
-  :config (oxytempel-mode 1))
+  :hook (nxml-mode . oxytempel-mode))   ; con el primer archivo XML
 ```
 
 La receta toma también `oxytempel.py`, junto a `oxytempel.el`, de modo

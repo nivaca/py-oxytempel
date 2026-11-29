@@ -36,7 +36,8 @@ para evaluar XPath.
 **Con straight.el.**  Si los paquetes de Emacs se manejan con
 [straight.el](https://github.com/radian-software/straight.el), esta forma
 en el archivo de inicio instala oxytempel desde su repositorio, y Tempel
-con él, y enciende el modo:
+con él.  oxytempel se carga, y su modo se enciende, al abrir el primer
+archivo XML, no al arrancar:
 
 ```elisp
 (use-package tempel
@@ -45,9 +46,14 @@ con él, y enciende el modo:
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel"
              :files ("elisp/oxytempel.el" "oxytempel.py"))
-  :demand t                 ; activo antes de abrir archivos
-  :config (oxytempel-mode 1))
+  :hook (nxml-mode . oxytempel-mode))   ; con el primer archivo XML
 ```
+
+Las teclas de la sección 7 quedan también en ese primer búfer XML.  Las
+plantillas sin tipo (que se ofrecen en cualquier modo) solo aparecen
+después del primer archivo XML de la sesión; para tenerlas desde el
+arranque, se escriben `:demand t` y `:config (oxytempel-mode 1)` en lugar
+de la línea `:hook`.
 
 La línea `:files` importa: el repositorio guarda `oxytempel.el` en la
 carpeta `elisp/`, donde straight.el no buscaría, y ella pone
@@ -149,7 +155,7 @@ encender el modo:
 
 Con straight.el, va en el `:custom` de la forma `use-package`,
 `(oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")`, que se fija
-antes de que `:config` encienda el modo.
+antes de que el modo se encienda por primera vez.
 
 Tempel no trae teclas para insertar plantillas; las pone uno.  Una
 configuración corriente, con `use-package` y straight.el (sin
@@ -167,9 +173,8 @@ straight.el, se quitan las líneas `:straight`):
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel"
              :files ("elisp/oxytempel.el" "oxytempel.py"))
-  :demand t                 ; activo antes de abrir archivos
-  :custom (oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")
-  :config (oxytempel-mode 1))
+  :hook (nxml-mode . oxytempel-mode)    ; con el primer archivo XML
+  :custom (oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld"))
 ```
 
 `M-+` y `M-*` son solo una sugerencia, las del README de Tempel; sirve
