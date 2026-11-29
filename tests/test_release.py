@@ -27,11 +27,18 @@ class Versions(unittest.TestCase):
         found = release.versions()
         self.assertEqual(len(set(found.values())), 1, found)
 
+    @unittest.skipUnless(shutil.which("gpg"), "gpg is not installed")
     def test_pinned_key_is_the_published_one(self):
         key = release.signing_key()
         self.assertRegex(key, r"^[0-9A-F]{40}$")
-        out = subprocess.run(["gpg", "--batch", "--with-colons", "--show-keys", str(ROOT / release.PUBLIC_KEY)],
-                             capture_output=True, text=True, check=True).stdout
+        # en un GNUPGHOME temporal: dentro de rpmbuild no hay ~/.gnupg
+        with tempfile.TemporaryDirectory() as home:
+            Path(home).chmod(0o700)
+            env = sign_release.bare_env(home)
+            out = subprocess.run(["gpg", "--batch", "--with-colons", "--show-keys",
+                                  str(ROOT / release.PUBLIC_KEY)], env=env, capture_output=True, text=True,
+                                 check=True).stdout
+            subprocess.run(["gpgconf", "--kill", "all"], env=env, capture_output=True)
         self.assertIn(f"fpr:::::::::{key}:", out)
 
     def test_changelog_has_the_version(self):
