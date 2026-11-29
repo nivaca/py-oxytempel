@@ -4,6 +4,12 @@
 
 ## 0.1.2
 
+- Fixed: the `${xpath_eval(...)}` templates gave an empty value in every
+  buffer that visits a file.  Emacs then passes the file as base URI, and
+  `oxytempel.py` assigned it in a way that saxonche 13 refuses
+  (`base_uri` is no longer writable; `set_base_uri` is used now).  The
+  bug was there since 0.1.0; the tests used buffers without a file, and
+  now one has a file.
 - The Emacs Lisp file is now in `lisp/` (it was in `elisp/`), where
   straight.el and package.el look by themselves.  The straight.el recipe
   needs no `:files`: `(:host github :repo "nivaca/py-oxytempel")`.

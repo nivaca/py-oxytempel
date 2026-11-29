@@ -56,6 +56,7 @@ export HOME="$PWD/check-home"
 
 %changelog
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.2-1
+- Fix ${xpath_eval} in buffers that visit a file (saxonche 13)
 - lisp/ in place of elisp/: straight.el needs no :files; oxytempel.el finds
   oxytempel.py in straight.el's clone
 

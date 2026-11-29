@@ -989,7 +989,8 @@ def xpath_eval(document: str, expressions: list[str], base_uri: str | None = Non
         try:
             builder = proc.new_document_builder()
             if base_uri:
-                builder.base_uri = base_uri
+                # (en saxonche 13, base_uri ya no se puede asignar)
+                builder.set_base_uri(base_uri)
             doc = builder.parse_xml(xml_text=document)
         except Exception as e:  # noqa: BLE001 (Saxon lanza excepciones de todo tipo)
             msg = f"the document is not well-formed: {e}"

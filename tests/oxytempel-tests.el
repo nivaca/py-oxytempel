@@ -100,6 +100,17 @@ minibuffer prompts.  Return the paragraph, with | at point."
   ;; sin ${caret}: el cursor en el campo calculado, que conserva su valor
   (should (equal (oxytempel-tests-insert 'lb) "<p>uno <lb ed=\"#|A\"/> dos</p>")))
 
+(ert-deftest oxytempel-xpath-visiting-a-file ()
+  ;; un búfer con archivo manda --base-uri: el XPath debe seguir funcionando
+  (with-temp-buffer
+    (insert oxytempel-tests-doc)
+    (setq buffer-file-name "/tmp/una carpeta/doc.xml")
+    (unwind-protect
+        (should (equal (oxytempel--xpath-batch '("base-uri(/)" "string(//witness[1]/@xml:id)"))
+                       '(("base-uri(/)" . "file:///tmp/una%20carpeta/doc.xml")
+                         ("string(//witness[1]/@xml:id)" . "A"))))
+      (setq buffer-file-name nil))))
+
 (ert-deftest oxytempel-xpath-fixed ()
   (let ((oxytempel-xpath-editable nil))
     (should (equal (oxytempel-tests-insert 'lb) "<p>uno <lb ed=\"#A\"/>| dos</p>"))))

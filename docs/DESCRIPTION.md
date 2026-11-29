@@ -215,22 +215,32 @@ there is none.  Three ERT tests build each of these layouts in a
 temporary folder, links included.  The recipe is now only
 `(:host github :repo "nivaca/py-oxytempel")`.
 
+Trying that recipe with a real file, not a scratch buffer, showed an
+older fault, there since the first version: every `${xpath_eval(...)}`
+came out empty.  For a buffer that visits a file, Emacs passes the file
+as the document's base URI, and `oxytempel.py` set it on Saxon's
+document builder as an attribute, which saxonche 13 no longer allows; the
+error was reported as a document "not well-formed", and the fields were
+left empty.  It now calls `set_base_uri`.  None of the tests had a buffer
+with a file, so none saw it; now one test of the command line and one of
+Emacs have one, and the Emacs one fails with the old code.
+
 Testing
 -------
 
-There are 64 tests in six files, which `tools/test.py` runs in parallel.
+There are 65 tests in six files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (15) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
 checks the names, the Lisp reader and writer, the sections, the round trip
 of the 365 templates, and the export of templates written by hand.
-`test_cli.py` (13) runs the commands as a program, and the XPath on TEI
+`test_cli.py` (14) runs the commands as a program, and the XPath on TEI
 documents with and without namespace and on broken ones.  `test_emacs.py`
-runs, in an Emacs without configuration, the 26 ERT tests of
+runs, in an Emacs without configuration, the 27 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor, the indentation, the questions, the keys, an
-id function that is not defined, and where `oxytempel.py` is found.  `test_docs.py` (10) checks the guides
+id function that is not defined, and where `oxytempel.py` is found, and XPath in a buffer that visits a file.  `test_docs.py` (10) checks the guides
 and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links

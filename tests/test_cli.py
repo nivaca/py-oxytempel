@@ -124,6 +124,13 @@ class XPath(unittest.TestCase):
     def test_expression_starting_with_dash(self):
         self.assertEqual(self.xpath("<r/>", "-1"), [{"value": "-1"}])
 
+    def test_base_uri(self):
+        # Emacs always gives --base-uri for a buffer that visits a file
+        uri = "file:///tmp/una%20carpeta/doc.xml"
+        done = run("xpath", "--base-uri", uri, "--", "base-uri(/)", "count(//witness)", stdin=TEI)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), [{"value": uri}, {"value": "3"}])
+
 
 if __name__ == "__main__":
     unittest.main()

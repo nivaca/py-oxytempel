@@ -4,6 +4,12 @@
 
 ## 0.1.2
 
+- Corregido: las plantillas con `${xpath_eval(...)}` daban un valor vacío
+  en todo búfer que visita un archivo.  Emacs pasa entonces el archivo
+  como URI base, y `oxytempel.py` lo asignaba de una manera que saxonche
+  13 rechaza (`base_uri` ya no se puede asignar; ahora se usa
+  `set_base_uri`).  El error venía desde 0.1.0; las pruebas usaban búferes
+  sin archivo, y ahora una tiene archivo.
 - El archivo de Emacs Lisp está ahora en `lisp/` (estaba en `elisp/`),
   donde straight.el y package.el buscan por sí solos.  La receta de
   straight.el no necesita `:files`: `(:host github :repo

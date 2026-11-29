@@ -124,7 +124,7 @@ se adjuntan firmados a cada versión.
 
 ## Validación
 
-Hay 64 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
+Hay 65 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -133,11 +133,14 @@ lector y el escritor de Lisp, las secciones, la ida y la vuelta de las 365
 plantillas y la exportación de plantillas escritas a mano.
 `test_cli.py` corre las órdenes como programa, y el XPath sobre
 documentos TEI, sin espacio de nombres y mal formados.  `test_emacs.py`
-corre, en un Emacs sin configuración, las 26 pruebas ERT de
+corre, en un Emacs sin configuración, las 27 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
 calculados, el lugar del cursor, la sangría, las preguntas, las teclas,
-una función de ids que no existe y dónde se encuentra `oxytempel.py`.  `test_docs.py` contrasta las guías y
+una función de ids que no existe y dónde se encuentra `oxytempel.py` y el XPath en un búfer que visita
+un archivo (un error que venía desde 0.1.0: con saxonche 13, el URI base
+del documento ya no se puede asignar como atributo, y esos valores
+salían vacíos).  `test_docs.py` contrasta las guías y
 las hojas de referencia con el código: que exista cada opción y función
 que nombran, que cada opción esté documentada, que las órdenes sean
 reales, que la receta de straight.el sea la sencilla y encuentre el
