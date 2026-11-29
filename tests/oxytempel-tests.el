@@ -17,6 +17,7 @@
 (require 'tempel)
 (require 'nxml-mode)
 (require 'oxytempel)
+(require 'cus-edit)
 
 (setq tempel-path (make-temp-name "/nonexistent/none")
       oxytempel-templates-file (getenv "OXYTEMPEL_ELD"))
@@ -119,6 +120,18 @@ minibuffer prompts.  Return the paragraph, with | at point."
   (let ((oxytempel-id-function (lambda () "fijo")))
     (should (equal (oxytempel-tests-insert 'xml-id-auto)
                    "<p>uno xml:id=\"fijo|\" dos</p>"))))
+
+(ert-deftest oxytempel-id-function-undefined ()
+  ;; un símbolo sin definir: id aleatorio, sin error
+  (let ((oxytempel-id-function 'oxytempel-tests-no-such-function)
+        (oxytempel--id-warned t))
+    (should (string-match-p "xml:id=\"[a-z][a-z0-9]\\{10\\}|\""
+                            (oxytempel-tests-insert 'xml-id-auto)))))
+
+(ert-deftest oxytempel-id-function-type ()
+  ;; the type accepts a symbol that is not a function yet
+  (should (widget-apply (widget-convert (get 'oxytempel-id-function 'custom-type))
+                        :match 'oxytempel-tests-no-such-function)))
 
 (ert-deftest oxytempel-random-id ()
   (dotimes (_ 20)

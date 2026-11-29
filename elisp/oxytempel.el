@@ -81,8 +81,12 @@ Oxygen's Ctrl+Alt+E becomes C-c C-y e.  nil binds nothing."
   :type '(choice (const :tag "No keys" nil) string))
 
 (defcustom oxytempel-id-function #'oxytempel-random-id
-  "Function that returns a new id for ${id}."
-  :type 'function)
+  "Function that returns a new id for ${id}.
+It may name a function that is defined later (in a file loaded after
+this one).  If it is still undefined when an id is needed,
+`oxytempel-random-id' is used instead, with a warning."
+  ;; el símbolo puede no ser función todavía: setopt no debe protestar
+  :type '(choice function (symbol :tag "Function defined later")))
 
 (defcustom oxytempel-xpath-editable t
   "Non-nil puts the result of ${xpath_eval(...)} in an editable field.
@@ -127,6 +131,21 @@ It begins with a letter, so it is a valid xml:id."
   (let ((chars "abcdefghijklmnopqrstuvwxyz0123456789"))
     (concat (string (aref chars (random 26)))
             (cl-loop repeat 10 concat (string (aref chars (random 36)))))))
+
+;; Para avisar una sola vez por sesión
+(defvar oxytempel--id-warned nil "Non-nil once the undefined id function was reported.")
+
+(defun oxytempel--new-id ()
+  "Return a new id from `oxytempel-id-function', or a random one."
+  (if (functionp oxytempel-id-function)
+      (funcall oxytempel-id-function)
+    ;; la función no existe (aún): se usa la propia y se avisa
+    (unless oxytempel--id-warned
+      (setq oxytempel--id-warned t)
+      (display-warning 'oxytempel
+                       (format "oxytempel-id-function `%S' is not defined; using oxytempel-random-id"
+                               oxytempel-id-function)))
+    (oxytempel-random-id)))
 
 (defun oxytempel--uuid ()
   "A random UUID (version 4)."
@@ -339,7 +358,7 @@ DEFAULT may name either a real or a shown value."
   (pcase elt
     (`(ox-nl . ,rest) (concat "\n" oxytempel--base (car rest)))
     ('(ox-sel) (oxytempel--take-selection))
-    ('(ox-id) (funcall oxytempel-id-function))
+    ('(ox-id) (oxytempel--new-id))
     (`(ox-xpath ,expr)
      (let ((value (oxytempel--xpath-value expr)))
        (if oxytempel-xpath-editable (list 'p value) value)))
