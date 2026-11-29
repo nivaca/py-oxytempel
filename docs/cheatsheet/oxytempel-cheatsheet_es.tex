@@ -1,0 +1,136 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+% Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
+% Hoja de referencia, en español.  La versión la pone tools/cheatsheet.py.
+\documentclass[10pt]{article}
+\usepackage[spanish,es-noshorthands]{babel}
+\input{mypreamble}
+\providecommand{\version}{}
+\hypersetup{pdftitle={py-oxytempel: hoja de referencia}}
+
+\begin{document}
+\header{Las plantillas de Oxygen en Emacs (Tempel)~-- hoja de referencia}{versión \version\quad
+  \href{https://github.com/nivaca/py-oxytempel}{github.com/nivaca/py-oxytempel}\quad
+  guía completa: docs/EMACS\_es.md}
+
+\begin{multicols}{3}
+
+\sect{Convertir}
+\begin{keys}
+\cmd{oxytempel list ARCHIVO} & qué plantillas son propias (\texttt{own}) y cuáles de Oxygen (\texttt{stock}) \\
+\cmd{oxytempel import ARCHIVO -o SAL.eld} & convierte las propias; con \cmd{--all}, también las de fábrica \\
+\cmd{oxytempel export A.eld... -o X.xml} & de vuelta a Oxygen; \cmd{--only-oxygen}: solo las que vinieron de allá \\
+\cmd{oxytempel install CARPETA} & copia \texttt{oxytempel.el} y \texttt{.py} a la carpeta \\
+\end{keys}
+Desde el código fuente: \cmd{python3 oxytempel.py} en lugar de \cmd{oxytempel}.
+
+\textbf{ARCHIVO} es lo que exporta Oxygen (\emph{Options > Preferences > Editor > Templates > Code
+Templates > Export}), o su archivo de preferencias, tal cual:
+\texttt{\footnotesize\textasciitilde/.com.oxygenxml/oxyOptionsSa29.0.xml}.
+
+\texttt{import} sobrescribe SAL: las plantillas propias de Tempel van en otro archivo.
+
+\sect{Configuración}
+\begin{block}
+(require 'oxytempel)\\
+(oxytempel-mode 1)
+\end{block}
+Tempel no trae teclas; por ejemplo:
+\begin{block}
+(keymap-global-set "M-+" \#'tempel-complete)\\
+(keymap-global-set "M-*" \#'tempel-insert)\\
+(keymap-set tempel-map "TAB" \#'tempel-next)\\
+(keymap-set tempel-map "S-TAB" \#'tempel-previous)
+\end{block}
+
+\sect{Insertar}
+\begin{keys}
+\kbd{M-x tempel-insert} & elige una plantilla de la lista \\
+\cmd{tempel-complete} & completa el nombre que está antes del cursor \\
+\cmd{tempel-expand} & inserta la plantilla cuyo nombre es la palabra antes del cursor \\
+\end{keys}
+Para envolver texto, se selecciona antes (\texttt{\$\{selection\}}).
+
+Plantillas XML: en \cmd{nxml-mode}. XSLT, XSD, Schematron: en \cmd{nxml-mode}, solo en archivos
+\texttt{.xsl}, \texttt{.xslt}, \texttt{.xsd}, \texttt{.sch}. Sin tipo: en todas partes. Desactivadas en
+Oxygen: nunca.
+
+Nombres: \texttt{cit quote q ref} $\to$ \texttt{cit-quote-q-ref}, \texttt{>>> app} $\to$ \texttt{app}.
+
+\columnbreak
+
+\sect{Dentro de una plantilla}
+\begin{keys}
+\kbd{M-\}} \kbd{M-down} (\kbd{TAB}) & campo siguiente (\cmd{tempel-next}) \\
+\kbd{M-\{} \kbd{M-up} (\kbd{S-TAB}) & campo anterior (\cmd{tempel-previous}) \\
+\kbd{M-<} \kbd{M->} & primer / último campo \\
+\kbd{M-k} & vacía el campo (\cmd{tempel-kill}) \\
+\kbd{M-RET} & termina (\cmd{tempel-done}) \\
+\kbd{ESC ESC ESC} & la quita (\cmd{tempel-abort}) \\
+\kbd{M-p} \kbd{M-n} & en una pregunta: respuestas anteriores \\
+\end{keys}
+El cursor empieza en \texttt{\$\{caret\}}; a los campos anteriores se vuelve con \cmd{tempel-previous}.
+
+\sect{Teclas de los atajos de Oxygen}
+\begin{keys}
+\kbd{C-c C-y} \textit{letra} & la plantilla cuyo atajo termina en esa letra: Ctrl+Alt+E $\to$ \kbd{C-c C-y e} \\
+\kbd{C-c C-y C-h} & las teclas de este búfer \\
+\kbd{C-h k C-c C-y e} & qué plantilla inserta una tecla \\
+\end{keys}
+Se asignan al arrancar el modo de un búfer, para las plantillas que valen allí: un búfer abierto antes
+de \cmd{oxytempel-mode} necesita \kbd{M-x revert-buffer}. Los atajos que terminan en \texttt{F12} u
+otra tecla especial no reciben ninguna.
+
+\sect{Variables de Oxygen}
+\begin{keys}[0.36]
+\texttt{\$\{caret\}} & \texttt{q}: donde queda el cursor \\
+\texttt{\$\{selection\}} & \texttt{(ox-sel)}: el texto seleccionado; una copia si se repite \\
+\texttt{\$\{id\}} & \texttt{(ox-id)}: un id nuevo, 11 letras y cifras \\
+\texttt{\$\{ask(...)\}} & \texttt{(ox-ask ...)}: una pregunta en el minibúfer \\
+\texttt{\$\{answer(@id)\}} & \texttt{(ox-answer "id")}: la respuesta dada antes \\
+\texttt{\$\{xpath\_eval(e)\}} & \texttt{(ox-xpath "e")}: calculado sobre el documento (Saxon), en un campo \\
+\texttt{\$\{date(patrón)\}} & \texttt{(ox-date "patrón")}: hoy, con el patrón de Java \\
+un salto de línea & \texttt{(ox-nl "  ")}: sangrado desde la línea de partida \\
+\texttt{\$\{user\}}, \texttt{\$\{cfn\}}, \texttt{\$\{env(X)\}}\dots & \texttt{(ox-var "...")}: se llenan; las desconocidas quedan vacías \\
+\end{keys}
+
+\columnbreak
+
+\sect{Opciones}
+{\footnotesize \kbd{M-x customize-group RET oxytempel}, o \cmd{setopt}. Todas empiezan por \cmd{oxytempel-}.}
+\begin{keys}[0.33]
+\cmd{-templates-file} & el archivo \texttt{.eld}; por omisión, \texttt{oxygen.eld} en \cmd{user-emacs-directory} \\
+\cmd{-key-prefix} & \texttt{"C-c C-y"}; nil: sin teclas \\
+\cmd{-start-at-caret} & t: empezar en \texttt{\$\{caret\}}; nil: en el primer campo \\
+\cmd{-xpath-editable} & t: el resultado de XPath en un campo; nil: texto fijo \\
+\cmd{-id-function} & hace los ids; puede definirse después \\
+\cmd{-python} & \texttt{"python3"} (3.14 o posterior) \\
+\cmd{-script} & \texttt{oxytempel.py} junto al \texttt{.el}; nil: la orden \cmd{oxytempel} \\
+\cmd{-type-extensions} & extensiones de archivo de cada tipo de editor de Oxygen \\
+\end{keys}
+
+\sect{Cambiar las plantillas}
+El archivo \texttt{.eld} se edita en Emacs; Tempel lo vuelve a leer cuando cambia. Si cambian en
+Oxygen: \texttt{import} otra vez (reemplaza el archivo; antes, \texttt{export} de lo editado).
+\begin{block}
+(ab-type-comment "<ab type=\textbackslash"comment\textbackslash">"\\
+\ind (ox-nl "  ") (ox-sel)\\
+\ind (ox-nl "") "</ab>"\\
+\ind :oxygen-name "ab type=comment"\\
+\ind :oxygen-type "text/xml")
+\end{block}
+
+\sect{Cuando algo falla}
+\begin{keys}
+no se ofrece una plantilla & revisar el modo (\kbd{C-h m}), la extensión y \kbd{C-h v tempel-path} \\
+\texttt{XPath failed} & \texttt{pip install saxonche}, o el documento no está bien formado \\
+\texttt{neither oxytempel.py nor\dots} & \texttt{oxytempel install} de nuevo, o fijar \cmd{oxytempel-script} \\
+\texttt{\$\{...\} is not supported} & una variable solo de Oxygen; queda vacía \\
+\texttt{No template with the shortcut} & la plantilla no vale en este modo \\
+\end{keys}
+
+\vfill
+{\scriptsize Necesita Emacs 29.1+, Tempel, Python 3.14+; saxonche para \texttt{\$\{xpath\_eval\}}.
+GPL-3.0-or-later. Nicolas Vaughan, \href{mailto:nicolasvaughan@proton.me}{nicolasvaughan@proton.me}\par}
+
+\end{multicols}
+\end{document}

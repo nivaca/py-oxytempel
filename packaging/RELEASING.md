@@ -11,6 +11,10 @@
 
    `tests/test_release.py` fails while the versions differ.
 
+   If the cheatsheets changed (`docs/cheatsheet/*.tex`, or the version),
+   rebuild them with `python3 tools/cheatsheet.py` (LuaLaTeX) and commit the
+   PDFs; `tools/release.py` refuses a PDF older than its LaTeX.
+
 2. Commit, then publish:
 
    ```bash
@@ -25,7 +29,8 @@
    (`tools/sign_release.py`); tags `vVERSION`, signed, and checks the tag
    (`git tag --verify`); pushes to GitHub (`origin`) and Codeberg
    (`codeberg`); and attaches the files, their signatures, `SHA256SUMS`,
-   its signature and `packaging/RPM-GPG-KEY-py-oxytempel` to the release
+   its signature, the two cheatsheet PDFs (signed too) and
+   `packaging/RPM-GPG-KEY-py-oxytempel` to the release
    on both. `--dry-run` only shows the commands.
 
    Everything is made in `build/release/` and `build/rpm/`; `build/release/`

@@ -3,7 +3,7 @@
 # RPM de py-oxytempel: packaging/build-rpm.sh lo construye.
 
 Name:           py-oxytempel
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Oxygen XML Editor code templates in Emacs (Tempel), and back
 License:        GPL-3.0-or-later
@@ -49,10 +49,15 @@ export HOME="$PWD/check-home"
 %files
 %license LICENSE
 %doc README.md README_es.md CHANGELOG.md CHANGELOG_es.md docs/DESCRIPTION.md docs/DESCRIPCIÓN_es.md docs/THIRD-PARTY.md docs/THIRD-PARTY_es.md
+%doc docs/EMACS.md docs/EMACS_es.md docs/cheatsheet/oxytempel-cheatsheet.pdf docs/cheatsheet/oxytempel-cheatsheet_es.pdf
 %{_bindir}/oxytempel
 %{_datadir}/%{name}/
 %{_emacs_sitelispdir}/oxytempel.el
 
 %changelog
+* Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.1-1
+- oxytempel-id-function may name a function defined later; a guide for Emacs
+  users, and a cheatsheet
+
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-1
 - First version

@@ -1,0 +1,353 @@
+Las plantillas de Oxygen en Emacs
+=================================
+
+*(English: [EMACS.md](EMACS.md). Un resumen de una página:
+[cheatsheet/oxytempel-cheatsheet_es.pdf](cheatsheet/oxytempel-cheatsheet_es.pdf).)*
+
+Esta guía es para quien tiene plantillas de código en Oxygen XML Editor y
+quiere usarlas en Emacs.  Va de la instalación al uso diario, y termina
+con qué hacer cuando algo no funciona.  Las plantillas las inserta
+[Tempel](https://github.com/minad/tempel); py-oxytempel las convierte y
+hace que se comporten como en Oxygen.
+
+
+1. Qué hace falta
+-----------------
+
+- Emacs 29.1 o posterior, con el paquete Tempel (de GNU ELPA o MELPA).
+- Python 3.14 o posterior.
+- saxonche (`pip install saxonche`), solo si alguna plantilla usa
+  `${xpath_eval(...)}`.  Sin él esas plantillas siguen funcionando, pero
+  la parte calculada queda vacía.
+
+Oxygen no tiene que estar en el computador donde corre Emacs: basta con
+su archivo de plantillas.
+
+
+2. Instalación
+--------------
+
+En Fedora, el RPM de la versión lo instala todo: la orden `oxytempel`, y
+`oxytempel.el` en el `site-lisp` de Emacs, donde Emacs lo encuentra sin
+más configuración.
+
+```sh
+sudo rpm --import RPM-GPG-KEY-py-oxytempel
+sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
+```
+
+En otros sistemas se descomprime el código fuente (`.zip` o `.tar.gz`) y
+se copian a una carpeta propia los dos archivos que Emacs necesita:
+
+```sh
+python3 oxytempel.py install ~/.emacs.d/lisp
+```
+
+Así quedan `oxytempel.el` y `oxytempel.py` uno junto al otro;
+`oxytempel.el` llama a `oxytempel.py` para evaluar XPath.  En las órdenes
+que siguen, donde dice `oxytempel` (la orden del RPM), escríbase
+`python3 oxytempel.py`.
+
+
+3. La conversión
+----------------
+
+Las plantillas se pueden sacar de Oxygen de dos maneras.
+
+**Exportarlas.**  En Oxygen, *Options > Preferences > Editor > Templates >
+Code Templates*, botón *Export*.  Eso escribe un archivo XML, por ejemplo
+`code templates.xml`.
+
+**Leer directamente el archivo de preferencias de Oxygen.**  Oxygen
+guarda sus preferencias, plantillas incluidas, en un solo archivo, y
+`oxytempel` lo lee tal cual.  En Linux es
+`~/.com.oxygenxml/oxyOptionsSa29.0.xml` (el número es la versión de
+Oxygen).  Sirve cuando las plantillas cambiaron después de la última
+exportación, porque no hay nada que exportar.  Si se cambió una plantilla
+con Oxygen todavía abierto, conviene cerrarlo antes, para que el archivo
+tenga el cambio.
+
+Luego se mira qué hay y se convierte:
+
+```sh
+oxytempel list ~/.com.oxygenxml/oxyOptionsSa29.0.xml
+oxytempel import ~/.com.oxygenxml/oxyOptionsSa29.0.xml -o ~/.emacs.d/oxygen.eld
+```
+
+`list` marca cada plantilla como propia (`own`) o como una de las que
+trae Oxygen (`stock`: 309, de XSLT, XSD, XQuery y demás).  `import`
+convierte solo las propias, salvo que se le dé `--all`.  El resultado,
+`oxygen.eld`, es un archivo de Tempel: datos de Emacs Lisp, una plantilla
+por lista, que se pueden leer y editar a mano.
+
+`import` sobrescribe el archivo que escribe.  Las plantillas de Tempel
+propias van en otro archivo (el `templates` o `tempel.eld` de siempre),
+nunca en `oxygen.eld`; si no, la siguiente importación las borra.
+
+
+4. La configuración de Emacs
+----------------------------
+
+Lo mínimo, en el archivo de inicio:
+
+```elisp
+(add-to-list 'load-path "~/.emacs.d/lisp")   ; no hace falta con el RPM
+(require 'oxytempel)
+(oxytempel-mode 1)
+```
+
+`oxytempel-mode` añade `oxygen.eld` a `tempel-path`, de modo que Tempel
+ofrece esas plantillas junto a las propias, y asigna teclas a las
+plantillas que tenían atajo en Oxygen (sección 7).  Si `oxygen.eld` no
+está en `user-emacs-directory`, hay que decir dónde está antes de
+encender el modo:
+
+```elisp
+(setopt oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")
+```
+
+Tempel no trae teclas para insertar plantillas; las pone uno.  Una
+configuración corriente, con `use-package`:
+
+```elisp
+(use-package tempel
+  :bind (("M-+" . tempel-complete)   ; completa el nombre junto al cursor
+         ("M-*" . tempel-insert)     ; elige de una lista
+         :map tempel-map
+         ("TAB" . tempel-next)       ; campo siguiente
+         ("S-TAB" . tempel-previous)))
+
+(use-package oxytempel
+  :after tempel
+  :config (oxytempel-mode 1))
+```
+
+`M-+` y `M-*` son solo una sugerencia, las del README de Tempel; sirve
+cualquier tecla libre.  Esta guía las nombra por su orden.
+
+
+5. Insertar una plantilla
+-------------------------
+
+Cada plantilla se ofrece solo donde corresponde.  Las de tipo XML, en
+`nxml-mode`; las de XSLT, XSD y Schematron, también en `nxml-mode`, pero
+solo en un archivo con su extensión (`.xsl` o `.xslt`, `.xsd`, `.sch`);
+las que no tienen tipo, en todas partes.  Las que estaban desactivadas en
+Oxygen se convierten, pero no se ofrecen nunca.
+
+Hay tres maneras de insertar una:
+
+- `M-x tempel-insert` muestra la lista de plantillas e inserta la
+  elegida.
+- `tempel-complete` completa el nombre escrito antes del cursor: se
+  escribe `cit`, se llama, y ofrece las plantillas cuyo nombre empieza
+  por `cit`.
+- `tempel-expand` inserta la plantilla cuyo nombre es exactamente la
+  palabra antes del cursor.  Suele ponerse en
+  `completion-at-point-functions`, para que lo haga TAB.
+
+Los nombres son los de Oxygen, vueltos palabras que se pueden escribir:
+en minúsculas, cada tramo de espacios y signos cambiado por un guion, y
+sin guiones en los extremos.  Así `cit quote q ref` es `cit-quote-q-ref`,
+y `>>> app` es `app`.  El nombre original se guarda en la plantilla
+(`:oxygen-name`), y su descripción de Oxygen, si la tenía, es el `:doc`
+de la plantilla.
+
+**Envolver texto.**  Se selecciona el texto (la región) y se inserta una
+plantilla que use `${selection}`: el texto queda donde estaba
+`${selection}`.  Si la plantilla usa `${selection}` más de una vez, el
+texto seleccionado se queda en el primer lugar y en los demás va una
+copia.  Sin selección, el lugar queda vacío.
+
+**Sangría.**  Una plantilla de varias líneas se sangra a partir de la
+línea donde se inserta, como en Oxygen: dentro de un `<div>` sangrado,
+cada línea de la plantilla empieza con la sangría de ese `<div>` más la
+suya.
+
+
+6. Dentro de una plantilla
+--------------------------
+
+Mientras se llena, la plantilla está *activa* y se puede ir por sus
+campos.  Las teclas son las de Tempel:
+
+| Tecla | Orden | Qué hace |
+|---|---|---|
+| `M-}` o `M-abajo` (TAB, si se asignó) | `tempel-next` | el campo siguiente |
+| `M-{` o `M-arriba` (S-TAB, si se asignó) | `tempel-previous` | el campo anterior |
+| `M-<` / `M->` | `tempel-beginning` / `tempel-end` | el primer / último campo |
+| `M-k` | `tempel-kill` | vacía el campo actual |
+| `M-RET` | `tempel-done` | termina la plantilla |
+| `ESC ESC ESC` | `tempel-abort` | quita la plantilla recién insertada |
+
+**El cursor.**  Oxygen deja el cursor en `${caret}`, y Emacs también.
+Los campos anteriores (un valor calculado con XPath, por ejemplo) siguen
+ahí, y `tempel-previous` vuelve a ellos.  Para que el cursor empiece en
+el primer campo, como hace Tempel, se pone `oxytempel-start-at-caret` en
+nil.
+
+**Preguntas.**  `${ask(...)}` se vuelve una pregunta en el minibúfer, que
+se hace al insertar la plantilla.  Si la pregunta trae una lista de
+valores, los ofrece con compleción y solo acepta esos (salvo en un
+*editable combo box*, que admite cualquier texto).  Una pregunta de tipo
+`url` lee un nombre de archivo; `relative_url` lo da relativo al archivo
+actual.  La respuesta de una pregunta con id, `${ask(..., @wit)}`, la
+reutiliza cada `${answer(@wit)}` de la plantilla, y se pregunta una sola
+vez.  Las respuestas se recuerdan: `M-p` en el minibúfer trae las
+anteriores.
+
+**XPath.**  `${xpath_eval(...)}` se calcula con Saxon sobre el documento
+entero antes de insertar nada.  Los nombres sin prefijo están en el
+espacio de nombres del elemento raíz, como en Oxygen, de modo que
+`//witness` encuentra los testigos de un documento TEI; el prefijo `tei:`
+también sirve, aunque el documento no lo declare.  El resultado queda en
+un campo: `tempel-next` lo acepta y sigue, y lo que se escriba lo
+reemplaza.  Para tenerlo como texto fijo, como en Oxygen, se pone
+`oxytempel-xpath-editable` en nil.
+
+**Ids y fechas.**  Cada `${id}` es un identificador nuevo de 11 letras y
+cifras, que empieza por letra y es por eso un `xml:id` válido.  Para
+hacerlos de otro modo se da una función propia (sección 8).
+`${date(...)}` escribe la fecha con el patrón de Java de Oxygen
+(`yyyy-MM-dd` es 2026-11-29).
+
+**Otras variables.**  Se llenan `${user}`, `${cfn}` (el nombre del
+archivo sin extensión), `${cfne}`, `${cf}`, `${cfu}`, `${cfd}`, `${uuid}`,
+`${timeStamp}` y `${env(NOMBRE)}`.  Cualquier otra queda vacía, con un
+mensaje en el área de eco.
+
+
+7. Teclas a partir de los atajos de Oxygen
+------------------------------------------
+
+Una plantilla que tenía atajo en Oxygen recibe una tecla bajo
+`oxytempel-key-prefix`, que es `C-c C-y`, seguido de la última letra del
+atajo, en minúscula.  Ctrl+Alt+E pasa a ser `C-c C-y e`, y
+Ctrl+Alt+Shift+I, `C-c C-y i`.  Las teclas de Oxygen no podían quedarse
+como estaban: en Emacs, Ctrl+B y Ctrl+E ya mueven el cursor.
+
+Las teclas se asignan cuando arranca el modo mayor de un búfer, y solo
+para las plantillas que valen en ese modo.  De ahí que:
+
+- Un búfer que ya estaba abierto cuando se encendió `oxytempel-mode`
+  todavía no tiene teclas; `M-x revert-buffer`, o volver a encender el
+  modo (`M-x nxml-mode`), las asigna.
+- `C-c C-y C-h` muestra las teclas del búfer actual, y `C-h k C-c C-y e`
+  dice qué plantilla inserta una tecla (la orden se llama
+  `oxytempel-insert-NOMBRE`).
+- Si dos atajos terminan en la misma letra, solo uno se queda con la
+  tecla.  La otra plantilla se sigue insertando por su nombre.
+- Un atajo que termina en una tecla de función u otra tecla especial
+  (`alt F12`, la tecla del menú contextual) no recibe tecla en Emacs.
+
+`oxytempel-key-prefix` acepta otro prefijo, o nil para no asignar
+ninguna tecla.  El cambio vale para los búferes cuyo modo arranque
+después.
+
+
+8. Opciones
+-----------
+
+Están todas en `M-x customize-group RET oxytempel`, o se ponen con
+`setopt` en el archivo de inicio.
+
+| Opción | Por omisión | Qué es |
+|---|---|---|
+| `oxytempel-templates-file` | `oxygen.eld` en `user-emacs-directory` | el archivo que escribe `oxytempel import` |
+| `oxytempel-key-prefix` | `"C-c C-y"` | el prefijo de las teclas; nil, ninguna |
+| `oxytempel-start-at-caret` | t | empezar en `${caret}`, no en el primer campo |
+| `oxytempel-xpath-editable` | t | poner el resultado de XPath en un campo editable |
+| `oxytempel-id-function` | `oxytempel-random-id` | la función que hace los ids |
+| `oxytempel-python` | `"python3"` | el Python que corre `oxytempel.py` |
+| `oxytempel-script` | `oxytempel.py` junto a `oxytempel.el`, si lo hay | si no, se usa la orden `oxytempel` |
+| `oxytempel-type-extensions` | xsl, xsd, sch, xpath | las extensiones de archivo de cada tipo de editor de Oxygen |
+
+`oxytempel-id-function` puede nombrar una función que se define después,
+en un archivo que se carga más tarde:
+
+```elisp
+(setopt oxytempel-id-function #'mi-id-nuevo)
+```
+
+Si la función sigue sin existir cuando hace falta un id, se usa la
+propia, y un aviso lo dice una vez.
+
+
+9. Cambiar las plantillas
+-------------------------
+
+`oxygen.eld` se edita en Emacs como cualquier archivo.  Tempel nota
+cuando cambia y lo vuelve a leer; no hay que reiniciar.  Cada plantilla
+tiene esta forma:
+
+```elisp
+(ab-type-comment "<ab type=\"comment\">"
+                 (ox-nl "  ") (ox-sel)
+                 (ox-nl "") "</ab>"
+                 :oxygen-name "ab type=comment"
+                 :oxygen-type "text/xml")
+```
+
+Primero va el nombre; luego cadenas, que se insertan tal cual, y
+elementos: `(ox-sel)` es `${selection}`, `(ox-nl "  ")` es un salto de
+línea con dos espacios más, `q` (que esta no tiene) es `${caret}`, y así
+los demás (la tabla del README los trae todos).  También sirven los
+elementos propios de Tempel (`p` para un campo, `r` para la región, y los
+otros).  Las propiedades del final guardan lo que Oxygen necesita para
+recuperar la plantilla.
+
+Si las plantillas cambian en Oxygen, se importan de nuevo (sección 3).
+Una importación reemplaza `oxygen.eld`, con lo editado a mano; para no
+perderlo, se exporta antes a Oxygen (sección 10).
+
+
+10. De vuelta a Oxygen
+----------------------
+
+```sh
+oxytempel export ~/.emacs.d/oxygen.eld -o vuelta.xml
+```
+
+y en Oxygen, *Options > Preferences > Editor > Templates > Code
+Templates*, botón *Import*.  Un archivo importado y sin cambios vuelve
+exactamente como era.  Se pueden dar varios archivos; las plantillas
+escritas a mano en Tempel también se convierten (sus campos pasan a
+`${ask}` y `${answer}`, `r` pasa a `${selection}`), y lo que no tiene
+equivalente en Oxygen se deja fuera, con un aviso.  `--only-oxygen` toma
+solo las plantillas que vinieron de Oxygen.
+
+
+11. Cuando algo no funciona
+---------------------------
+
+**No se ofrece una plantilla.**  Revísese el modo (`C-h m`): las
+plantillas XML se ofrecen solo en `nxml-mode`, y las de XSLT, XSD y
+Schematron solo en archivos con su extensión.  Revísese también que
+Tempel lea el archivo: `C-h v tempel-path` tiene que incluir
+`oxygen.eld`.  Las plantillas desactivadas en Oxygen no se ofrecen nunca.
+
+**"oxytempel: XPath failed: ..."**  Falta saxonche en el Python que
+nombra `oxytempel-python` (pruébese `python3 -c "import saxonche"`), o el
+documento no está bien formado (Saxon lee el búfer entero).  El mensaje
+dice la causa.
+
+**"oxytempel: neither oxytempel.py nor the oxytempel command found"**.
+No hay `oxytempel.py` junto a `oxytempel.el`, y la orden `oxytempel` no
+está en el `PATH`.  Hay que correr de nuevo `oxytempel.py install`, o
+fijar `oxytempel-script`.
+
+**"${...} is not supported in Emacs"**.  La plantilla usa una variable
+de Oxygen que fuera de Oxygen no significa nada (una del modo Author, por
+ejemplo).  Queda vacía; si importa, edítese la plantilla.
+
+**"oxytempel-id-function `...' is not defined"**.  La función dada a
+`oxytempel-id-function` no existe (todavía).  Los ids se hacen igual, con
+`oxytempel-random-id`; revísese el nombre y que su archivo se cargue.
+
+**Una tecla no hace nada, o dice "No template with the shortcut ...
+here"**.  El búfer se abrió antes de encender el modo (hay que
+revertirlo), o la plantilla no vale en este modo.
+
+**Las plantillas funcionan, pero no igual que en Oxygen.**  Mírese la
+plantilla en `oxygen.eld`: la conversión lo guarda todo, y un elemento
+que Emacs no sabe hacer queda como `(ox-var "...")`.

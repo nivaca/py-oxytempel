@@ -1,0 +1,62 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+% Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
+% Preámbulo común de las dos hojas de referencia (inglés y español).
+% Se compila con LuaLaTeX: python3 tools/cheatsheet.py
+
+\usepackage[a4paper,landscape,margin=9mm,top=8mm,bottom=8mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Fira Sans}[Scale=0.92]
+\setmonofont{Fira Mono}[Scale=0.86]
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[most]{tcolorbox}
+\usepackage{ragged2e}
+\usepackage{hyperref}
+
+% Colores
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{accent}{HTML}{0B6E4F}
+\definecolor{keybg}{HTML}{EEF2F0}
+\definecolor{rule}{HTML}{B8C4BE}
+\color{ink}
+\hypersetup{colorlinks, urlcolor=accent, linkcolor=accent, pdfauthor={Nicolas Vaughan}}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\columnsep}{6mm}
+\setlength{\columnseprule}{0.3pt}
+\def\columnseprulecolor{\color{rule}}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3pt}
+\AtBeginDocument{\fontsize{9.2pt}{11pt}\selectfont\RaggedRight}
+
+% Una tecla o una orden
+\newcommand{\kbd}[1]{\tcbox[on line, boxsep=0.6pt, left=1.6pt, right=1.6pt, top=0.4pt, bottom=0.4pt,
+  colback=keybg, colframe=keybg, arc=1.5pt]{\texttt{#1}}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+% Lo que escribe el usuario en una terminal o en el archivo de inicio
+\newcommand{\code}[1]{{\ttfamily\footnotesize #1}}
+
+% Una sección: título en color y una raya fina
+\newcommand{\sect}[1]{\par\vspace{5pt}{\color{accent}\bfseries\large #1}\par
+  \vspace{-1pt}{\color{rule}\rule{\linewidth}{0.4pt}}\par\vspace{1pt}}
+
+% Tabla de dos columnas: tecla u orden, y qué hace
+% (el argumento opcional es el ancho de la primera columna)
+\newenvironment{keys}[1][0.42]{\par\tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}p{#1\linewidth}
+  >{\RaggedRight\arraybackslash}X@{}}}
+  {\endtabularx\par}
+% Sangría dentro de un bloque de código
+\newcommand{\ind}{\hspace*{1.2em}}
+
+% Bloque de código, sin marco
+\newtcolorbox{block}{colback=keybg, colframe=keybg, arc=1.5pt, boxsep=1pt, left=3pt, right=3pt,
+  top=2pt, bottom=2pt, fontupper=\ttfamily\footnotesize, before skip=2pt, after skip=3pt}
+
+% La cabecera de la página
+\newcommand{\header}[2]{%
+  {\color{accent}\bfseries\LARGE py-oxytempel}\hspace{0.8em}{\large #1}\hfill
+  {\footnotesize #2}\par\vspace{1pt}{\color{accent}\rule{\linewidth}{1pt}}\par\vspace{2pt}}

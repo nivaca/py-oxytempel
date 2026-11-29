@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
+# This file is part of py-oxytempel. See the LICENSE file for details.
+"""Pruebas de la guía de Emacs y de las hojas de referencia.
+
+Que lo que nombran exista en oxytempel.el y en la orden, que los enlaces
+lleven a algo y que los PDF estén al día con sus fuentes en LaTeX.
+"""
+
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import release  # noqa: E402
+
+GUIDES = [ROOT / "docs" / "EMACS.md", ROOT / "docs" / "EMACS_es.md"]
+SHEETS = [ROOT / f"{s}.tex" for s in release.CHEATSHEETS]
+ELISP = (ROOT / "elisp" / "oxytempel.el").read_text(encoding="utf-8")
+# Lo que define oxytempel.el: opciones, funciones, órdenes y el modo
+DEFINED = set(re.findall(r"^\((?:defcustom|defun|defvar|define-minor-mode) (oxytempel-[\w-]+)", ELISP, re.M))
+# Nombres que no son símbolos de Lisp
+NOT_SYMBOLS = {"oxytempel-cheatsheet", "oxytempel-cheatsheet_es", "oxytempel-insert-NAME",
+               "oxytempel-insert-NOMBRE", "oxytempel-tests"}
+
+
+def text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+class Guides(unittest.TestCase):
+    def test_named_symbols_exist(self):
+        # toda opción u orden oxytempel-... que se nombra está definida
+        for path in GUIDES + SHEETS:
+            # (no py-oxytempel-0.1.1, que es un archivo)
+            for name in set(re.findall(r"(?<![\w-])oxytempel-[\w-]*\w", text(path))) - NOT_SYMBOLS:
+                with self.subTest(file=path.name, name=name):
+                    self.assertIn(name, DEFINED)
+
+    def test_every_option_is_documented(self):
+        # each defcustom appears in both guides
+        options = re.findall(r"^\(defcustom (oxytempel-[\w-]+)", ELISP, re.M)
+        self.assertGreater(len(options), 5)
+        for path in GUIDES:
+            for option in options:
+                with self.subTest(file=path.name, option=option):
+                    self.assertIn(f"`{option}`", text(path))
+
+    def test_sheet_options(self):
+        # en las hojas van sin el prefijo común: \cmd{-key-prefix}
+        options = re.findall(r"^\(defcustom oxytempel(-[\w-]+)", ELISP, re.M)
+        for path in SHEETS:
+            for option in options:
+                with self.subTest(file=path.name, option=option):
+                    self.assertIn(rf"\cmd{{{option}}}", text(path))
+
+    def test_subcommands_exist(self):
+        # las órdenes que nombran las guías y las hojas, en el --help
+        out = subprocess.run([sys.executable, str(ROOT / "oxytempel.py"), "--help"], capture_output=True,
+                             text=True, check=True).stdout
+        for path in GUIDES + SHEETS:
+            # una orden: al principio de una línea, entre `...` o en \cmd{...}
+            pattern = r"(?:^|`|\\cmd\{)(?:python3 )?oxytempel(?:\.py)? (\w+)"
+            for sub in set(re.findall(pattern, text(path), re.M)):
+                with self.subTest(file=path.name, command=sub):
+                    self.assertIn(sub, out)
+
+    def test_links(self):
+        # los enlaces relativos de las guías y de los README llevan a archivos que existen
+        for path in GUIDES + [ROOT / "README.md", ROOT / "README_es.md"]:
+            for link in re.findall(r"\]\(([^)#:]+)\)", text(path)):
+                with self.subTest(file=path.name, link=link):
+                    self.assertTrue((path.parent / link).exists())
+
+    def test_same_sections(self):
+        # the two guides have the same numbered sections
+        counts = [len(re.findall(r"^\d+\. .+\n-+$", text(p), re.M)) for p in GUIDES]
+        self.assertEqual(counts[0], counts[1])
+        self.assertGreater(counts[0], 5)
+
+
+class Cheatsheets(unittest.TestCase):
+    def test_pdfs_exist(self):
+        for sheet in release.CHEATSHEETS:
+            pdf = ROOT / f"{sheet}.pdf"
+            with self.subTest(pdf=pdf.name):
+                self.assertTrue(pdf.is_file())
+                self.assertEqual(pdf.read_bytes()[:5], b"%PDF-")
+
+    def test_pdfs_not_stale(self):
+        # (fuera de git, en el RPM, no hay historia que comparar)
+        if not (ROOT / ".git").exists():
+            self.skipTest("not a git checkout")
+        self.assertEqual(release.stale_cheatsheets(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

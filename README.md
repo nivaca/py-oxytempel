@@ -2,7 +2,7 @@
 
 *(Español: [README_es.md](README_es.md))*
 
-**Version 0.1.0** (`python3 oxytempel.py --version`)
+**Version 0.1.1** (`python3 oxytempel.py --version`)
 
 `oxytempel.py` reads the code templates file that Oxygen XML Editor exports
 and writes a template file for [Tempel](https://github.com/minad/tempel),
@@ -17,6 +17,11 @@ key.
 Oxygen's stock templates (309 of them, in `data/oxygen-stock.json`) are left out unless `--all`
 is given, so only one's own templates are imported.
 
+A step-by-step guide for the Emacs user is in
+[docs/EMACS.md](docs/EMACS.md), and a one-page cheatsheet of the commands
+and keys in
+[docs/cheatsheet/oxytempel-cheatsheet.pdf](docs/cheatsheet/oxytempel-cheatsheet.pdf).
+
 ## Requirements
 
 - Python 3.14 or later.
@@ -30,7 +35,7 @@ On Fedora, from the release's RPM (signed; import the key first):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.0-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
 ```
 
 It installs the command `oxytempel` and puts `oxytempel.el` in Emacs's
@@ -49,7 +54,8 @@ The code is on [GitHub](https://github.com/nivaca/py-oxytempel) and
 ## Usage
 
 Export the templates from Oxygen (*Options > Preferences > Editor >
-Templates > Code Templates > Export*), then:
+Templates > Code Templates > Export*), or use Oxygen's settings file as it
+is (on Linux, `~/.com.oxygenxml/oxyOptionsSa29.0.xml`), then:
 
 ```sh
 python3 oxytempel.py list "code templates.xml"         # what is one's own

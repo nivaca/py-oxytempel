@@ -1,4 +1,4 @@
-# py-oxytempel 0.1.0: descripción
+# py-oxytempel 0.1.1: descripción
 
 ## Análisis
 
@@ -55,7 +55,7 @@ de fábrica que se haya editado ya no coincide, y cuenta como propia.
 `oxytempel.py` está escrito en Python 3.14, con la biblioteca estándar
 (ElementTree para leer el XML) y, solo para XPath, saxonche (Saxon HE).
 `oxytempel.el` necesita Emacs 29.1 y Tempel.  Son unas 1.140 líneas de
-Python y 440 de Lisp, más las pruebas.
+Python y 465 de Lisp, más las pruebas.
 
 ### El fin de una variable
 
@@ -92,9 +92,27 @@ la respuesta se guarda para `${answer(@id)}`.  Los patrones de fecha de
 Java se traducen a los de `format-time-string`.  Los atajos de Oxygen se
 vuelven teclas bajo `C-c C-y`, con la última letra del atajo.
 
+### Una opción que se fija antes de tiempo
+
+`oxytempel-id-function` puede nombrar una función que todavía no existe,
+porque se define en un archivo que Emacs carga después: el tipo de la
+opción admite ese símbolo, y `setopt` no protesta.  Si al pedir un id la
+función sigue sin existir, lo hace `oxytempel-random-id`, con un aviso
+que sale una sola vez, en lugar de un error.
+
+### Guía y hojas de referencia
+
+Para quien usa Emacs hay una guía, `docs/EMACS_es.md` (y `docs/EMACS.md`
+en inglés), y una hoja de referencia de una página en cada lengua, en
+`docs/cheatsheet/`.  Las hojas están en LaTeX, con un preámbulo común
+(`mypreamble.tex`); `tools/cheatsheet.py` las compila con LuaLaTeX y
+comprueba que cada una quepa en una página.  Los PDF se guardan en git,
+de modo que el código fuente y el RPM los llevan sin necesitar LaTeX, y
+se adjuntan firmados a cada versión.
+
 ## Validación
 
-Hay 54 pruebas en cinco archivos, que `tools/test.py` corre en paralelo,
+Hay 62 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -103,10 +121,15 @@ lector y el escritor de Lisp, las secciones, la ida y la vuelta de las 365
 plantillas y la exportación de plantillas escritas a mano.
 `test_cli.py` corre las órdenes como programa, y el XPath sobre
 documentos TEI, sin espacio de nombres y mal formados.  `test_emacs.py`
-corre, en un Emacs sin configuración, las 21 pruebas ERT de
+corre, en un Emacs sin configuración, las 23 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
-calculados, el lugar del cursor, la sangría, las preguntas y las teclas.
+calculados, el lugar del cursor, la sangría, las preguntas, las teclas y
+una función de ids que no existe.  `test_docs.py` contrasta las guías y
+las hojas de referencia con el código: que exista cada opción y función
+que nombran, que cada opción esté documentada, que las órdenes sean
+reales, que los enlaces lleven a algo y que los PDF no sean más viejos que
+su LaTeX.
 `test_release.py` comprueba que las versiones coinciden y que la clave
 fijada es la que se publica, y firma y verifica con una clave desechable en
 un `GNUPGHOME` temporal.  El RPM corre las mismas pruebas en su `%check`,
@@ -127,11 +150,14 @@ Fue desarrollado en Python y Emacs Lisp, en Fedora Linux 45, con Emacs
 Codeberg (codeberg.org/nivaca/py-oxytempel), y allí se publican las
 versiones: un RPM firmado para Fedora y el código en `.zip` y `.tar.gz`,
 cada archivo con su firma, `SHA256SUMS` firmado y la clave pública
-(`tools/release.py`; véase `packaging/RELEASING.md`).  El RPM instala la
-orden `oxytempel` y pone `oxytempel.el` en el `site-lisp` de Emacs.
+y las dos hojas de referencia (`tools/release.py`; véase
+`packaging/RELEASING.md`).  El RPM instala la orden `oxytempel`, pone
+`oxytempel.el` en el `site-lisp` de Emacs, y deja la guía y las hojas
+entre su documentación.
 
 Desde el código fuente, se exportan las plantillas desde Oxygen (*Options >
-Preferences > Editor > Templates > Code Templates > Export*) y se corre:
+Preferences > Editor > Templates > Code Templates > Export*), o se toma su
+archivo de preferencias tal cual, y se corre:
 
     python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
     python3 oxytempel.py install ~/.emacs.d/lisp

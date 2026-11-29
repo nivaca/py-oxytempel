@@ -2,7 +2,21 @@
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## 0.1.0 (sin publicar)
+## 0.1.1
+
+- `oxytempel-id-function` puede nombrar una función que se define
+  después, en un archivo que se carga tras `oxytempel.el`: `setopt` ya no
+  avisa al arrancar, y si la función sigue sin existir cuando hace falta
+  un id, se usa `oxytempel-random-id`, con un aviso, en lugar de dar un
+  error.
+- Una guía para quien usa Emacs, `docs/EMACS_es.md` (y `docs/EMACS.md`),
+  y una hoja de referencia de una página con las órdenes y las teclas, en
+  español y en inglés (`docs/cheatsheet/`, que compila
+  `tools/cheatsheet.py`).  Las hojas también se adjuntan a la versión.
+- El README dice que el archivo de preferencias de Oxygen se puede
+  convertir tal cual, sin exportar.
+
+## 0.1.0
 
 - Primera versión.  `oxytempel.py import` convierte el archivo de
   plantillas de código que exporta Oxygen XML Editor en uno de Tempel, y

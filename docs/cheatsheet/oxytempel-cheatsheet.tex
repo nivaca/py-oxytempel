@@ -1,0 +1,134 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+% Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
+% Hoja de referencia, en inglés.  La versión la pone tools/cheatsheet.py.
+\documentclass[10pt]{article}
+\usepackage[english]{babel}
+\input{mypreamble}
+\providecommand{\version}{}
+\hypersetup{pdftitle={py-oxytempel cheatsheet}}
+
+\begin{document}
+\header{Oxygen code templates in Emacs (Tempel)~-- cheatsheet}{version \version\quad
+  \href{https://github.com/nivaca/py-oxytempel}{github.com/nivaca/py-oxytempel}\quad
+  full guide: docs/EMACS.md}
+
+\begin{multicols}{3}
+
+\sect{Convert}
+\begin{keys}
+\cmd{oxytempel list FILE} & which templates are one's own (\texttt{own}) and which are Oxygen's (\texttt{stock}) \\
+\cmd{oxytempel import FILE -o OUT.eld} & convert one's own templates; \cmd{--all} also the stock ones \\
+\cmd{oxytempel export F.eld... -o X.xml} & back to Oxygen; \cmd{--only-oxygen} only those that came from it \\
+\cmd{oxytempel install DIR} & copy \texttt{oxytempel.el} and \texttt{.py} to DIR \\
+\end{keys}
+From the source: \cmd{python3 oxytempel.py} in place of \cmd{oxytempel}.
+
+\textbf{FILE} is Oxygen's export (\emph{Options > Preferences > Editor > Templates > Code Templates >
+Export}), or its settings file, read as it is: \texttt{\footnotesize\textasciitilde/.com.oxygenxml/oxyOptionsSa29.0.xml}.
+
+\texttt{import} overwrites OUT: keep your own Tempel templates in another file.
+
+\sect{Set up}
+\begin{block}
+(require 'oxytempel)\\
+(oxytempel-mode 1)
+\end{block}
+Tempel has no keys of its own; for example:
+\begin{block}
+(keymap-global-set "M-+" \#'tempel-complete)\\
+(keymap-global-set "M-*" \#'tempel-insert)\\
+(keymap-set tempel-map "TAB" \#'tempel-next)\\
+(keymap-set tempel-map "S-TAB" \#'tempel-previous)
+\end{block}
+
+\sect{Insert}
+\begin{keys}
+\kbd{M-x tempel-insert} & choose a template from the list \\
+\cmd{tempel-complete} & complete the name before the cursor \\
+\cmd{tempel-expand} & insert the template whose name is the word before the cursor \\
+\end{keys}
+Select text first to wrap it (\texttt{\$\{selection\}}).
+
+XML templates: in \cmd{nxml-mode}. XSLT, XSD, Schematron: in \cmd{nxml-mode}, only in \texttt{.xsl},
+\texttt{.xslt}, \texttt{.xsd}, \texttt{.sch} files. Untyped: everywhere. Turned off in Oxygen: never.
+
+Names: \texttt{cit quote q ref} $\to$ \texttt{cit-quote-q-ref}, \texttt{>>> app} $\to$ \texttt{app}.
+
+\columnbreak
+
+\sect{Inside a template}
+\begin{keys}
+\kbd{M-\}} \kbd{M-down} (\kbd{TAB}) & next field (\cmd{tempel-next}) \\
+\kbd{M-\{} \kbd{M-up} (\kbd{S-TAB}) & previous field (\cmd{tempel-previous}) \\
+\kbd{M-<} \kbd{M->} & first / last field \\
+\kbd{M-k} & empty the field (\cmd{tempel-kill}) \\
+\kbd{M-RET} & finish (\cmd{tempel-done}) \\
+\kbd{ESC ESC ESC} & remove it (\cmd{tempel-abort}) \\
+\kbd{M-p} \kbd{M-n} & in a question: earlier answers \\
+\end{keys}
+The cursor starts at \texttt{\$\{caret\}}; the fields before it are reached with \cmd{tempel-previous}.
+
+\sect{Keys from Oxygen's shortcuts}
+\begin{keys}
+\kbd{C-c C-y} \textit{letter} & the template whose shortcut ends in that letter: Ctrl+Alt+E $\to$ \kbd{C-c C-y e} \\
+\kbd{C-c C-y C-h} & the keys of this buffer \\
+\kbd{C-h k C-c C-y e} & which template a key inserts \\
+\end{keys}
+Bound when a buffer's mode starts, for the templates that apply there: a buffer opened before
+\cmd{oxytempel-mode} needs \kbd{M-x revert-buffer}. Shortcuts ending in \texttt{F12} or another
+special key get none.
+
+\sect{Oxygen variables}
+\begin{keys}[0.36]
+\texttt{\$\{caret\}} & \texttt{q}: where the cursor stays \\
+\texttt{\$\{selection\}} & \texttt{(ox-sel)}: the selected text; a copy where repeated \\
+\texttt{\$\{id\}} & \texttt{(ox-id)}: a new id, 11 letters and digits \\
+\texttt{\$\{ask(...)\}} & \texttt{(ox-ask ...)}: a question in the minibuffer \\
+\texttt{\$\{answer(@id)\}} & \texttt{(ox-answer "id")}: the answer given before \\
+\texttt{\$\{xpath\_eval(e)\}} & \texttt{(ox-xpath "e")}: computed on the document (Saxon), in a field \\
+\texttt{\$\{date(pattern)\}} & \texttt{(ox-date "pattern")}: today, with the Java pattern \\
+a new line & \texttt{(ox-nl "  ")}: indented from the starting line \\
+\texttt{\$\{user\}}, \texttt{\$\{cfn\}}, \texttt{\$\{env(X)\}}\dots & \texttt{(ox-var "...")}: filled in; unknown ones left empty \\
+\end{keys}
+
+\columnbreak
+
+\sect{Options}
+{\footnotesize \kbd{M-x customize-group RET oxytempel}, or \cmd{setopt}. All begin with \cmd{oxytempel-}.}
+\begin{keys}[0.33]
+\cmd{-templates-file} & the \texttt{.eld} file; default \texttt{oxygen.eld} in \cmd{user-emacs-directory} \\
+\cmd{-key-prefix} & \texttt{"C-c C-y"}; nil: no keys \\
+\cmd{-start-at-caret} & t: start at \texttt{\$\{caret\}}; nil: at the first field \\
+\cmd{-xpath-editable} & t: XPath result in a field; nil: fixed text \\
+\cmd{-id-function} & makes the ids; may be defined later \\
+\cmd{-python} & \texttt{"python3"} (3.14 or later) \\
+\cmd{-script} & \texttt{oxytempel.py} beside the \texttt{.el}; nil: the \cmd{oxytempel} command \\
+\cmd{-type-extensions} & file extensions of each Oxygen editor type \\
+\end{keys}
+
+\sect{Changing templates}
+Edit the \texttt{.eld} file in Emacs; Tempel reads it again when it changes. Changed in Oxygen instead:
+\texttt{import} again (this replaces the file; \texttt{export} your edits first).
+\begin{block}
+(ab-type-comment "<ab type=\textbackslash"comment\textbackslash">"\\
+\ind (ox-nl "  ") (ox-sel)\\
+\ind (ox-nl "") "</ab>"\\
+\ind :oxygen-name "ab type=comment"\\
+\ind :oxygen-type "text/xml")
+\end{block}
+
+\sect{When something fails}
+\begin{keys}
+template not offered & check the mode (\kbd{C-h m}), the extension, and \kbd{C-h v tempel-path} \\
+\texttt{XPath failed} & \texttt{pip install saxonche}, or the document is not well formed \\
+\texttt{neither oxytempel.py nor\dots} & \texttt{oxytempel install} again, or set \cmd{oxytempel-script} \\
+\texttt{\$\{...\} is not supported} & a variable of Oxygen only; left empty \\
+\texttt{No template with the shortcut} & the template does not apply in this mode \\
+\end{keys}
+
+\vfill
+{\scriptsize Needs Emacs 29.1+, Tempel, Python 3.14+; saxonche for \texttt{\$\{xpath\_eval\}}.
+GPL-3.0-or-later. Nicolas Vaughan, \href{mailto:nicolasvaughan@proton.me}{nicolasvaughan@proton.me}\par}
+
+\end{multicols}
+\end{document}

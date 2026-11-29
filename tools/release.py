@@ -17,7 +17,9 @@ spec y la de elisp/oxytempel.el.  En orden:
 3. hace en build/release/ el código fuente en .tar.gz y en .zip (git archive de
    HEAD), y el RPM firmado en build/rpm/ (packaging/build-rpm.sh --sign, que comprueba
    la firma con rpmkeys en un --dbpath temporal); el .tar.gz, el .zip y el RPM se
-   copian a dist/, en lugar de los de versiones anteriores;
+   copian a dist/, en lugar de los de versiones anteriores; las hojas de referencia
+   (docs/cheatsheet/*.pdf, que deben estar al día con sus .tex) se copian a
+   build/release/, para publicarlas también;
 4. firma cada archivo (FILE.asc) y SHA256SUMS, y comprueba cada firma solo con la
    clave pública que se publica, en un GNUPGHOME temporal (tools/sign_release.py);
 5. pone en HEAD la etiqueta vVERSION, firmada con la misma clave, y la comprueba
@@ -56,6 +58,8 @@ KEPT = ((TARGZ, f"{NAME}-*.tar.gz"), (ZIP, f"{NAME}-*.zip"))
 SPEC = f"packaging/{NAME}.spec"
 PUBLIC_KEY = f"packaging/RPM-GPG-KEY-{NAME}"
 SUMS = f"{OUT}/SHA256SUMS"
+# Las hojas de referencia, que se publican aparte; los PDF están en git
+CHEATSHEETS = ("docs/cheatsheet/oxytempel-cheatsheet", "docs/cheatsheet/oxytempel-cheatsheet_es")
 REMOTES = {"github": "origin", "codeberg": "codeberg"}
 
 
@@ -75,6 +79,24 @@ def versions() -> dict[str, str]:
         m = re.search(pattern, (ROOT / path).read_text(encoding="utf-8"), re.M)
         found[path] = m.group(1) if m else "(none)"
     return found
+
+
+def last_commit(*paths: str) -> int:
+    """The time of the last commit that changed PATHS (0 if none)."""
+    out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", *paths], cwd=ROOT,
+                         capture_output=True, text=True).stdout.strip()
+    return int(out or 0)
+
+
+def stale_cheatsheets() -> list[str]:
+    """The cheatsheet PDFs committed before their last change in LaTeX."""
+    stale = []
+    for sheet in CHEATSHEETS:
+        # el preámbulo común cuenta para las dos
+        source = last_commit(f"{sheet}.tex", "docs/cheatsheet/mypreamble.tex")
+        if last_commit(f"{sheet}.pdf") < source:
+            stale.append(f"{sheet}.pdf")
+    return stale
 
 
 def rpm_nvr() -> str:
@@ -141,6 +163,11 @@ class Release:
         found = versions()
         if len(set(found.values())) != 1:
             sys.exit("release.py: the versions differ: " + ", ".join(f"{p} {v}" for p, v in found.items()))
+        # un PDF más viejo que su .tex: falta python3 tools/cheatsheet.py
+        stale = stale_cheatsheets()
+        if stale:
+            sys.exit("release.py: rebuild and commit the cheatsheets (python3 tools/cheatsheet.py): "
+                     + ", ".join(stale))
         branch = self.read("git", "rev-parse", "--abbrev-ref", "HEAD")
         if branch != BRANCH:
             sys.exit(f"release.py: on branch {branch}, not {BRANCH}")
@@ -190,7 +217,10 @@ class Release:
         for path, pattern in KEPT:
             self.plan(f"Keep {Path(path).name} in dist/, in place of older ones", "sh", "-c",
                       f'mkdir -p dist && rm -f dist/{pattern} && cp -p "$0" dist/', path)
-        self.files = [TARGZ, ZIP, rpm]
+        # las hojas, junto a lo demás, para firmarlas allí y no en docs/
+        sheets = [f"{OUT}/{Path(s).name}.pdf" for s in CHEATSHEETS]
+        self.plan("Copy the cheatsheets to the release", "cp", "-p", *[f"{s}.pdf" for s in CHEATSHEETS], OUT)
+        self.files = [TARGZ, ZIP, rpm, *sheets]
 
     def sign(self):
         signed = list(self.files)

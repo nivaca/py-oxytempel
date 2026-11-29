@@ -2,7 +2,20 @@
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## 0.1.0 (unreleased)
+## 0.1.1
+
+- `oxytempel-id-function` may name a function that is defined later, in a
+  file loaded after `oxytempel.el`: `setopt` no longer warns at startup,
+  and if the function is still undefined when an id is needed,
+  `oxytempel-random-id` is used, with a warning, instead of an error.
+- A guide for the Emacs user, `docs/EMACS.md` (and `docs/EMACS_es.md`),
+  and a one-page cheatsheet of the commands and keys, in English and
+  Spanish (`docs/cheatsheet/`, built with `tools/cheatsheet.py`).  The
+  cheatsheets are also attached to the release.
+- The README says that Oxygen's settings file can be converted as it is,
+  with no export.
+
+## 0.1.0
 
 - First version.  `oxytempel.py import` converts the code templates file
   exported by Oxygen XML Editor into a Tempel file, leaving out Oxygen's
