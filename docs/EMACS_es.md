@@ -15,7 +15,8 @@ hace que se comporten como en Oxygen.
 1. Qué hace falta
 -----------------
 
-- Emacs 29.1 o posterior, con el paquete Tempel (de GNU ELPA o MELPA).
+- Emacs 29.1 o posterior, con el paquete Tempel (straight.el lo instala
+  junto con oxytempel; si no, de GNU ELPA o MELPA).
 - Python 3.14 o posterior.
 - saxonche (`pip install saxonche`), solo si alguna plantilla usa
   `${xpath_eval(...)}`.  Sin él esas plantillas siguen funcionando, pero
@@ -28,26 +29,64 @@ su archivo de plantillas.
 2. Instalación
 --------------
 
-En Fedora, el RPM de la versión lo instala todo: la orden `oxytempel`, y
-`oxytempel.el` en el `site-lisp` de Emacs, donde Emacs lo encuentra sin
-más configuración.
+Hay tres maneras.  En cualquiera, `oxytempel.el` necesita tener
+`oxytempel.py` al lado, o la orden `oxytempel` en el `PATH`: la llama
+para evaluar XPath.
+
+**Con straight.el.**  Si los paquetes de Emacs se manejan con
+[straight.el](https://github.com/radian-software/straight.el), esta forma
+en el archivo de inicio instala oxytempel desde su repositorio, y Tempel
+con él, y enciende el modo:
+
+```elisp
+(use-package tempel
+  :straight t)
+
+(use-package oxytempel
+  :straight (:host github :repo "nivaca/py-oxytempel"
+             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :demand t                 ; activo antes de abrir archivos
+  :config (oxytempel-mode 1))
+```
+
+La línea `:files` importa: el repositorio guarda `oxytempel.el` en la
+carpeta `elisp/`, donde straight.el no buscaría, y ella pone
+`oxytempel.py` a su lado.  Con `:host codeberg` el paquete viene de
+Codeberg.  straight.el guarda el clon en
+`~/.emacs.d/straight/repos/py-oxytempel/` (bajo `straight-base-dir`), y
+su `oxytempel.py` sirve también de línea de órdenes para la sección 3;
+un nombre corto para él, en la terminal:
+
+```sh
+alias oxytempel='python3 ~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py'
+```
+
+(en fish, lo mismo con `alias oxytempel 'python3 ...'`).  Para
+actualizar: `M-x straight-pull-package RET oxytempel`, y se reinicia
+Emacs, que lo reconstruye.  Si las versiones están congeladas
+(`straight-freeze-versions`), se vuelven a congelar después.
+
+**Con el RPM, en Fedora.**  El RPM de la versión instala la orden
+`oxytempel`, y `oxytempel.el` en el `site-lisp` de Emacs, donde Emacs lo
+encuentra sin más configuración.  Tempel hay que instalarlo aparte, en
+Emacs.
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
 sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
 ```
 
-En otros sistemas se descomprime el código fuente (`.zip` o `.tar.gz`) y
-se copian a una carpeta propia los dos archivos que Emacs necesita:
+**A mano.**  Se descomprime el código fuente (`.zip` o `.tar.gz`) y se
+copian a una carpeta propia los dos archivos que Emacs necesita:
 
 ```sh
 python3 oxytempel.py install ~/.emacs.d/lisp
 ```
 
-Así quedan `oxytempel.el` y `oxytempel.py` uno junto al otro;
-`oxytempel.el` llama a `oxytempel.py` para evaluar XPath.  En las órdenes
-que siguen, donde dice `oxytempel` (la orden del RPM), escríbase
-`python3 oxytempel.py`.
+Así quedan `oxytempel.el` y `oxytempel.py` uno junto al otro.
+
+En las órdenes que siguen, `oxytempel` es la orden del RPM (o el alias de
+arriba); desde el código fuente, escríbase `python3 oxytempel.py`.
 
 
 3. La conversión
@@ -89,7 +128,8 @@ nunca en `oxygen.eld`; si no, la siguiente importación las borra.
 4. La configuración de Emacs
 ----------------------------
 
-Lo mínimo, en el archivo de inicio:
+Con straight.el, basta la forma `use-package` de la sección 2.  Si no, lo
+mínimo, en el archivo de inicio:
 
 ```elisp
 (add-to-list 'load-path "~/.emacs.d/lisp")   ; no hace falta con el RPM
@@ -107,11 +147,17 @@ encender el modo:
 (setopt oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")
 ```
 
+Con straight.el, va en el `:custom` de la forma `use-package`,
+`(oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")`, que se fija
+antes de que `:config` encienda el modo.
+
 Tempel no trae teclas para insertar plantillas; las pone uno.  Una
-configuración corriente, con `use-package`:
+configuración corriente, con `use-package` y straight.el (sin
+straight.el, se quitan las líneas `:straight`):
 
 ```elisp
 (use-package tempel
+  :straight t
   :bind (("M-+" . tempel-complete)   ; completa el nombre junto al cursor
          ("M-*" . tempel-insert)     ; elige de una lista
          :map tempel-map
@@ -119,7 +165,10 @@ configuración corriente, con `use-package`:
          ("S-TAB" . tempel-previous)))
 
 (use-package oxytempel
-  :after tempel
+  :straight (:host github :repo "nivaca/py-oxytempel"
+             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :demand t                 ; activo antes de abrir archivos
+  :custom (oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld")
   :config (oxytempel-mode 1))
 ```
 
@@ -334,8 +383,9 @@ dice la causa.
 
 **"oxytempel: neither oxytempel.py nor the oxytempel command found"**.
 No hay `oxytempel.py` junto a `oxytempel.el`, y la orden `oxytempel` no
-está en el `PATH`.  Hay que correr de nuevo `oxytempel.py install`, o
-fijar `oxytempel-script`.
+está en el `PATH`.  Con straight.el, revísese que el `:files` de la
+receta incluya `"oxytempel.py"`; a mano, hay que correr de nuevo
+`oxytempel.py install`; o se fija `oxytempel-script`.
 
 **"${...} is not supported in Emacs"**.  La plantilla usa una variable
 de Oxygen que fuera de Oxygen no significa nada (una del modo Author, por

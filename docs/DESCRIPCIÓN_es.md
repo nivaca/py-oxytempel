@@ -116,7 +116,7 @@ se adjuntan firmados a cada versión.
 
 ## Validación
 
-Hay 62 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
+Hay 63 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -132,7 +132,8 @@ calculados, el lugar del cursor, la sangría, las preguntas, las teclas y
 una función de ids que no existe.  `test_docs.py` contrasta las guías y
 las hojas de referencia con el código: que exista cada opción y función
 que nombran, que cada opción esté documentada, que las órdenes sean
-reales, que los enlaces lleven a algo y que los PDF no sean más viejos que
+reales, que existan los archivos de la receta de straight.el
+y que los enlaces lleven a algo y que los PDF no sean más viejos que
 su LaTeX.
 `test_release.py` comprueba que las versiones coinciden y que la clave
 fijada es la que se publica, y firma y verifica con una clave desechable en
@@ -166,7 +167,12 @@ archivo de preferencias tal cual, y se corre:
     python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
     python3 oxytempel.py install ~/.emacs.d/lisp
 
-En la configuración de Emacs basta con `(require 'oxytempel)` y
+Con straight.el, la parte de Emacs se instala desde el repositorio con
+una receta que nombra los archivos, porque `oxytempel.el` está en
+`elisp/`: `(:host github :repo "nivaca/py-oxytempel" :files
+("elisp/oxytempel.el" "oxytempel.py"))`, con `:demand t` para que el modo
+esté encendido antes de abrir archivos; el clon sirve también de línea de
+órdenes.  Sin straight.el basta con `(require 'oxytempel)` y
 `(oxytempel-mode 1)`.  Las opciones están en el grupo `oxytempel` de
 `customize`: el archivo de plantillas (`oxytempel-templates-file`), el
 prefijo de las teclas, la función de los ids, si el resultado de XPath es

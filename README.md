@@ -31,7 +31,31 @@ one for the command line, in
 
 ## Installing
 
-On Fedora, from the release's RPM (signed; import the key first):
+### In Emacs, with straight.el
+
+[straight.el](https://github.com/radian-software/straight.el) installs the
+Emacs side from the repository, and Tempel with it:
+
+```elisp
+(use-package tempel
+  :straight t)
+
+(use-package oxytempel
+  :straight (:host github :repo "nivaca/py-oxytempel"
+             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :demand t                 ; on before any file is opened
+  :config (oxytempel-mode 1))
+```
+
+The recipe takes `oxytempel.py` too, beside `oxytempel.el`, so the
+`${xpath_eval(...)}` templates work with no more installing (`:host
+codeberg` takes it from Codeberg instead).  The same clone gives the
+command line, `~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py`.  To
+update: `M-x straight-pull-package RET oxytempel`, and restart Emacs.
+
+### From the RPM, on Fedora
+
+From the release's RPM (signed; import the key first):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
@@ -39,8 +63,12 @@ sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
 ```
 
 It installs the command `oxytempel` and puts `oxytempel.el` in Emacs's
-`site-lisp`. Elsewhere, run `oxytempel.py` from the source (`.zip` or
-`.tar.gz` of the release), as below. Every file of a release has its
+`site-lisp`.
+
+### By hand
+
+Run `oxytempel.py` from the source (`.zip` or `.tar.gz` of the release),
+and copy the Emacs files with `install`, as below. Every file of a release has its
 signature (`FILE.asc`), and `SHA256SUMS` is signed too:
 
 ```sh
@@ -63,8 +91,10 @@ python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
 python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el and .py
 ```
 
-(with the RPM, `oxytempel` in place of `python3 oxytempel.py`, and no
-`install`), and in the Emacs configuration:
+(with the RPM, `oxytempel` in place of `python3 oxytempel.py`; with
+straight.el, the `oxytempel.py` of its clone; in both cases, no
+`install`).  In the Emacs configuration, with straight.el, the
+`use-package` form above is enough; otherwise:
 
 ```elisp
 (add-to-list 'load-path "~/.emacs.d/lisp")   ; not needed with the RPM

@@ -18,23 +18,28 @@
 \begin{multicols}{3}
 
 \sect{Configuración}
-En el archivo de inicio, una vez hecho \texttt{oxygen.eld} (página 2):
+Con straight.el, en el archivo de inicio (\texttt{oxygen.eld} se hace en la página 2):
 \begin{block}
-(require 'oxytempel)\\
-(oxytempel-mode 1)
+(use-package tempel\\
+\ind :straight t\\
+\ind :bind (("M-+" . tempel-complete)\\
+\ind\ind\ind\ \ ("M-*" . tempel-insert)\\
+\ind\ind\ind\ \ :map tempel-map\\
+\ind\ind\ind\ \ ("TAB" . tempel-next)\\
+\ind\ind\ind\ \ ("S-TAB" . tempel-previous)))\\[2pt]
+(use-package oxytempel\\
+\ind :straight (:host github\\
+\ind\ind :repo "nivaca/py-oxytempel"\\
+\ind\ind :files ("elisp/oxytempel.el" "oxytempel.py"))\\
+\ind :demand t\\
+\ind :custom (oxytempel-templates-file\\
+\ind\ind "\textasciitilde/emacs/oxygen.eld")\\
+\ind :config (oxytempel-mode 1))
 \end{block}
-Si el archivo está en otro lugar:
-\begin{block}
-(setopt oxytempel-templates-file\\
-\ind "\textasciitilde/emacs/oxygen.eld")
-\end{block}
-Tempel no trae teclas; por ejemplo:
-\begin{block}
-(keymap-global-set "M-+" \#'tempel-complete)\\
-(keymap-global-set "M-*" \#'tempel-insert)\\
-(keymap-set tempel-map "TAB" \#'tempel-next)\\
-(keymap-set tempel-map "S-TAB" \#'tempel-previous)
-\end{block}
+\texttt{:files} hace falta (el \texttt{.el} está en \texttt{elisp/}, y el \texttt{.py} va a su lado);
+\texttt{:demand t} enciende el modo antes de abrir archivos; \texttt{:custom}, solo si el archivo no está
+en \cmd{user-emacs-directory}. Actualizar: \kbd{M-x straight-pull-package RET oxytempel}, y reiniciar.
+Sin straight.el: \cmd{(require 'oxytempel)} \cmd{(oxytempel-mode 1)}.
 
 \sect{Insertar}
 \begin{keys}
@@ -135,12 +140,16 @@ no se ofrece una plantilla & revisar el modo (\kbd{C-h m}), la extensión y \kbd
 
 \sect{Cómo se corre}
 \begin{keys}
-\cmd{oxytempel \dots} & instalado con el RPM (Fedora) \\
-\cmd{python3 oxytempel.py \dots} & desde el código fuente (\texttt{.zip}, \texttt{.tar.gz}) \\
+\cmd{python3 oxytempel.py \dots} & desde el clon de straight.el, o el código fuente \\
+\cmd{oxytempel \dots} & instalado con el RPM (Fedora), o el alias de abajo \\
 \cmd{oxytempel --version} & la versión \\
 \cmd{oxytempel ORDEN --help} & las opciones de una orden \\
 \end{keys}
-En lo que sigue, \cmd{oxytempel} vale por cualquiera de las dos.
+En lo que sigue, \cmd{oxytempel} vale por cualquiera de las dos. El clon de straight.el está en
+\begin{block}
+\textasciitilde/.emacs.d/straight/repos/py-oxytempel/
+\end{block}
+y un alias \cmd{oxytempel} para su \texttt{oxytempel.py} está en la guía, sección 2.
 
 \sect{De dónde salen las plantillas}
 \textbf{Una exportación.} En Oxygen: \emph{Options > Preferences > Editor > Templates > Code Templates >
@@ -190,12 +199,13 @@ primer campo $\to$ \texttt{\$\{caret\}}; lo que no tiene equivalente se deja fue
 
 \columnbreak
 
-\sect{Instalar la parte de Emacs}
+\sect{Instalar a mano la parte de Emacs}
+No hace falta con straight.el (página 1) ni con el RPM.
 \begin{block}
 python3 oxytempel.py install \textasciitilde/.emacs.d/lisp
 \end{block}
 Copia \texttt{oxytempel.el} y \texttt{oxytempel.py} juntos; luego se añade la carpeta a
-\cmd{load-path}. Con el RPM no hace falta: pone \texttt{oxytempel.el} en \texttt{site-lisp}.
+\cmd{load-path}.
 
 \sect{XPath (lo usa Emacs)}
 \begin{keys}

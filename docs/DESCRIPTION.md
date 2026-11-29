@@ -174,10 +174,24 @@ things that the README did not say: that Oxygen's settings file can be
 converted as it is, without an export, and that a shortcut ending in a
 function key, such as Alt+F12, gets no key in Emacs.
 
+The first version of the guide gave only the RPM and a copy by hand, but
+I manage my Emacs packages with straight.el, and so will others.  The
+repository was not made for it: `oxytempel.el` is in `elisp/`, and
+straight.el, like package.el, looks for the Lisp at the top.  A recipe
+with `:files ("elisp/oxytempel.el" "oxytempel.py")` solves it, and brings
+the Python file beside the Lisp one, where `oxytempel.el` looks for it;
+`oxytempel.py` finds its data through the link, because it resolves its
+own path.  I tried the recipe in an Emacs without configuration, with a
+straight.el directory of its own: the mode is on at startup, the key of a
+template is there in the first XML file, and XPath works.  The recipe
+first had `:after tempel`, which looked natural, but Tempel is loaded
+late, at the first key that uses it, and the files opened before would
+have had no keys; `:demand t` is what is needed.
+
 Testing
 -------
 
-There are 62 tests in six files, which `tools/test.py` runs in parallel.
+There are 63 tests in six files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (15) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
@@ -189,9 +203,10 @@ runs, in an Emacs without configuration, the 23 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor, the indentation, the questions, the keys, and
-an id function that is not defined.  `test_docs.py` (8) checks the guides
+an id function that is not defined.  `test_docs.py` (9) checks the guides
 and the cheatsheets against the code: every option and function they name
-exists, every option is documented, the commands are real ones, the links
+exists, every option is documented, the commands are real ones, the files
+of the straight.el recipe exist, the links
 lead somewhere, and the PDFs are not older than their LaTeX.
 `test_release.py` (5) checks that the versions agree, that the pinned key
 is the published one, and signs and verifies with a throwaway key in a

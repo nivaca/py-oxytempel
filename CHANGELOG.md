@@ -12,6 +12,10 @@
   and a cheatsheet of two pages, one for Emacs (keys, options) and one
   for the command line, in English and Spanish (`docs/cheatsheet/`, built with `tools/cheatsheet.py`).  The
   cheatsheets are also attached to the release.
+- Installing with straight.el, in the README, the guide and the
+  cheatsheet: a `use-package` recipe that takes `elisp/oxytempel.el` and
+  `oxytempel.py` from the repository, so XPath works and the clone also
+  serves as the command line.
 - The README says that Oxygen's settings file can be converted as it is,
   with no export.
 

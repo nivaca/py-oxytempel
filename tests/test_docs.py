@@ -70,6 +70,20 @@ class Guides(unittest.TestCase):
                 with self.subTest(file=path.name, command=sub):
                     self.assertIn(sub, out)
 
+    def test_straight_recipe(self):
+        # los :files de la receta de straight.el existen en el repositorio
+        docs = GUIDES + SHEETS + [ROOT / "README.md", ROOT / "README_es.md"]
+        found = 0
+        for path in docs:
+            for files in re.findall(r':files \(([^)]*)\)', text(path)):
+                found += 1
+                names = re.findall(r'"([^"]+)"', files)
+                self.assertIn("oxytempel.py", names, path.name)
+                for name in names:
+                    with self.subTest(file=path.name, name=name):
+                        self.assertTrue((ROOT / name).is_file())
+        self.assertGreaterEqual(found, len(docs))
+
     def test_links(self):
         # los enlaces relativos de las guías y de los README llevan a archivos que existen
         for path in GUIDES + [ROOT / "README.md", ROOT / "README_es.md"]:

@@ -13,6 +13,10 @@
   y una hoja de referencia de dos páginas, una para Emacs (teclas,
   opciones) y otra para la línea de órdenes, en español y en inglés (`docs/cheatsheet/`, que compila
   `tools/cheatsheet.py`).  Las hojas también se adjuntan a la versión.
+- La instalación con straight.el, en el README, la guía y la hoja de
+  referencia: una receta de `use-package` que toma del repositorio
+  `elisp/oxytempel.el` y `oxytempel.py`, de modo que XPath funciona y el
+  clon sirve también de línea de órdenes.
 - El README dice que el archivo de preferencias de Oxygen se puede
   convertir tal cual, sin exportar.
 

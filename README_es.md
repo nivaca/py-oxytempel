@@ -31,7 +31,32 @@ página para Emacs y otra para la línea de órdenes, en
 
 ## Instalación
 
-En Fedora, con el RPM de la versión (firmado; antes se importa la clave):
+### En Emacs, con straight.el
+
+[straight.el](https://github.com/radian-software/straight.el) instala la
+parte de Emacs desde el repositorio, y Tempel con ella:
+
+```elisp
+(use-package tempel
+  :straight t)
+
+(use-package oxytempel
+  :straight (:host github :repo "nivaca/py-oxytempel"
+             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :demand t                 ; activo antes de abrir archivos
+  :config (oxytempel-mode 1))
+```
+
+La receta toma también `oxytempel.py`, junto a `oxytempel.el`, de modo
+que las plantillas con `${xpath_eval(...)}` funcionan sin instalar nada
+más (con `:host codeberg` se toma de Codeberg).  El mismo clon da la línea
+de órdenes, `~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py`.  Para
+actualizar: `M-x straight-pull-package RET oxytempel`, y se reinicia
+Emacs.
+
+### Con el RPM, en Fedora
+
+Con el RPM de la versión (firmado; antes se importa la clave):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
@@ -39,8 +64,13 @@ sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
 ```
 
 Instala la orden `oxytempel` y pone `oxytempel.el` en el `site-lisp` de
-Emacs. En otros sistemas se corre `oxytempel.py` desde el código fuente
-(el `.zip` o el `.tar.gz` de la versión), como se explica abajo. Cada
+Emacs.
+
+### A mano
+
+Se corre `oxytempel.py` desde el código fuente (el `.zip` o el `.tar.gz`
+de la versión), y se copian los archivos de Emacs con `install`, como se
+explica abajo. Cada
 archivo de una versión trae su firma (`ARCHIVO.asc`), y `SHA256SUMS` va
 firmado también:
 
@@ -64,8 +94,10 @@ python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
 python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el y .py
 ```
 
-(con el RPM, `oxytempel` en lugar de `python3 oxytempel.py`, y sin
-`install`), y en la configuración de Emacs:
+(con el RPM, `oxytempel` en lugar de `python3 oxytempel.py`; con
+straight.el, el `oxytempel.py` de su clon; en ambos casos, sin
+`install`).  En la configuración de Emacs, con straight.el, basta la
+forma `use-package` de arriba; si no:
 
 ```elisp
 (add-to-list 'load-path "~/.emacs.d/lisp")   ; no hace falta con el RPM
