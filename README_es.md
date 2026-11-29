@@ -24,6 +24,29 @@ salvo con `--all`; así solo se importan las propias.
 - [saxonche](https://pypi.org/project/saxonche/) (`pip install saxonche`),
   solo para las plantillas que usan `${xpath_eval(...)}`.
 
+## Instalación
+
+En Fedora, con el RPM de la versión (firmado; antes se importa la clave):
+
+```sh
+sudo rpm --import RPM-GPG-KEY-py-oxytempel
+sudo dnf install ./py-oxytempel-0.1.0-1.fc45.noarch.rpm
+```
+
+Instala la orden `oxytempel` y pone `oxytempel.el` en el `site-lisp` de
+Emacs. En otros sistemas se corre `oxytempel.py` desde el código fuente
+(el `.zip` o el `.tar.gz` de la versión), como se explica abajo. Cada
+archivo de una versión trae su firma (`ARCHIVO.asc`), y `SHA256SUMS` va
+firmado también:
+
+```sh
+gpg --import RPM-GPG-KEY-py-oxytempel
+gpg --verify SHA256SUMS.asc && sha256sum -c SHA256SUMS
+```
+
+El código está en [GitHub](https://github.com/nivaca/py-oxytempel) y en
+[Codeberg](https://codeberg.org/nivaca/py-oxytempel).
+
 ## Uso
 
 Se exportan las plantillas desde Oxygen (*Options > Preferences > Editor >
@@ -35,10 +58,11 @@ python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
 python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el y .py
 ```
 
-y en la configuración de Emacs:
+(con el RPM, `oxytempel` en lugar de `python3 oxytempel.py`, y sin
+`install`), y en la configuración de Emacs:
 
 ```elisp
-(add-to-list 'load-path "~/.emacs.d/lisp")
+(add-to-list 'load-path "~/.emacs.d/lisp")   ; no hace falta con el RPM
 (require 'oxytempel)
 (oxytempel-mode 1)
 ```
@@ -88,9 +112,12 @@ Ctrl+Alt+E es `C-c C-y e`.
 python3 tools/test.py
 ```
 
-corre las pruebas en paralelo, cada archivo en un proceso propio. Las de
+corre las pruebas en paralelo, cada archivo en un proceso propio. Las
+de firmas usan una clave desechable, en un `GNUPGHOME` temporal. Las de
 Emacs necesitan un `emacs` de verdad (o `EMACS`), y Tempel y compat
 (`TEMPEL_DIR`, `COMPAT_DIR`, o los instalados en `~/.emacs.d`).
+
+Cómo se publica una versión está en [packaging/RELEASING.md](packaging/RELEASING.md) (en inglés).
 
 ## Licencia
 

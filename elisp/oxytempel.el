@@ -65,11 +65,14 @@
   :type 'string)
 
 (defcustom oxytempel-script
-  (expand-file-name "oxytempel.py"
-                    (file-name-directory (or load-file-name buffer-file-name
-                                             default-directory)))
-  "Where oxytempel.py is; it evaluates ${xpath_eval(...)}."
-  :type 'file)
+  (let ((here (expand-file-name "oxytempel.py"
+                                (file-name-directory (or load-file-name buffer-file-name
+                                                         default-directory)))))
+    ;; junto a este archivo (oxytempel install), o nil: la orden oxytempel
+    (and (file-exists-p here) here))
+  "Where oxytempel.py is; it evaluates ${xpath_eval(...)}.
+nil runs the command `oxytempel' (as the RPM installs it) instead."
+  :type '(choice (const :tag "The oxytempel command" nil) file))
 
 (defcustom oxytempel-key-prefix "C-c C-y"
   "Prefix of the keys of templates with an Oxygen shortcut.
@@ -170,7 +173,11 @@ A failure is reported in the echo area and gives empty values."
   (let ((out (generate-new-buffer " *oxytempel-xpath*"))
         (err (make-temp-file "oxytempel-")))
     (unwind-protect
-        (let* ((args (append (list oxytempel-script "xpath")
+        (let* ((program (if oxytempel-script oxytempel-python
+                          (or (executable-find "oxytempel")
+                              (error "oxytempel: neither oxytempel.py nor the oxytempel command found"))))
+               (args (append (and oxytempel-script (list oxytempel-script))
+                             (list "xpath")
                              (when buffer-file-name
                                (list "--base-uri" (oxytempel--file-uri buffer-file-name)))
                              (cons "--" exprs)))
@@ -179,7 +186,7 @@ A failure is reported in the echo area and gives empty values."
                          (let ((coding-system-for-write 'utf-8)
                                (coding-system-for-read 'utf-8))
                            (apply #'call-process-region (point-min) (point-max)
-                                  oxytempel-python nil (list out err) nil args)))))
+                                  program nil (list out err) nil args)))))
           (if (not (eql status 0))
               (progn
                 (message "oxytempel: XPath failed: %s"

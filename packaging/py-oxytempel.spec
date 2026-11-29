@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
+# RPM de py-oxytempel: packaging/build-rpm.sh lo construye.
+
+Name:           py-oxytempel
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        Oxygen XML Editor code templates in Emacs (Tempel), and back
+License:        GPL-3.0-or-later
+URL:            https://github.com/nivaca/py-oxytempel
+Source0:        %{name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildRequires:  python3 >= 3.14
+Requires:       python3 >= 3.14
+Requires:       emacs-filesystem
+# Tempel (de MELPA o GNU ELPA) no está en Fedora: se instala en Emacs
+
+%description
+py-oxytempel converts the code templates file exported by Oxygen XML
+Editor into a template file for Tempel, the Emacs template package, and
+back.  Its Emacs Lisp part, oxytempel.el, makes the converted templates
+work as in Oxygen: the selection is wrapped, ids are made, questions are
+asked in the minibuffer, ${xpath_eval(...)} is computed on the document
+(with saxonche, installed with pip), the cursor ends at ${caret}, and the
+templates with a shortcut get a key.
+
+%prep
+%autosetup -n %{name}-%{version}
+
+%build
+# nada que compilar: Python y Emacs Lisp
+
+%install
+# el programa y sus datos juntos, como en el código fuente
+install -Dpm 0755 oxytempel.py %{buildroot}%{_datadir}/%{name}/oxytempel.py
+install -Dpm 0644 data/oxygen-stock.json %{buildroot}%{_datadir}/%{name}/data/oxygen-stock.json
+install -Dpm 0644 elisp/oxytempel.el %{buildroot}%{_datadir}/%{name}/elisp/oxytempel.el
+install -d %{buildroot}%{_bindir}
+ln -s ../share/%{name}/oxytempel.py %{buildroot}%{_bindir}/oxytempel
+# oxytempel.el, para que Emacs lo encuentre sin más
+install -Dpm 0644 elisp/oxytempel.el %{buildroot}%{_emacs_sitelispdir}/oxytempel.el
+
+%check
+# en paralelo; las de Emacs y XPath se saltan si faltan Tempel o saxonche
+export HOME="$PWD/check-home"
+%{python3} tools/test.py
+%{buildroot}%{_bindir}/oxytempel --version | grep -q '%{version}'
+
+%files
+%license LICENSE
+%doc README.md README_es.md CHANGELOG.md CHANGELOG_es.md docs/DESCRIPTION.md docs/DESCRIPCIÓN_es.md docs/THIRD-PARTY.md docs/THIRD-PARTY_es.md
+%{_bindir}/oxytempel
+%{_datadir}/%{name}/
+%{_emacs_sitelispdir}/oxytempel.el
+
+%changelog
+* Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-1
+- First version

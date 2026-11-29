@@ -38,10 +38,12 @@ test file `tests/data/code-templates.xml` is a whole file exported by
 Oxygen, so it does hold the text of those stock templates; it is kept
 only for the tests.
 
-What is used to test it
------------------------
+What is used to test and release it
+-----------------------------------
 
 | Software | What it is used for | Licence |
 |---|---|---|
 | Python's `unittest` | The Python tests | PSF-2.0 |
 | ERT, part of GNU Emacs | The Emacs tests, in `tests/oxytempel-tests.el` | GPL-3.0-or-later |
+| [GnuPG](https://gnupg.org/) | Signs the release files and the tag, and checks the signatures | GPL-3.0-or-later |
+| [RPM](https://rpm.org/) (rpm-build, rpm-sign) | Builds and signs the RPM, and checks its signature | GPL-2.0-or-later |

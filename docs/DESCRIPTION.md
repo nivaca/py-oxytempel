@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in five stages.
+in six stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -123,10 +123,25 @@ when there is no `q`, becomes `${caret}`; `(nv-random-id)` and
 equivalent, such as an arbitrary Lisp form or a LaTeX mode, is left out
 with a warning.
 
+6. A package, and signed releases
+---------------------------------
+
+Like my other programs, py-oxytempel is published as a signed RPM for
+Fedora and as its source in `.zip` and `.tar.gz`, on GitHub and Codeberg.
+The RPM puts the program in `/usr/share/py-oxytempel`, with its list of
+stock templates, the command `oxytempel` in `/usr/bin`, and
+`oxytempel.el` in Emacs's `site-lisp`.  There `oxytempel.el` has no
+`oxytempel.py` beside it, so when it finds none it calls the command.
+`tools/release.py` makes the files, signs each one and `SHA256SUMS` with
+the project's key, checks every signature as a user would, with only the
+published key, signs the tag and checks it, and only then pushes and
+publishes; the scripts are those of py-pdftools, cut down to what this
+project needs.
+
 Testing
 -------
 
-There are 49 tests in four files, which `tools/test.py` runs in parallel.
+There are 54 tests in five files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (15) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
@@ -138,7 +153,11 @@ runs, in an Emacs without configuration, the 21 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor, the indentation, the questions, the keys.
+`test_release.py` (5) checks that the versions agree, that the pinned key
+is the published one, and signs and verifies with a throwaway key in a
+temporary `GNUPGHOME` (and fails, as it should, with the wrong key).  The
+RPM runs the same tests in its `%check`.
 
 Before the tests were written, the templates were also inserted one by
-one in Emacs 31, and the results read.  py-oxytempel has 9 files of code
-and tests, with about 2,450 lines.
+one in Emacs 31, and the results read.  py-oxytempel has 14 files of code,
+packaging and tests, with about 3,150 lines.

@@ -94,7 +94,7 @@ vuelven teclas bajo `C-c C-y`, con la última letra del atajo.
 
 ## Validación
 
-Hay 49 pruebas en cuatro archivos, que `tools/test.py` corre en paralelo,
+Hay 54 pruebas en cinco archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -107,7 +107,10 @@ corre, en un Emacs sin configuración, las 21 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
 calculados, el lugar del cursor, la sangría, las preguntas y las teclas.
-El archivo Lisp compila sin avisos.
+`test_release.py` comprueba que las versiones coinciden y que la clave
+fijada es la que se publica, y firma y verifica con una clave desechable en
+un `GNUPGHOME` temporal.  El RPM corre las mismas pruebas en su `%check`,
+y el archivo Lisp compila sin avisos.
 
 ## Plataforma
 
@@ -120,10 +123,14 @@ documento se pasa a Saxon por la entrada estándar.
 ## Ambiente
 
 Fue desarrollado en Python y Emacs Lisp, en Fedora Linux 45, con Emacs
-31.1.  El código está en `~/Dropbox/dev/Python/py-oxytempel`; todavía no
-tiene repositorio público ni versiones publicadas.
+31.1.  El código está en GitHub (github.com/nivaca/py-oxytempel) y en
+Codeberg (codeberg.org/nivaca/py-oxytempel), y allí se publican las
+versiones: un RPM firmado para Fedora y el código en `.zip` y `.tar.gz`,
+cada archivo con su firma, `SHA256SUMS` firmado y la clave pública
+(`tools/release.py`; véase `packaging/RELEASING.md`).  El RPM instala la
+orden `oxytempel` y pone `oxytempel.el` en el `site-lisp` de Emacs.
 
-Para instalarlo se exportan las plantillas desde Oxygen (*Options >
+Desde el código fuente, se exportan las plantillas desde Oxygen (*Options >
 Preferences > Editor > Templates > Code Templates > Export*) y se corre:
 
     python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld

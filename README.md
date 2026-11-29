@@ -24,6 +24,28 @@ is given, so only one's own templates are imported.
 - [saxonche](https://pypi.org/project/saxonche/) (`pip install saxonche`),
   only for templates that use `${xpath_eval(...)}`.
 
+## Installing
+
+On Fedora, from the release's RPM (signed; import the key first):
+
+```sh
+sudo rpm --import RPM-GPG-KEY-py-oxytempel
+sudo dnf install ./py-oxytempel-0.1.0-1.fc45.noarch.rpm
+```
+
+It installs the command `oxytempel` and puts `oxytempel.el` in Emacs's
+`site-lisp`. Elsewhere, run `oxytempel.py` from the source (`.zip` or
+`.tar.gz` of the release), as below. Every file of a release has its
+signature (`FILE.asc`), and `SHA256SUMS` is signed too:
+
+```sh
+gpg --import RPM-GPG-KEY-py-oxytempel
+gpg --verify SHA256SUMS.asc && sha256sum -c SHA256SUMS
+```
+
+The code is on [GitHub](https://github.com/nivaca/py-oxytempel) and
+[Codeberg](https://codeberg.org/nivaca/py-oxytempel).
+
 ## Usage
 
 Export the templates from Oxygen (*Options > Preferences > Editor >
@@ -35,10 +57,11 @@ python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
 python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el and .py
 ```
 
-and in the Emacs configuration:
+(with the RPM, `oxytempel` in place of `python3 oxytempel.py`, and no
+`install`), and in the Emacs configuration:
 
 ```elisp
-(add-to-list 'load-path "~/.emacs.d/lisp")
+(add-to-list 'load-path "~/.emacs.d/lisp")   ; not needed with the RPM
 (require 'oxytempel)
 (oxytempel-mode 1)
 ```
@@ -86,9 +109,12 @@ shortcut's last letter: Ctrl+Alt+E is `C-c C-y e`.
 python3 tools/test.py
 ```
 
-runs the tests in parallel, each file in a process of its own. The Emacs
+runs the tests in parallel, each file in a process of its own. The
+signing tests use a throwaway key in a temporary `GNUPGHOME`. The Emacs
 tests need a real `emacs` (or `EMACS`), and Tempel and compat
 (`TEMPEL_DIR`, `COMPAT_DIR`, or those installed in `~/.emacs.d`).
+
+How to make a release is in [packaging/RELEASING.md](packaging/RELEASING.md).
 
 ## Licence
 

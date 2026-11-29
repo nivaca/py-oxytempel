@@ -38,10 +38,12 @@ su texto.  El archivo de prueba `tests/data/code-templates.xml` es un
 archivo entero exportado por Oxygen, y sí trae el texto de esas
 plantillas; está ahí solo para las pruebas.
 
-Con qué se prueba
------------------
+Con qué se prueba y se publica
+-----------------------------
 
 | Software | Para qué se usa | Licencia |
 |---|---|---|
 | `unittest`, de Python | Las pruebas de Python | PSF-2.0 |
 | ERT, parte de GNU Emacs | Las pruebas de Emacs, en `tests/oxytempel-tests.el` | GPL-3.0-or-later |
+| [GnuPG](https://gnupg.org/) | Firma los archivos de una versión y la etiqueta, y comprueba las firmas | GPL-3.0-or-later |
+| [RPM](https://rpm.org/) (rpm-build, rpm-sign) | Construye y firma el RPM, y comprueba su firma | GPL-2.0-or-later |

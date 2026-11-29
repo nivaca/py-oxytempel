@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 # Los archivos que más tardan, que arrancan primero (los demás siguen en orden alfabético)
-SLOW = ("test_emacs.py", "test_cli.py")
+SLOW = ("test_emacs.py", "test_release.py", "test_cli.py")
 
 
 def files(names: list[str]) -> list[Path]:
