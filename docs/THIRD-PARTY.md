@@ -12,7 +12,7 @@ What the program runs with
 | Software | What it is used for | Licence |
 |---|---|---|
 | [Python](https://www.python.org/) 3.14 or later, with its standard library | The language of `oxytempel.py` | Python Software Foundation License (PSF-2.0) |
-| [GNU Emacs](https://www.gnu.org/software/emacs/) 29.1 or later | Runs `elisp/oxytempel.el` | GPL-3.0-or-later |
+| [GNU Emacs](https://www.gnu.org/software/emacs/) 29.1 or later | Runs `lisp/oxytempel.el` | GPL-3.0-or-later |
 | [Tempel](https://github.com/minad/tempel), by Daniel Mendler | The template package that `oxytempel.el` extends and whose file format `oxytempel.py` writes and reads | GPL-3.0-or-later |
 | [compat](https://github.com/emacs-compat/compat), by Daniel Mendler and others | Needed by Tempel | GPL-3.0-or-later |
 | [saxonche](https://pypi.org/project/saxonche/) (SaxonC-HE, by Saxonica), optional | Evaluates `${xpath_eval(...)}` with XPath 3.1 | Mozilla Public License 2.0 (MPL-2.0) |

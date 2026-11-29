@@ -3,7 +3,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
 ;; Author: Nicolas Vaughan <nicolasvaughan@proton.me>
-;; Version: 0.1.1
+;; Version: 0.1.2
 ;; Package-Requires: ((emacs "29.1") (tempel "1.0"))
 ;; This file is part of py-oxytempel.  See the LICENSE file for details.
 
@@ -64,14 +64,31 @@
   "The Python (3.14 or later) that runs oxytempel.py."
   :type 'string)
 
+(defun oxytempel--find-script (file)
+  "Where oxytempel.py is, seen from FILE (this file, or its .elc); nil if nowhere.
+It looks beside FILE (as `oxytempel install' leaves them), and beside
+the true file of its .el and one folder up: straight.el links lisp/oxytempel.el
+into its build folder, and the true file is in the clone, whose top has
+oxytempel.py."
+  (when file
+    (let* ((el (concat (file-name-sans-extension file) ".el"))
+           ;; el .el puede ser un enlace (straight.el): su carpeta de verdad
+           (real (and (file-exists-p el) (file-name-directory (file-truename el))))
+           (dirs (delq nil (list (file-name-directory file)
+                                 real
+                                 (and real (file-name-directory (directory-file-name real)))))))
+      ;; el primero que exista
+      (cl-loop for dir in dirs
+               for py = (expand-file-name "oxytempel.py" dir)
+               when (file-exists-p py) return py))))
+
 (defcustom oxytempel-script
-  (let ((here (expand-file-name "oxytempel.py"
-                                (file-name-directory (or load-file-name buffer-file-name
-                                                         default-directory)))))
-    ;; junto a este archivo (oxytempel install), o nil: la orden oxytempel
-    (and (file-exists-p here) here))
+  ;; o nil, y entonces se usa la orden oxytempel (la del RPM)
+  (oxytempel--find-script (or load-file-name buffer-file-name))
   "Where oxytempel.py is; it evaluates ${xpath_eval(...)}.
-nil runs the command `oxytempel' (as the RPM installs it) instead."
+By default it is found beside oxytempel.el, or in the repository that
+straight.el (or a link) took oxytempel.el from.  nil runs the command
+`oxytempel' (as the RPM installs it) instead."
   :type '(choice (const :tag "The oxytempel command" nil) file))
 
 (defcustom oxytempel-key-prefix "C-c C-y"

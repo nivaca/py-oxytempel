@@ -3,7 +3,7 @@
 # RPM de py-oxytempel: packaging/build-rpm.sh lo construye.
 
 Name:           py-oxytempel
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        Oxygen XML Editor code templates in Emacs (Tempel), and back
 License:        GPL-3.0-or-later
@@ -34,11 +34,11 @@ templates with a shortcut get a key.
 # el programa y sus datos juntos, como en el código fuente
 install -Dpm 0755 oxytempel.py %{buildroot}%{_datadir}/%{name}/oxytempel.py
 install -Dpm 0644 data/oxygen-stock.json %{buildroot}%{_datadir}/%{name}/data/oxygen-stock.json
-install -Dpm 0644 elisp/oxytempel.el %{buildroot}%{_datadir}/%{name}/elisp/oxytempel.el
+install -Dpm 0644 lisp/oxytempel.el %{buildroot}%{_datadir}/%{name}/lisp/oxytempel.el
 install -d %{buildroot}%{_bindir}
 ln -s ../share/%{name}/oxytempel.py %{buildroot}%{_bindir}/oxytempel
 # oxytempel.el, para que Emacs lo encuentre sin más
-install -Dpm 0644 elisp/oxytempel.el %{buildroot}%{_emacs_sitelispdir}/oxytempel.el
+install -Dpm 0644 lisp/oxytempel.el %{buildroot}%{_emacs_sitelispdir}/oxytempel.el
 
 %check
 # en paralelo; las de Emacs y XPath se saltan si faltan Tempel o saxonche
@@ -55,6 +55,10 @@ export HOME="$PWD/check-home"
 %{_emacs_sitelispdir}/oxytempel.el
 
 %changelog
+* Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.2-1
+- lisp/ in place of elisp/: straight.el needs no :files; oxytempel.el finds
+  oxytempel.py in straight.el's clone
+
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.1-1
 - oxytempel-id-function may name a function defined later; a guide for Emacs
   users, and a cheatsheet

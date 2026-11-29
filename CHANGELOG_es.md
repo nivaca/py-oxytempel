@@ -2,6 +2,16 @@
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
+## 0.1.2
+
+- El archivo de Emacs Lisp está ahora en `lisp/` (estaba en `elisp/`),
+  donde straight.el y package.el buscan por sí solos.  La receta de
+  straight.el no necesita `:files`: `(:host github :repo
+  "nivaca/py-oxytempel")`.
+- `oxytempel-script` encuentra también `oxytempel.py` siguiendo el
+  enlace que straight.el hace a `oxytempel.el`, en el clon, de modo que
+  las plantillas con XPath funcionan con esa receta sencilla.
+
 ## 0.1.1
 
 - `oxytempel-id-function` puede nombrar una función que se define

@@ -1,4 +1,4 @@
-# py-oxytempel 0.1.1: descripción
+# py-oxytempel 0.1.2: descripción
 
 ## Análisis
 
@@ -24,7 +24,7 @@ archivo sin cambios dé el mismo archivo, byte a byte.
 ## Diseño
 
 El programa tiene dos partes.  `oxytempel.py`, en Python, convierte entre
-los dos formatos y evalúa XPath; `elisp/oxytempel.el`, en Emacs Lisp,
+los dos formatos y evalúa XPath; `lisp/oxytempel.el`, en Emacs Lisp,
 define lo que necesitan las plantillas convertidas para funcionar.
 
 `oxytempel.py` lee el archivo de Oxygen (una lista de `codeTemplateItem`
@@ -55,7 +55,7 @@ de fábrica que se haya editado ya no coincide, y cuenta como propia.
 `oxytempel.py` está escrito en Python 3.14, con la biblioteca estándar
 (ElementTree para leer el XML) y, solo para XPath, saxonche (Saxon HE).
 `oxytempel.el` necesita Emacs 29.1 y Tempel.  Son unas 1.140 líneas de
-Python y 465 de Lisp, más las pruebas.
+Python y 480 de Lisp, más las pruebas.
 
 ### El fin de una variable
 
@@ -100,6 +100,14 @@ opción admite ese símbolo, y `setopt` no protesta.  Si al pedir un id la
 función sigue sin existir, lo hace `oxytempel-random-id`, con un aviso
 que sale una sola vez, en lugar de un error.
 
+### Dónde está oxytempel.py
+
+`oxytempel.el` busca `oxytempel.py` primero a su lado (como los deja
+`oxytempel install`), y luego en el clon de straight.el: straight.el
+enlaza `lisp/oxytempel.el` en su carpeta de compilación, y
+`oxytempel.el` sigue ese enlace hasta el clon y mira en su carpeta y en
+la de arriba.  Si no lo halla, usa la orden `oxytempel` del RPM.
+
 ### Guía y hojas de referencia
 
 Para quien usa Emacs hay una guía, `docs/EMACS_es.md` (y `docs/EMACS.md`
@@ -116,7 +124,7 @@ se adjuntan firmados a cada versión.
 
 ## Validación
 
-Hay 63 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
+Hay 64 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -125,15 +133,15 @@ lector y el escritor de Lisp, las secciones, la ida y la vuelta de las 365
 plantillas y la exportación de plantillas escritas a mano.
 `test_cli.py` corre las órdenes como programa, y el XPath sobre
 documentos TEI, sin espacio de nombres y mal formados.  `test_emacs.py`
-corre, en un Emacs sin configuración, las 23 pruebas ERT de
+corre, en un Emacs sin configuración, las 26 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
-calculados, el lugar del cursor, la sangría, las preguntas, las teclas y
-una función de ids que no existe.  `test_docs.py` contrasta las guías y
+calculados, el lugar del cursor, la sangría, las preguntas, las teclas,
+una función de ids que no existe y dónde se encuentra `oxytempel.py`.  `test_docs.py` contrasta las guías y
 las hojas de referencia con el código: que exista cada opción y función
 que nombran, que cada opción esté documentada, que las órdenes sean
-reales, que existan los archivos de la receta de straight.el
-y que los enlaces lleven a algo y que los PDF no sean más viejos que
+reales, que la receta de straight.el sea la sencilla y encuentre el
+archivo de Lisp, y que los enlaces lleven a algo y que los PDF no sean más viejos que
 su LaTeX.
 `test_release.py` comprueba que las versiones coinciden y que la clave
 fijada es la que se publica, y firma y verifica con una clave desechable en
@@ -168,9 +176,8 @@ archivo de preferencias tal cual, y se corre:
     python3 oxytempel.py install ~/.emacs.d/lisp
 
 Con straight.el, la parte de Emacs se instala desde el repositorio con
-una receta que nombra los archivos, porque `oxytempel.el` está en
-`elisp/`: `(:host github :repo "nivaca/py-oxytempel" :files
-("elisp/oxytempel.el" "oxytempel.py"))`, con `:hook (nxml-mode .
+la receta `(:host github :repo "nivaca/py-oxytempel")`, sin `:files`,
+porque `oxytempel.el` está en `lisp/`, con `:hook (nxml-mode .
 oxytempel-mode)`, que lo carga y enciende el modo con el primer búfer XML
 (las teclas quedan también en ese búfer); el clon sirve también de línea de
 órdenes.  Sin straight.el basta con `(require 'oxytempel)` y

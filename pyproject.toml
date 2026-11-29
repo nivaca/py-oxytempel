@@ -1,6 +1,6 @@
 [project]
 name = "py-oxytempel"
-version = "0.1.1"
+version = "0.1.2"
 description = "Convert Oxygen XML Editor code templates to Tempel templates for Emacs, and back"
 readme = "README.md"
 license = "GPL-3.0-or-later"

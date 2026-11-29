@@ -8,7 +8,7 @@
                              [--only github|codeberg] [--dry-run] [--yes]
 
 La versión es la de pyproject.toml, que debe coincidir con la de oxytempel.py, la del
-spec y la de elisp/oxytempel.el.  En orden:
+spec y la de lisp/oxytempel.el.  En orden:
 
 1. comprueba que el repositorio está en main, sin nada pendiente, que las versiones
    coinciden, que están gh, tea, gpg, rpmbuild y rpmsign, y que la clave de firma
@@ -75,7 +75,7 @@ def versions() -> dict[str, str]:
     found = {"pyproject.toml": VERSION}
     for path, pattern in (("oxytempel.py", r'^VERSION = "([^"]+)"'),
                           (SPEC, r"^Version:\s*(\S+)"),
-                          ("elisp/oxytempel.el", r"^;; Version: (\S+)")):
+                          ("lisp/oxytempel.el", r"^;; Version: (\S+)")):
         m = re.search(pattern, (ROOT / path).read_text(encoding="utf-8"), re.M)
         found[path] = m.group(1) if m else "(none)"
     return found

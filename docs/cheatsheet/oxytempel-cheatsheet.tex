@@ -29,13 +29,12 @@ With straight.el, in the init file (\texttt{oxygen.eld} is made on page 2):
 \ind\ind\ind\ \ ("S-TAB" . tempel-previous)))\\[2pt]
 (use-package oxytempel\\
 \ind :straight (:host github\\
-\ind\ind :repo "nivaca/py-oxytempel"\\
-\ind\ind :files ("elisp/oxytempel.el" "oxytempel.py"))\\
+\ind\ind :repo "nivaca/py-oxytempel")\\
 \ind :hook (nxml-mode . oxytempel-mode)\\
 \ind :custom (oxytempel-templates-file\\
 \ind\ind "\textasciitilde/emacs/oxygen.eld"))
 \end{block}
-\texttt{:files} is needed (the \texttt{.el} is in \texttt{elisp/}, and the \texttt{.py} goes beside it);
+No \texttt{:files}: the \texttt{.py} is found in the same clone;
 \texttt{:hook}: loaded and on with the first XML file (untyped templates only from then on); \texttt{:custom} only if the file is not
 in \cmd{user-emacs-directory}. Update: \kbd{M-x straight-pull-package RET oxytempel}, then restart.
 Without straight.el: \cmd{(require 'oxytempel)} \cmd{(oxytempel-mode 1)}.
@@ -101,7 +100,7 @@ a new line & \texttt{(ox-nl "  ")}: indented from the starting line \\
 \cmd{-xpath-editable} & t: XPath result in a field; nil: fixed text \\
 \cmd{-id-function} & makes the ids; may be defined later \\
 \cmd{-python} & \texttt{"python3"} (3.14 or later) \\
-\cmd{-script} & \texttt{oxytempel.py} beside the \texttt{.el}; nil: the \cmd{oxytempel} command \\
+\cmd{-script} & \texttt{oxytempel.py} beside the \texttt{.el} or in straight.el's clone; nil: the \cmd{oxytempel} command \\
 \cmd{-type-extensions} & file extensions of each Oxygen editor type \\
 \end{keys}
 

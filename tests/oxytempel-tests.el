@@ -7,7 +7,7 @@
 ;;; Commentary:
 
 ;; Las corre tests/test_emacs.py:
-;;   emacs -Q --batch -L TEMPEL -L COMPAT -L elisp -l tests/oxytempel-tests.el \
+;;   emacs -Q --batch -L TEMPEL -L COMPAT -L lisp -l tests/oxytempel-tests.el \
 ;;         -f ert-run-tests-batch-and-exit
 ;; OXYTEMPEL_ELD es el oxygen.eld que acaba de escribir «oxytempel import».
 
@@ -132,6 +132,51 @@ minibuffer prompts.  Return the paragraph, with | at point."
   ;; the type accepts a symbol that is not a function yet
   (should (widget-apply (widget-convert (get 'oxytempel-id-function 'custom-type))
                         :match 'oxytempel-tests-no-such-function)))
+
+(defmacro oxytempel-tests-with-dir (var &rest body)
+  "Run BODY with VAR bound to a new temporary folder, deleted after."
+  (declare (indent 1))
+  `(let ((,var (file-name-as-directory (make-temp-file "oxytempel-" t))))
+     (unwind-protect (progn ,@body)
+       (delete-directory ,var t))))
+
+(defun oxytempel-tests-touch (file)
+  "Make FILE, empty, with its folders."
+  (make-directory (file-name-directory file) t)
+  (write-region "" nil file nil 'silent))
+
+(ert-deftest oxytempel-find-script-straight ()
+  ;; como straight.el: build/ enlaza lisp/oxytempel.el del clon, y el .elc es propio
+  (oxytempel-tests-with-dir dir
+    (let ((clone (concat dir "repos/py-oxytempel/"))
+          (build (concat dir "build/oxytempel/")))
+      (oxytempel-tests-touch (concat clone "lisp/oxytempel.el"))
+      (oxytempel-tests-touch (concat clone "oxytempel.py"))
+      (make-directory build t)
+      (make-symbolic-link (concat clone "lisp/oxytempel.el") (concat build "oxytempel.el"))
+      (oxytempel-tests-touch (concat build "oxytempel.elc"))
+      (should (equal (oxytempel--find-script (concat build "oxytempel.elc"))
+                     (concat clone "oxytempel.py"))))))
+
+(ert-deftest oxytempel-find-script-beside ()
+  ;; as `oxytempel install' leaves them, and in the source itself
+  (oxytempel-tests-with-dir dir
+    (oxytempel-tests-touch (concat dir "oxytempel.el"))
+    (oxytempel-tests-touch (concat dir "oxytempel.py"))
+    (should (equal (oxytempel--find-script (concat dir "oxytempel.el"))
+                   (concat dir "oxytempel.py"))))
+  (oxytempel-tests-with-dir dir
+    (oxytempel-tests-touch (concat dir "lisp/oxytempel.el"))
+    (oxytempel-tests-touch (concat dir "oxytempel.py"))
+    (should (equal (oxytempel--find-script (concat dir "lisp/oxytempel.el"))
+                   (concat dir "oxytempel.py")))))
+
+(ert-deftest oxytempel-find-script-none ()
+  ;; sin oxytempel.py (el RPM en site-lisp): nil, y se usa la orden
+  (oxytempel-tests-with-dir dir
+    (oxytempel-tests-touch (concat dir "site-lisp/oxytempel.el"))
+    (should-not (oxytempel--find-script (concat dir "site-lisp/oxytempel.el"))))
+  (should-not (oxytempel--find-script nil)))
 
 (ert-deftest oxytempel-random-id ()
   (dotimes (_ 20)

@@ -17,7 +17,7 @@ fuera las plantillas de fábrica de Oxygen, salvo con --all.  «export» hace el
 camino inverso: escribe un archivo que Oxygen puede importar.  Las variables
 de Oxygen (${caret}, ${selection}, ${id}, ${ask(...)}, ${xpath_eval(...)},
 ${date(...)} y las demás) pasan a elementos propios (ox-...), que define
-elisp/oxytempel.el; así la ida y la vuelta no pierden nada.
+lisp/oxytempel.el; así la ida y la vuelta no pierden nada.
 
 «xpath» es lo que llama Emacs para ${xpath_eval(...)}: evalúa las expresiones
 con Saxon (saxonche) sobre el documento que recibe por la entrada estándar y
@@ -36,7 +36,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 HERE = Path(__file__).resolve().parent
 STOCK_FILE = HERE / "data" / "oxygen-stock.json"
 
@@ -1084,7 +1084,7 @@ def cmd_xpath(args) -> int:
 def cmd_install(args) -> int:
     dest = Path(args.folder).expanduser()
     dest.mkdir(parents=True, exist_ok=True)
-    for src in (HERE / "elisp" / "oxytempel.el", Path(__file__).resolve()):
+    for src in (HERE / "lisp" / "oxytempel.el", Path(__file__).resolve()):
         shutil.copy2(src, dest / src.name)
         print(f"copied {src.name} to {dest}", file=sys.stderr)
     return 0

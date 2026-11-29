@@ -2,6 +2,15 @@
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## 0.1.2
+
+- The Emacs Lisp file is now in `lisp/` (it was in `elisp/`), where
+  straight.el and package.el look by themselves.  The straight.el recipe
+  needs no `:files`: `(:host github :repo "nivaca/py-oxytempel")`.
+- `oxytempel-script` also finds `oxytempel.py` through the link that
+  straight.el makes to `oxytempel.el`, in the clone, so the XPath
+  templates work with that plain recipe.
+
 ## 0.1.1
 
 - `oxytempel-id-function` may name a function that is defined later, in a

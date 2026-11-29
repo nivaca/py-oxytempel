@@ -2,12 +2,12 @@
 
 *(Español: [README_es.md](README_es.md))*
 
-**Version 0.1.1** (`python3 oxytempel.py --version`)
+**Version 0.1.2** (`python3 oxytempel.py --version`)
 
 `oxytempel.py` reads the code templates file that Oxygen XML Editor exports
 and writes a template file for [Tempel](https://github.com/minad/tempel),
 the Emacs template package. It can also do the reverse: it writes, from
-Tempel files, a file that Oxygen can import. `elisp/oxytempel.el` makes
+Tempel files, a file that Oxygen can import. `lisp/oxytempel.el` makes
 the converted templates behave in Emacs as they did in Oxygen: the
 selection is wrapped, `${id}` gives a new id, `${ask(...)}` asks in the
 minibuffer, `${xpath_eval(...)}` is computed on the document with Saxon,
@@ -41,12 +41,12 @@ Emacs side from the repository, and Tempel with it:
   :straight t)
 
 (use-package oxytempel
-  :straight (:host github :repo "nivaca/py-oxytempel"
-             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :straight (:host github :repo "nivaca/py-oxytempel")
   :hook (nxml-mode . oxytempel-mode))   ; with the first XML file
 ```
 
-The recipe takes `oxytempel.py` too, beside `oxytempel.el`, so the
+No `:files` is needed: straight.el finds `lisp/oxytempel.el` by itself,
+and `oxytempel.el` finds `oxytempel.py` in the same clone, so the
 `${xpath_eval(...)}` templates work with no more installing (`:host
 codeberg` takes it from Codeberg instead).  The same clone gives the
 command line, `~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py`.  To
@@ -58,7 +58,7 @@ From the release's RPM (signed; import the key first):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.2-1.fc45.noarch.rpm
 ```
 
 It installs the command `oxytempel` and puts `oxytempel.el` in Emacs's

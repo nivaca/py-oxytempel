@@ -1,7 +1,7 @@
 # Releasing py-oxytempel
 
 1. Set the new version in `pyproject.toml`, `oxytempel.py` (`VERSION`),
-   `elisp/oxytempel.el` (`;; Version:`) and the spec, with a changelog
+   `lisp/oxytempel.el` (`;; Version:`) and the spec, with a changelog
    entry, and add it to `CHANGELOG.md` and `CHANGELOG_es.md`:
 
    ```bash

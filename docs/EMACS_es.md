@@ -44,8 +44,7 @@ archivo XML, no al arrancar:
   :straight t)
 
 (use-package oxytempel
-  :straight (:host github :repo "nivaca/py-oxytempel"
-             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :straight (:host github :repo "nivaca/py-oxytempel")
   :hook (nxml-mode . oxytempel-mode))   ; con el primer archivo XML
 ```
 
@@ -55,10 +54,11 @@ después del primer archivo XML de la sesión; para tenerlas desde el
 arranque, se escriben `:demand t` y `:config (oxytempel-mode 1)` en lugar
 de la línea `:hook`.
 
-La línea `:files` importa: el repositorio guarda `oxytempel.el` en la
-carpeta `elisp/`, donde straight.el no buscaría, y ella pone
-`oxytempel.py` a su lado.  Con `:host codeberg` el paquete viene de
-Codeberg.  straight.el guarda el clon en
+La receta no necesita `:files`: straight.el toma solo
+`lisp/oxytempel.el` y lo enlaza en su carpeta de compilación;
+`oxytempel.el` sigue ese enlace hasta el clon, donde está
+`oxytempel.py`, y lo usa para XPath.  Con `:host codeberg` el paquete
+viene de Codeberg.  straight.el guarda el clon en
 `~/.emacs.d/straight/repos/py-oxytempel/` (bajo `straight-base-dir`), y
 su `oxytempel.py` sirve también de línea de órdenes para la sección 3;
 un nombre corto para él, en la terminal:
@@ -79,7 +79,7 @@ Emacs.
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.2-1.fc45.noarch.rpm
 ```
 
 **A mano.**  Se descomprime el código fuente (`.zip` o `.tar.gz`) y se
@@ -171,8 +171,7 @@ straight.el, se quitan las líneas `:straight`):
          ("S-TAB" . tempel-previous)))
 
 (use-package oxytempel
-  :straight (:host github :repo "nivaca/py-oxytempel"
-             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :straight (:host github :repo "nivaca/py-oxytempel")
   :hook (nxml-mode . oxytempel-mode)    ; con el primer archivo XML
   :custom (oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld"))
 ```
@@ -314,7 +313,7 @@ Están todas en `M-x customize-group RET oxytempel`, o se ponen con
 | `oxytempel-xpath-editable` | t | poner el resultado de XPath en un campo editable |
 | `oxytempel-id-function` | `oxytempel-random-id` | la función que hace los ids |
 | `oxytempel-python` | `"python3"` | el Python que corre `oxytempel.py` |
-| `oxytempel-script` | `oxytempel.py` junto a `oxytempel.el`, si lo hay | si no, se usa la orden `oxytempel` |
+| `oxytempel-script` | `oxytempel.py` junto a `oxytempel.el`, o en el clon de straight.el | si no, se usa la orden `oxytempel` |
 | `oxytempel-type-extensions` | xsl, xsd, sch, xpath | las extensiones de archivo de cada tipo de editor de Oxygen |
 
 `oxytempel-id-function` puede nombrar una función que se define después,
@@ -388,9 +387,10 @@ dice la causa.
 
 **"oxytempel: neither oxytempel.py nor the oxytempel command found"**.
 No hay `oxytempel.py` junto a `oxytempel.el`, y la orden `oxytempel` no
-está en el `PATH`.  Con straight.el, revísese que el `:files` de la
-receta incluya `"oxytempel.py"`; a mano, hay que correr de nuevo
-`oxytempel.py install`; o se fija `oxytempel-script`.
+está en el `PATH`.  Con straight.el, revísese que el clon tenga
+`oxytempel.py` (una receta con `:files` propio debe dejar el `.el` como
+enlace); a mano, hay que correr de nuevo `oxytempel.py install`; o se
+fija `oxytempel-script`.
 
 **"${...} is not supported in Emacs"**.  La plantilla usa una variable
 de Oxygen que fuera de Oxygen no significa nada (una del modo Author, por

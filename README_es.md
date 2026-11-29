@@ -2,13 +2,13 @@
 
 *(English: [README.md](README.md))*
 
-**Versión 0.1.1** (`python3 oxytempel.py --version`)
+**Versión 0.1.2** (`python3 oxytempel.py --version`)
 
 `oxytempel.py` lee el archivo de plantillas de código que exporta Oxygen
 XML Editor y escribe uno de plantillas para [Tempel](https://github.com/minad/tempel),
 el paquete de plantillas de Emacs. También hace el camino inverso: a
 partir de archivos de Tempel escribe uno que Oxygen puede importar.
-`elisp/oxytempel.el` hace que las plantillas convertidas se porten en
+`lisp/oxytempel.el` hace que las plantillas convertidas se porten en
 Emacs como en Oxygen: envuelven la selección, `${id}` da un id nuevo,
 `${ask(...)}` pregunta en el minibúfer, `${xpath_eval(...)}` se calcula
 sobre el documento con Saxon, el cursor queda en `${caret}` y las
@@ -41,14 +41,14 @@ parte de Emacs desde el repositorio, y Tempel con ella:
   :straight t)
 
 (use-package oxytempel
-  :straight (:host github :repo "nivaca/py-oxytempel"
-             :files ("elisp/oxytempel.el" "oxytempel.py"))
+  :straight (:host github :repo "nivaca/py-oxytempel")
   :hook (nxml-mode . oxytempel-mode))   ; con el primer archivo XML
 ```
 
-La receta toma también `oxytempel.py`, junto a `oxytempel.el`, de modo
-que las plantillas con `${xpath_eval(...)}` funcionan sin instalar nada
-más (con `:host codeberg` se toma de Codeberg).  El mismo clon da la línea
+No hace falta `:files`: straight.el encuentra solo `lisp/oxytempel.el`,
+y `oxytempel.el` encuentra `oxytempel.py` en el mismo clon, de modo que
+las plantillas con `${xpath_eval(...)}` funcionan sin instalar nada más
+(con `:host codeberg` se toma de Codeberg).  El mismo clon da la línea
 de órdenes, `~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py`.  Para
 actualizar: `M-x straight-pull-package RET oxytempel`, y se reinicia
 Emacs.
@@ -59,7 +59,7 @@ Con el RPM de la versión (firmado; antes se importa la clave):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.1-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.2-1.fc45.noarch.rpm
 ```
 
 Instala la orden `oxytempel` y pone `oxytempel.el` en el `site-lisp` de

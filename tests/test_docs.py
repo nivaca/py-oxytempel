@@ -20,7 +20,7 @@ import release  # noqa: E402
 
 GUIDES = [ROOT / "docs" / "EMACS.md", ROOT / "docs" / "EMACS_es.md"]
 SHEETS = [ROOT / f"{s}.tex" for s in release.CHEATSHEETS]
-ELISP = (ROOT / "elisp" / "oxytempel.el").read_text(encoding="utf-8")
+ELISP = (ROOT / "lisp" / "oxytempel.el").read_text(encoding="utf-8")
 # Lo que define oxytempel.el: opciones, funciones, órdenes y el modo
 DEFINED = set(re.findall(r"^\((?:defcustom|defun|defvar|define-minor-mode) (oxytempel-[\w-]+)", ELISP, re.M))
 # Nombres que no son símbolos de Lisp
@@ -71,18 +71,21 @@ class Guides(unittest.TestCase):
                     self.assertIn(sub, out)
 
     def test_straight_recipe(self):
-        # los :files de la receta de straight.el existen en el repositorio
+        # cada documento da la receta de straight.el, sin :files
         docs = GUIDES + SHEETS + [ROOT / "README.md", ROOT / "README_es.md"]
-        found = 0
         for path in docs:
-            for files in re.findall(r':files \(([^)]*)\)', text(path)):
-                found += 1
-                names = re.findall(r'"([^"]+)"', files)
-                self.assertIn("oxytempel.py", names, path.name)
-                for name in names:
-                    with self.subTest(file=path.name, name=name):
-                        self.assertTrue((ROOT / name).is_file())
-        self.assertGreaterEqual(found, len(docs))
+            with self.subTest(file=path.name):
+                # sin los \ind ni los \\ del LaTeX, y los espacios juntos
+                body = re.sub(r"\s+", " ", re.sub(r"\\ind\b|\\\\", " ", text(path)))
+                self.assertRegex(body, r':straight \(:host github :repo "nivaca/py-oxytempel"\)')
+                self.assertNotIn(':files (', body)
+
+    def test_straight_default_files(self):
+        # straight.el's default :files takes *.el at the top and lisp/*.el:
+        # here, exactly lisp/oxytempel.el, and oxytempel.py at the top of the clone
+        found = sorted(str(f.relative_to(ROOT)) for f in [*ROOT.glob("*.el"), *ROOT.glob("lisp/*.el")])
+        self.assertEqual(found, ["lisp/oxytempel.el"])
+        self.assertTrue((ROOT / "oxytempel.py").is_file())
 
     def test_links(self):
         # los enlaces relativos de las guías y de los README llevan a archivos que existen

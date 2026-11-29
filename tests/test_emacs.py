@@ -74,7 +74,7 @@ class Ert(unittest.TestCase):
                             "-o", str(eld)], check=True, capture_output=True)
             env = {**os.environ, "OXYTEMPEL_ELD": str(eld)}
             done = subprocess.run(
-                [EMACS, "-Q", "--batch", "-L", TEMPEL, "-L", COMPAT, "-L", str(ROOT / "elisp"),
+                [EMACS, "-Q", "--batch", "-L", TEMPEL, "-L", COMPAT, "-L", str(ROOT / "lisp"),
                  "--eval", f"(setq oxytempel-python {json.dumps(sys.executable)} "
                            f"oxytempel-script {json.dumps(str(ROOT / 'oxytempel.py'))})",
                  "-l", str(ROOT / "tests" / "oxytempel-tests.el"),
