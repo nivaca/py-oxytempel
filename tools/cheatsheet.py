@@ -23,6 +23,8 @@ DIR = ROOT / "docs" / "cheatsheet"
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 # Las dos hojas; mypreamble.tex es el preámbulo común
 SHEETS = ("oxytempel-cheatsheet", "oxytempel-cheatsheet_es")
+# Página 1, Emacs; página 2, la orden oxytempel
+PAGES = 2
 
 
 def build(name: str, out: Path) -> Path:
@@ -37,10 +39,10 @@ def build(name: str, out: Path) -> Path:
             # las últimas líneas del log dicen el error
             sys.exit(f"cheatsheet.py: {name}.tex failed:\n" + "\n".join(done.stdout.splitlines()[-25:]))
     pdf = out / f"{name}.pdf"
-    # una sola página, o algo se salió
+    # cada parte en su página, o algo se salió
     log = (out / f"{name}.log").read_text(encoding="utf-8", errors="replace")
-    if "(1 page" not in log:
-        sys.exit(f"cheatsheet.py: {name}.pdf has more than one page")
+    if f"({PAGES} pages" not in log:
+        sys.exit(f"cheatsheet.py: {name}.pdf does not have {PAGES} pages (something overflows)")
     return pdf
 
 

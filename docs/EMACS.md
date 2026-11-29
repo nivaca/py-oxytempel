@@ -1,7 +1,8 @@
 Using your Oxygen templates in Emacs
 ====================================
 
-*(Español: [EMACS_es.md](EMACS_es.md). A one-page summary:
+*(Español: [EMACS_es.md](EMACS_es.md). A summary, one page for Emacs
+and one for the command line:
 [cheatsheet/oxytempel-cheatsheet.pdf](cheatsheet/oxytempel-cheatsheet.pdf).)*
 
 This guide is for someone who has code templates in Oxygen XML Editor and

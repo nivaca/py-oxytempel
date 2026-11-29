@@ -10,8 +10,8 @@
   un id, se usa `oxytempel-random-id`, con un aviso, en lugar de dar un
   error.
 - Una guía para quien usa Emacs, `docs/EMACS_es.md` (y `docs/EMACS.md`),
-  y una hoja de referencia de una página con las órdenes y las teclas, en
-  español y en inglés (`docs/cheatsheet/`, que compila
+  y una hoja de referencia de dos páginas, una para Emacs (teclas,
+  opciones) y otra para la línea de órdenes, en español y en inglés (`docs/cheatsheet/`, que compila
   `tools/cheatsheet.py`).  Las hojas también se adjuntan a la versión.
 - El README dice que el archivo de preferencias de Oxygen se puede
   convertir tal cual, sin exportar.

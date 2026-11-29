@@ -157,11 +157,16 @@ The other thing was the documentation.  The README is enough to install
 the program, but not to use it every day, and it says nothing about what
 happens inside a template or why a key does nothing.  So there is now a
 guide for the Emacs user, `docs/EMACS.md`, with its Spanish version, which
-goes from the installation to the problems one meets, and a cheatsheet of
-one page, also in both languages, with the commands, the keys and the
-options.  The cheatsheets are written in LaTeX, with a common preamble
+goes from the installation to the problems one meets, and a cheatsheet,
+also in both languages.  Its first version put everything on one page,
+but the Python commands and the Emacs keys were mixed there, and they are
+used at different moments: one converts the templates now and then, and
+inserts them every day.  So it has two pages, the first for Emacs (the
+setup, the keys, the variables, the options) and the second for the
+command line.  The cheatsheets are written in LaTeX, with a common preamble
 (`mypreamble.tex`), and `tools/cheatsheet.py` compiles them with LuaLaTeX
-and checks that each still fits on one page.  The PDFs are kept in git, so
+and checks that each still has its two pages, so that nothing has
+overflowed.  The PDFs are kept in git, so
 that the source and the RPM carry them without needing LaTeX, and they are
 attached, signed, to each release; `tools/release.py` refuses to publish
 if a PDF is older than its source.  Writing the guide also showed two

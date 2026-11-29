@@ -1,7 +1,8 @@
 Las plantillas de Oxygen en Emacs
 =================================
 
-*(English: [EMACS.md](EMACS.md). Un resumen de una página:
+*(English: [EMACS.md](EMACS.md). Un resumen, con una página para
+Emacs y otra para la línea de órdenes:
 [cheatsheet/oxytempel-cheatsheet_es.pdf](cheatsheet/oxytempel-cheatsheet_es.pdf).)*
 
 Esta guía es para quien tiene plantillas de código en Oxygen XML Editor y

@@ -18,8 +18,8 @@ Las plantillas de fábrica de Oxygen (309, en `data/oxygen-stock.json`) se dejan
 salvo con `--all`; así solo se importan las propias.
 
 Una guía paso a paso para quien usa Emacs está en
-[docs/EMACS_es.md](docs/EMACS_es.md), y una hoja de referencia de una
-página con las órdenes y las teclas, en
+[docs/EMACS_es.md](docs/EMACS_es.md), y una hoja de referencia, con una
+página para Emacs y otra para la línea de órdenes, en
 [docs/cheatsheet/oxytempel-cheatsheet_es.pdf](docs/cheatsheet/oxytempel-cheatsheet_es.pdf).
 
 ## Requisitos

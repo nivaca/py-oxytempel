@@ -1,6 +1,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 % Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
 % Hoja de referencia, en español.  La versión la pone tools/cheatsheet.py.
+% Página 1: Emacs.  Página 2: la orden oxytempel (Python).
 \documentclass[10pt]{article}
 \usepackage[spanish,es-noshorthands]{babel}
 \input{mypreamble}
@@ -8,31 +9,24 @@
 \hypersetup{pdftitle={py-oxytempel: hoja de referencia}}
 
 \begin{document}
-\header{Las plantillas de Oxygen en Emacs (Tempel)~-- hoja de referencia}{versión \version\quad
+
+% ------------------------------------------------------------ Emacs
+\header{1. En Emacs (\texttt{oxytempel.el} y Tempel)}{versión \version\quad
   \href{https://github.com/nivaca/py-oxytempel}{github.com/nivaca/py-oxytempel}\quad
-  guía completa: docs/EMACS\_es.md}
+  guía completa: docs/EMACS\_es.md\quad página 2: la línea de órdenes}
 
 \begin{multicols}{3}
 
-\sect{Convertir}
-\begin{keys}
-\cmd{oxytempel list ARCHIVO} & qué plantillas son propias (\texttt{own}) y cuáles de Oxygen (\texttt{stock}) \\
-\cmd{oxytempel import ARCHIVO -o SAL.eld} & convierte las propias; con \cmd{--all}, también las de fábrica \\
-\cmd{oxytempel export A.eld... -o X.xml} & de vuelta a Oxygen; \cmd{--only-oxygen}: solo las que vinieron de allá \\
-\cmd{oxytempel install CARPETA} & copia \texttt{oxytempel.el} y \texttt{.py} a la carpeta \\
-\end{keys}
-Desde el código fuente: \cmd{python3 oxytempel.py} en lugar de \cmd{oxytempel}.
-
-\textbf{ARCHIVO} es lo que exporta Oxygen (\emph{Options > Preferences > Editor > Templates > Code
-Templates > Export}), o su archivo de preferencias, tal cual:
-\texttt{\footnotesize\textasciitilde/.com.oxygenxml/oxyOptionsSa29.0.xml}.
-
-\texttt{import} sobrescribe SAL: las plantillas propias de Tempel van en otro archivo.
-
 \sect{Configuración}
+En el archivo de inicio, una vez hecho \texttt{oxygen.eld} (página 2):
 \begin{block}
 (require 'oxytempel)\\
 (oxytempel-mode 1)
+\end{block}
+Si el archivo está en otro lugar:
+\begin{block}
+(setopt oxytempel-templates-file\\
+\ind "\textasciitilde/emacs/oxygen.eld")
 \end{block}
 Tempel no trae teclas; por ejemplo:
 \begin{block}
@@ -108,9 +102,9 @@ un salto de línea & \texttt{(ox-nl "  ")}: sangrado desde la línea de partida 
 \cmd{-type-extensions} & extensiones de archivo de cada tipo de editor de Oxygen \\
 \end{keys}
 
-\sect{Cambiar las plantillas}
-El archivo \texttt{.eld} se edita en Emacs; Tempel lo vuelve a leer cuando cambia. Si cambian en
-Oxygen: \texttt{import} otra vez (reemplaza el archivo; antes, \texttt{export} de lo editado).
+\sect{Editar las plantillas}
+El archivo \texttt{.eld} se edita en Emacs; Tempel lo vuelve a leer cuando cambia. Si cambiaron en
+Oxygen, se importan otra vez (página 2).
 \begin{block}
 (ab-type-comment "<ab type=\textbackslash"comment\textbackslash">"\\
 \ind (ox-nl "  ") (ox-sel)\\
@@ -122,14 +116,110 @@ Oxygen: \texttt{import} otra vez (reemplaza el archivo; antes, \texttt{export} d
 \sect{Cuando algo falla}
 \begin{keys}
 no se ofrece una plantilla & revisar el modo (\kbd{C-h m}), la extensión y \kbd{C-h v tempel-path} \\
-\texttt{XPath failed} & \texttt{pip install saxonche}, o el documento no está bien formado \\
-\texttt{neither oxytempel.py nor\dots} & \texttt{oxytempel install} de nuevo, o fijar \cmd{oxytempel-script} \\
+\texttt{XPath failed} & falta saxonche (página 2), o el documento no está bien formado \\
+\texttt{neither oxytempel.py nor\dots} & instalar de nuevo (página 2), o fijar \cmd{oxytempel-script} \\
 \texttt{\$\{...\} is not supported} & una variable solo de Oxygen; queda vacía \\
 \texttt{No template with the shortcut} & la plantilla no vale en este modo \\
+\texttt{oxytempel-id-function \dots\ not defined} & se usa el id propio; revisar el nombre \\
 \end{keys}
 
+\end{multicols}
+
+\newpage
+
+% ------------------------------------------------------------ Python
+\header{2. En la línea de órdenes (\texttt{oxytempel.py})}{versión \version\quad
+  necesita Python 3.14 o posterior\quad página 1: en Emacs}
+
+\begin{multicols}{3}
+
+\sect{Cómo se corre}
+\begin{keys}
+\cmd{oxytempel \dots} & instalado con el RPM (Fedora) \\
+\cmd{python3 oxytempel.py \dots} & desde el código fuente (\texttt{.zip}, \texttt{.tar.gz}) \\
+\cmd{oxytempel --version} & la versión \\
+\cmd{oxytempel ORDEN --help} & las opciones de una orden \\
+\end{keys}
+En lo que sigue, \cmd{oxytempel} vale por cualquiera de las dos.
+
+\sect{De dónde salen las plantillas}
+\textbf{Una exportación.} En Oxygen: \emph{Options > Preferences > Editor > Templates > Code Templates >
+Export}, que escribe, por ejemplo, \texttt{code templates.xml}.
+
+\textbf{El archivo de preferencias de Oxygen}, tal cual, sin exportar:
+\begin{block}
+\textasciitilde/.com.oxygenxml/oxyOptionsSa29.0.xml
+\end{block}
+(en Linux; el número es la versión de Oxygen). Si se acaba de cambiar una plantilla, conviene cerrar
+Oxygen antes.
+
+\sect{Qué hay}
+\begin{keys}
+\cmd{oxytempel list ARCHIVO} & cada plantilla: \texttt{own} (propia) o \texttt{stock} (de fábrica), su tipo, nombre y atajo \\
+\cmd{\dots\ --all} & también las de fábrica \\
+\end{keys}
+Las de fábrica son las 309 que trae Oxygen (XSLT, XSD, XQuery\dots); una que se haya editado cuenta
+como propia.
+
+\columnbreak
+
+\sect{De Oxygen a Emacs}
+\begin{block}
+oxytempel import ARCHIVO -o \textasciitilde/.emacs.d/oxygen.eld
+\end{block}
+\begin{keys}
+\cmd{-o, --output SAL} & el archivo de Tempel; sin ella, la salida estándar \\
+\cmd{--all} & importar también las de fábrica \\
+\end{keys}
+\texttt{import} sobrescribe SAL, con lo editado a mano: las plantillas propias de Tempel van en otro
+archivo, y lo editado se exporta antes de volver a importar.
+
+\sect{De Emacs a Oxygen}
+\begin{block}
+oxytempel export \textasciitilde/.emacs.d/oxygen.eld -o vuelta.xml
+\end{block}
+Luego, en Oxygen: \emph{Code Templates > Import}.
+\begin{keys}
+\cmd{ARCHIVO...} & uno o más archivos de Tempel (\texttt{.eld}) \\
+\cmd{-o, --output SAL} & el archivo de Oxygen; sin ella, la salida estándar \\
+\cmd{--only-oxygen} & solo las plantillas que vinieron de Oxygen \\
+\end{keys}
+Un archivo importado y sin cambios vuelve idéntico, byte a byte. Plantillas escritas a mano: campos
+con nombre $\to$ \texttt{\$\{ask\}} / \texttt{\$\{answer\}}, \texttt{r} $\to$ \texttt{\$\{selection\}},
+primer campo $\to$ \texttt{\$\{caret\}}; lo que no tiene equivalente se deja fuera, con un aviso.
+
+\columnbreak
+
+\sect{Instalar la parte de Emacs}
+\begin{block}
+python3 oxytempel.py install \textasciitilde/.emacs.d/lisp
+\end{block}
+Copia \texttt{oxytempel.el} y \texttt{oxytempel.py} juntos; luego se añade la carpeta a
+\cmd{load-path}. Con el RPM no hace falta: pone \texttt{oxytempel.el} en \texttt{site-lisp}.
+
+\sect{XPath (lo usa Emacs)}
+\begin{keys}
+\cmd{oxytempel xpath EXPR...} & evalúa sobre el XML de la entrada estándar; responde en JSON \\
+\cmd{--base-uri URI} & dónde está el documento, para los URI relativos \\
+\end{keys}
+Emacs la llama para \texttt{\$\{xpath\_eval\}}. Necesita saxonche:
+\begin{block}
+pip install saxonche
+\end{block}
+Para comprobarlo: \cmd{python3 -c "import saxonche"}.
+
+\sect{Una vuelta completa}
+\begin{block}
+oxytempel list oxyOptionsSa29.0.xml\\
+oxytempel import oxyOptionsSa29.0.xml \textbackslash\\
+\ind -o \textasciitilde/.emacs.d/oxygen.eld\\
+\textit{\rmfamily (se usan y editan las plantillas en Emacs)}\\
+oxytempel export \textasciitilde/.emacs.d/oxygen.eld \textbackslash\\
+\ind -o vuelta.xml
+\end{block}
+
 \vfill
-{\scriptsize Necesita Emacs 29.1+, Tempel, Python 3.14+; saxonche para \texttt{\$\{xpath\_eval\}}.
+{\scriptsize Necesita Emacs 29.1+ con Tempel, Python 3.14+; saxonche para \texttt{\$\{xpath\_eval\}}.
 GPL-3.0-or-later. Nicolas Vaughan, \href{mailto:nicolasvaughan@proton.me}{nicolasvaughan@proton.me}\par}
 
 \end{multicols}

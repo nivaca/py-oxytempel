@@ -103,10 +103,14 @@ que sale una sola vez, en lugar de un error.
 ### Guía y hojas de referencia
 
 Para quien usa Emacs hay una guía, `docs/EMACS_es.md` (y `docs/EMACS.md`
-en inglés), y una hoja de referencia de una página en cada lengua, en
-`docs/cheatsheet/`.  Las hojas están en LaTeX, con un preámbulo común
+en inglés), y una hoja de referencia en cada lengua, en
+`docs/cheatsheet/`, con dos páginas: la primera para Emacs (la
+configuración, las teclas, las variables, las opciones) y la segunda para
+la línea de órdenes, porque lo uno se usa a diario y lo otro de vez en
+cuando.  Las hojas están en LaTeX, con un preámbulo común
 (`mypreamble.tex`); `tools/cheatsheet.py` las compila con LuaLaTeX y
-comprueba que cada una quepa en una página.  Los PDF se guardan en git,
+comprueba que cada una tenga sus dos páginas, señal de que nada se
+desbordó.  Los PDF se guardan en git,
 de modo que el código fuente y el RPM los llevan sin necesitar LaTeX, y
 se adjuntan firmados a cada versión.
 

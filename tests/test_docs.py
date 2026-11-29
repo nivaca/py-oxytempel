@@ -63,8 +63,9 @@ class Guides(unittest.TestCase):
         out = subprocess.run([sys.executable, str(ROOT / "oxytempel.py"), "--help"], capture_output=True,
                              text=True, check=True).stdout
         for path in GUIDES + SHEETS:
-            # una orden: al principio de una línea, entre `...` o en \cmd{...}
-            pattern = r"(?:^|`|\\cmd\{)(?:python3 )?oxytempel(?:\.py)? (\w+)"
+            # una orden (en minúsculas; CMD y ORDEN son marcadores): al principio
+            # de una línea, entre `...` o en \cmd{...}
+            pattern = r"(?:^|`|\\cmd\{)(?:python3 )?oxytempel(?:\.py)? ([a-z]\w*)"
             for sub in set(re.findall(pattern, text(path), re.M)):
                 with self.subTest(file=path.name, command=sub):
                     self.assertIn(sub, out)
