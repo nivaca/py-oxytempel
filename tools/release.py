@@ -222,7 +222,8 @@ class Release:
 
     def codeberg(self, repo: str):
         where = ["--repo", repo, "--login", self.args.tea_login]
-        releases = self.tea_json("releases", "ls", "--limit", "50", *where)
+        # (en un repositorio aún vacío, tea no encuentra la lista: no hay versiones)
+        releases = self.tea_json("releases", "ls", "--limit", "50", *where, check=False)
         if any(TAG in (r.get("tagname"), r.get("tag")) for r in releases):
             names = {a.get("name") for a in self.tea_json("releases", "assets", "ls", TAG, *where)}
             old = [Path(f).name for f in self.files if Path(f).name in names]
@@ -236,9 +237,9 @@ class Release:
             self.plan("Codeberg: make the release", "tea", "releases", "create", "--tag", TAG, "--title", TITLE,
                       *self.notes(False), *assets, *where)
 
-    def tea_json(self, *command) -> list[dict]:
+    def tea_json(self, *command, check=True) -> list[dict]:
         """The rows tea gives in JSON, with its keys made plain ("tag-_name" is tagname)."""
-        out = self.read("tea", *command, "--output", "json")
+        out = self.read("tea", *command, "--output", "json", check=check)
         try:
             rows = json.loads(out or "[]")
         except ValueError:
