@@ -39,6 +39,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -158,6 +159,17 @@ class Release:
             if not m or ("github" in m[1]) != (forge == "github"):
                 sys.exit(f"release.py: the remote {REMOTES[forge]} does not push to {forge} (git remote -v)")
             found[forge] = m[2]
+        if "codeberg" in found:
+            # un repositorio hecho con «tea repos create» puede tener las versiones apagadas
+            api = f"https://codeberg.org/api/v1/repos/{found['codeberg']}"
+            try:
+                with urllib.request.urlopen(api, timeout=30) as r:
+                    has = json.load(r).get("has_releases", True)
+            except OSError:
+                has = True
+            if not has:
+                sys.exit(f"release.py: releases are turned off in {found['codeberg']} on Codeberg "
+                         "(Settings > Units: Releases)")
         return found
 
     # --- pasos

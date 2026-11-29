@@ -35,3 +35,7 @@
 The signing key is the project's (`SIGNING_KEY` in
 `packaging/build-rpm.sh`); its public part is
 `packaging/RPM-GPG-KEY-py-oxytempel`. gpg asks for its passphrase.
+
+A new Codeberg repository made with `tea repos create` may have its
+releases turned off; `tools/release.py` stops and says so (turn them on in
+*Settings > Units*).
