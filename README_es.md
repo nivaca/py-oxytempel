@@ -1,0 +1,100 @@
+# py-oxytempel — las plantillas de código de Oxygen XML Editor en Emacs (Tempel), y de vuelta
+
+*(English: [README.md](README.md))*
+
+**Versión 0.1.0** (`python3 oxytempel.py --version`)
+
+`oxytempel.py` lee el archivo de plantillas de código que exporta Oxygen
+XML Editor y escribe uno de plantillas para [Tempel](https://github.com/minad/tempel),
+el paquete de plantillas de Emacs. También hace el camino inverso: a
+partir de archivos de Tempel escribe uno que Oxygen puede importar.
+`elisp/oxytempel.el` hace que las plantillas convertidas se porten en
+Emacs como en Oxygen: envuelven la selección, `${id}` da un id nuevo,
+`${ask(...)}` pregunta en el minibúfer, `${xpath_eval(...)}` se calcula
+sobre el documento con Saxon, el cursor queda en `${caret}` y las
+plantillas con atajo reciben una tecla.
+
+Las plantillas de fábrica de Oxygen (309, en `data/oxygen-stock.json`) se dejan fuera,
+salvo con `--all`; así solo se importan las propias.
+
+## Requisitos
+
+- Python 3.14 o posterior.
+- Emacs 29.1 o posterior, con Tempel.
+- [saxonche](https://pypi.org/project/saxonche/) (`pip install saxonche`),
+  solo para las plantillas que usan `${xpath_eval(...)}`.
+
+## Uso
+
+Se exportan las plantillas desde Oxygen (*Options > Preferences > Editor >
+Templates > Code Templates > Export*) y luego:
+
+```sh
+python3 oxytempel.py list "code templates.xml"         # cuáles son propias
+python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
+python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el y .py
+```
+
+y en la configuración de Emacs:
+
+```elisp
+(add-to-list 'load-path "~/.emacs.d/lisp")
+(require 'oxytempel)
+(oxytempel-mode 1)
+```
+
+El modo añade `oxytempel-templates-file` (por omisión `oxygen.eld` en
+`user-emacs-directory`) a `tempel-path`. Las plantillas se insertan con
+`tempel-complete`, `tempel-expand` o `tempel-insert`, como cualquier otra
+de Tempel; para envolver un texto, se selecciona antes.
+
+De vuelta a Oxygen:
+
+```sh
+python3 oxytempel.py export ~/.emacs.d/oxygen.eld -o vuelta.xml
+```
+
+y se importa `vuelta.xml` en la misma página de preferencias. También se
+pueden exportar plantillas escritas a mano en Tempel (sus campos pasan a
+`${ask}` y `${answer}`, `r` a `${selection}`, el primer campo o `q` a
+`${caret}`); lo que no tiene equivalente en Oxygen se deja fuera, con un
+aviso.
+
+## En qué se convierte cada variable de Oxygen
+
+| Oxygen | En el archivo de Tempel | En Emacs |
+|---|---|---|
+| `${caret}` | `q` | donde queda el cursor (`oxytempel-start-at-caret`) |
+| `${selection}` | `(ox-sel)` | el texto seleccionado; una copia donde se repite |
+| `${id}` | `(ox-id)` | `oxytempel-id-function` (11 letras y cifras) |
+| `${ask('msg', tipo, (valores), 'omisión', @id)}` | `(ox-ask "msg" :type ... :default ...)` | una pregunta en el minibúfer, con compleción de los valores |
+| `${answer(@id)}` | `(ox-answer "id")` | la respuesta dada antes |
+| `${xpath_eval(expr)}` | `(ox-xpath "expr")` | el resultado, en un campo editable (`oxytempel-xpath-editable`) |
+| `${date(patrón)}` | `(ox-date "patrón")` | la fecha, con el patrón de Java |
+| un salto de línea y su sangría | `(ox-nl "  ")` | sangrado a partir de la línea donde empieza la plantilla |
+| cualquier otra (`${user}`, `${cfn}`, `${env(X)}`...) | `(ox-var "...")` | su valor, para las corrientes |
+
+Los nombres de las plantillas pasan a nombres que se pueden escribir:
+`cit quote q ref` queda en `cit-quote-q-ref`, `>>> app` en `app`. El
+nombre original, el tipo, el atajo y la descripción se guardan en la
+plantilla (`:oxygen-name`, `:oxygen-type`, `:oxygen-key`, `:doc`), y la
+exportación los restituye. Los atajos de Oxygen se vuelven teclas bajo
+`oxytempel-key-prefix` (`C-c C-y`) con la última letra del atajo:
+Ctrl+Alt+E es `C-c C-y e`.
+
+## Pruebas
+
+```sh
+python3 tools/test.py
+```
+
+corre las pruebas en paralelo, cada archivo en un proceso propio. Las de
+Emacs necesitan un `emacs` de verdad (o `EMACS`), y Tempel y compat
+(`TEMPEL_DIR`, `COMPAT_DIR`, o los instalados en `~/.emacs.d`).
+
+## Licencia
+
+Licencia Pública General de GNU, versión 3 o posterior (GPL-3.0-or-later);
+véanse [LICENSE](LICENSE) y [docs/THIRD-PARTY_es.md](docs/THIRD-PARTY_es.md).
+
+Nicolas Vaughan, <nicolasvaughan@proton.me>

@@ -1,0 +1,98 @@
+# py-oxytempel — Oxygen XML Editor code templates in Emacs (Tempel), and back
+
+*(Español: [README_es.md](README_es.md))*
+
+**Version 0.1.0** (`python3 oxytempel.py --version`)
+
+`oxytempel.py` reads the code templates file that Oxygen XML Editor exports
+and writes a template file for [Tempel](https://github.com/minad/tempel),
+the Emacs template package. It can also do the reverse: it writes, from
+Tempel files, a file that Oxygen can import. `elisp/oxytempel.el` makes
+the converted templates behave in Emacs as they did in Oxygen: the
+selection is wrapped, `${id}` gives a new id, `${ask(...)}` asks in the
+minibuffer, `${xpath_eval(...)}` is computed on the document with Saxon,
+the cursor ends at `${caret}`, and the templates with a shortcut get a
+key.
+
+Oxygen's stock templates (309 of them, in `data/oxygen-stock.json`) are left out unless `--all`
+is given, so only one's own templates are imported.
+
+## Requirements
+
+- Python 3.14 or later.
+- Emacs 29.1 or later, with Tempel.
+- [saxonche](https://pypi.org/project/saxonche/) (`pip install saxonche`),
+  only for templates that use `${xpath_eval(...)}`.
+
+## Usage
+
+Export the templates from Oxygen (*Options > Preferences > Editor >
+Templates > Code Templates > Export*), then:
+
+```sh
+python3 oxytempel.py list "code templates.xml"         # what is one's own
+python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
+python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el and .py
+```
+
+and in the Emacs configuration:
+
+```elisp
+(add-to-list 'load-path "~/.emacs.d/lisp")
+(require 'oxytempel)
+(oxytempel-mode 1)
+```
+
+The mode adds `oxytempel-templates-file` (by default `oxygen.eld` in
+`user-emacs-directory`) to `tempel-path`. Insert templates with
+`tempel-complete`, `tempel-expand` or `tempel-insert`, as any other
+Tempel template; to wrap text, select it first.
+
+Back to Oxygen:
+
+```sh
+python3 oxytempel.py export ~/.emacs.d/oxygen.eld -o back.xml
+```
+
+and import `back.xml` in the same preferences page. Templates written by
+hand in Tempel can be exported too (their fields become `${ask}` and
+`${answer}`, `r` becomes `${selection}`, the first field or `q` becomes
+`${caret}`); what has no equivalent in Oxygen is left out with a warning.
+
+## What each Oxygen variable becomes
+
+| Oxygen | In the Tempel file | In Emacs |
+|---|---|---|
+| `${caret}` | `q` | where the cursor stays (`oxytempel-start-at-caret`) |
+| `${selection}` | `(ox-sel)` | the selected text; a copy where it is repeated |
+| `${id}` | `(ox-id)` | `oxytempel-id-function` (11 letters and digits) |
+| `${ask('msg', type, (values), 'default', @id)}` | `(ox-ask "msg" :type ... :default ...)` | a question in the minibuffer, with completion for the values |
+| `${answer(@id)}` | `(ox-answer "id")` | the answer given before |
+| `${xpath_eval(expr)}` | `(ox-xpath "expr")` | the result, in an editable field (`oxytempel-xpath-editable`) |
+| `${date(pattern)}` | `(ox-date "pattern")` | the date, with the Java pattern |
+| a new line and its indentation | `(ox-nl "  ")` | indented from the line where the template starts |
+| anything else (`${user}`, `${cfn}`, `${env(X)}`...) | `(ox-var "...")` | the value, for the common ones |
+
+The template names become names that can be typed: `cit quote q ref`
+becomes `cit-quote-q-ref`, `>>> app` becomes `app`. The original name,
+type, shortcut and description are kept in the template (`:oxygen-name`,
+`:oxygen-type`, `:oxygen-key`, `:doc`), so export restores them. Oxygen's
+shortcuts become keys under `oxytempel-key-prefix` (`C-c C-y`), with the
+shortcut's last letter: Ctrl+Alt+E is `C-c C-y e`.
+
+## Tests
+
+```sh
+python3 tools/test.py
+```
+
+runs the tests in parallel, each file in a process of its own. The Emacs
+tests need a real `emacs` (or `EMACS`), and Tempel and compat
+(`TEMPEL_DIR`, `COMPAT_DIR`, or those installed in `~/.emacs.d`).
+
+## Licence
+
+GNU General Public License, version 3 or later (GPL-3.0-or-later); see
+[LICENSE](LICENSE) and [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
+
+Nicolas Vaughan, <nicolasvaughan@proton.me>

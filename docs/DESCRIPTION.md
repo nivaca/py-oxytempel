@@ -1,0 +1,144 @@
+How py-oxytempel was made
+=========================
+
+py-oxytempel carries the code templates of Oxygen XML Editor into Emacs,
+as templates of Tempel, and brings them back.  It has two parts: a Python
+program, `oxytempel.py`, which converts the file that Oxygen exports into
+a Tempel file and the other way round; and an Emacs Lisp file,
+`oxytempel.el`, which makes the converted templates do in Emacs what they
+did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
+Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
+those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
+witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
+in five stages.
+
+py-oxytempel is free software, under the GNU General Public License,
+version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
+by Daniel Mendler (GPL-3.0-or-later), and uses Saxon, through saxonche
+(MPL-2.0), for the XPath expressions; `docs/THIRD-PARTY.md` lists them.
+
+Nicolas Vaughan is Associate Professor of Literature at the School of Arts
+and Humanities of the Universidad de los Andes, Bogotá, Colombia.
+
+1. One's own templates and the stock ones
+-----------------------------------------
+
+Oxygen exports all its code templates in one XML file, and the file I had
+held 365: 56 of my own and 309 that Oxygen brings (XSLT, XSD, XQuery,
+Schematron, and the CSS operations of its Author mode, which mean nothing
+outside Oxygen).  The first thing was to tell them apart.  The rule that
+works is the description: every stock template has one, and almost none
+of mine; the two of mine that have one (`date_time` and `lb`) are named by
+hand.  But a rule like that is not something to apply each time, so
+`tools/stock.py` applies it once and writes `data/oxygen-stock.json`, with
+the type, the name and a SHA-256 of the text of each stock template.  A
+stock template that one has edited no longer matches its checksum, and
+counts as one's own, which is what one would want.
+
+2. Variables into elements, and the way back
+--------------------------------------------
+
+An Oxygen template is a string with variables inside: `${caret}`,
+`${selection}`, `${id}`, `${ask('xml:lang', input_type, 'lat')}`,
+`${xpath_eval(...)}`, `${date(yyyy-MM-dd)}` and some others.  A Tempel
+template is a Lisp list of strings and elements.  I made each variable an
+element of its own (`(ox-sel)`, `(ox-id)`, `(ox-ask ...)`,
+`(ox-xpath ...)`, `(ox-date ...)`), and kept every variable I do not know
+as `(ox-var "...")`, with its text untouched, so nothing is lost.  Only
+`${caret}` became a plain Tempel element, `q`, which is the same thing.
+
+Finding where a variable ends was the first problem: an `xpath_eval` may
+have parentheses, quotes and even braces inside, and the manual shows a
+`${date(...)}` inside an `ask`, with quotes inside the quotes.  The scanner
+counts parentheses and skips what is quoted, and that is enough for every
+case in the file and in the manual.
+
+I wanted the conversion to be checked by itself, so the test from the
+start was the round trip: the 365 templates, converted to Tempel and back,
+must give the same file, byte for byte.  This forced some decisions.  The
+writer of the Oxygen format copies its tabs and its escapes (`&lt;` but not
+`&gt;`, except in `]]>`); `ask` is written back in the form of the manual,
+and when an original does not follow it, its text is kept in a `:raw`
+property; and the templates keep, as properties, their Oxygen name, type,
+shortcut and description.  Names are another thing: Tempel names must be
+typed in the buffer, so `cit quote q ref` became `cit-quote-q-ref` and
+`>>> app` became `app`.  The templates go in sections by Emacs mode, and
+the XSLT, XSD and Schematron ones, which share `nxml-mode`, are kept apart
+by a `:when` condition on the file's extension.
+
+3. The Emacs side
+-----------------
+
+Tempel lets a package add elements, through `tempel-user-elements`, and
+`oxytempel.el` defines all the `ox-` ones there.  Two things could not be
+done that way, because an element does not see the selected region nor the
+place where the template began.  For those I put an advice around
+`tempel--insert`, which receives the region: while a template of Oxygen is
+inserted, the advice keeps the region and the indentation of the line.
+With that, `(ox-sel)` leaves the selected text where it is the first time
+and inserts a copy the next times (`title ed/ms` uses the selection twice),
+and each new line, `(ox-nl "  ")`, is indented from the line where the
+template starts, as Oxygen does.  Tempel's own selection element, `r`,
+would not do: without a selection it becomes a field that ends the
+template when one reaches it, and the cursor could then never get to the
+place of `${caret}`.
+
+Oxygen leaves the cursor at `${caret}`; Tempel at the first field.  After
+the insertion, the advice moves the cursor to the field of `q`, and the
+fields before it are still reached with S-TAB
+(`oxytempel-start-at-caret`).  `${ask}` became a question in the
+minibuffer, with completion when there is a list of values and the answer
+kept for `${answer(@id)}`; the Java date patterns are translated to those
+of `format-time-string`.  The ids are made by `oxytempel-id-function`,
+which can be one's own function.
+
+4. XPath on the document
+------------------------
+
+Eight of my templates take the witnesses from the document with
+`${xpath_eval(...)}`: the ones marked `ok` for `<lem>`, the one `in
+progress` for `<rdg>`.  Emacs has no XPath, so `oxytempel.el` sends the
+buffer to `oxytempel.py xpath`, which evaluates the expressions with Saxon,
+all those of the template in one call.  It must be done before Tempel
+writes anything, because a template half inserted makes the document
+ill-formed.  Oxygen lets one write `//witness` in a TEI document without a
+prefix, so unprefixed names are taken in the namespace of the root, and
+`tei:` and other usual prefixes are declared if the document does not
+declare them.  The result goes in a field: Tab keeps it, typing replaces
+it (`oxytempel-xpath-editable`).
+
+5. Shortcuts, and the templates written in Emacs
+------------------------------------------------
+
+Five templates had a shortcut in Oxygen.  The same keys could not be used
+in Emacs (Ctrl+B moves the cursor back), so each one gets the last letter
+of its shortcut under `C-c C-y`: Ctrl+Alt+E is `C-c C-y e`.  The keys are
+bound when a mode starts, from the templates that apply there.
+
+The export also takes templates written by hand in Tempel, which have no
+Oxygen properties.  Their named fields become `${ask(...)}` the first time
+and `${answer(@name)}` after; `r` becomes `${selection}`; the first field,
+when there is no `q`, becomes `${caret}`; `(nv-random-id)` and
+`format-time-string` become `${id}` and `${date(...)}`.  What has no
+equivalent, such as an arbitrary Lisp form or a LaTeX mode, is left out
+with a warning.
+
+Testing
+-------
+
+There are 49 tests in four files, which `tools/test.py` runs in parallel.
+`test_oxygen.py` (15) reads the exported file and writes it back byte for
+byte, separates the 56 own templates from the stock ones, and checks the
+scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
+checks the names, the Lisp reader and writer, the sections, the round trip
+of the 365 templates, and the export of templates written by hand.
+`test_cli.py` (13) runs the commands as a program, and the XPath on TEI
+documents with and without namespace and on broken ones.  `test_emacs.py`
+runs, in an Emacs without configuration, the 21 ERT tests of
+`tests/oxytempel-tests.el`, which insert the real templates in a TEI
+document and look at the result: the selection, the computed witnesses,
+the place of the cursor, the indentation, the questions, the keys.
+
+Before the tests were written, the templates were also inserted one by
+one in Emacs 31, and the results read.  py-oxytempel has 9 files of code
+and tests, with about 2,450 lines.

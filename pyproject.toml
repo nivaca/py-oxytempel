@@ -1,0 +1,19 @@
+[project]
+name = "py-oxytempel"
+version = "0.1.0"
+description = "Convert Oxygen XML Editor code templates to Tempel templates for Emacs, and back"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+authors = [{ name = "Nicolas Vaughan", email = "nicolasvaughan@proton.me" }]
+keywords = ["emacs", "tempel", "oxygen", "xml", "tei", "templates"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Editors :: Emacs",
+    "Topic :: Text Processing :: Markup :: XML",
+]
+
+[project.optional-dependencies]
+# para ${xpath_eval(...)}
+xpath = ["saxonche"]
