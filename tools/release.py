@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
 # This file is part of py-oxytempel. See the LICENSE file for details.
-"""Publica una versión de py-oxytempel en GitHub (con gh) y en Codeberg (con tea).
+"""Publica una versión de py-oxytempel en GitHub (con gh) y en Codeberg (por su API,
+tools/codeberg.py).
 
     python3 tools/release.py [--notes TEXT | --notes-file FILE] [--no-tests] [--redo]
                              [--only github|codeberg] [--dry-run] [--yes]
@@ -11,7 +12,7 @@ La versión es la de pyproject.toml, que debe coincidir con la de oxytempel.py, 
 spec y la de lisp/oxytempel.el.  En orden:
 
 1. comprueba que el repositorio está en main, sin nada pendiente, que las versiones
-   coinciden, que están gh, tea, gpg, rpmbuild y rpmsign, y que la clave de firma
+   coinciden, que están gh, gpg, rpmbuild y rpmsign, y que la clave de firma
    (SIGNING_KEY de packaging/build-rpm.sh) está en gpg;
 2. corre las pruebas, en paralelo (tools/test.py);
 3. hace en build/release/ el código fuente en .tar.gz y en .zip (git archive de
@@ -149,7 +150,7 @@ class Release:
 
     def check(self):
         tools = ["git", "gpg", "rpmbuild", "rpmsign", "rpmspec"]
-        tools += [t for t, f in (("gh", "github"), ("tea", "codeberg")) if f in self.forges]
+        tools += [t for t, f in (("gh", "github"),) if f in self.forges]
         for tool in tools:
             if not shutil.which(tool):
                 sys.exit(f"release.py: {tool} is not installed")
@@ -187,7 +188,7 @@ class Release:
                 sys.exit(f"release.py: the remote {REMOTES[forge]} does not push to {forge} (git remote -v)")
             found[forge] = m[2]
         if "codeberg" in found:
-            # un repositorio hecho con «tea repos create» puede tener las versiones apagadas
+            # un repositorio nuevo puede tener las versiones apagadas
             api = f"https://codeberg.org/api/v1/repos/{found['codeberg']}"
             try:
                 with urllib.request.urlopen(api, timeout=30) as r:
@@ -247,9 +248,9 @@ class Release:
 
     def notes(self, github: bool) -> list[str]:
         if self.args.notes_file:
-            return ["--notes-file" if github else "--note-file", self.args.notes_file]
+            return ["--notes-file", self.args.notes_file]
         if self.args.notes:
-            return ["--notes" if github else "--note", self.args.notes]
+            return ["--notes", self.args.notes]
         return ["--generate-notes"] if github else []
 
     def github(self, repo: str):
@@ -263,30 +264,24 @@ class Release:
                       "--verify-tag", *self.notes(True), "--repo", repo)
 
     def codeberg(self, repo: str):
-        where = ["--repo", repo, "--login", self.args.tea_login]
-        # (en un repositorio aún vacío, tea no encuentra la lista: no hay versiones)
-        releases = self.tea_json("releases", "ls", "--limit", "50", *where, check=False)
-        if any(TAG in (r.get("tagname"), r.get("tag")) for r in releases):
-            names = {a.get("name") for a in self.tea_json("releases", "assets", "ls", TAG, *where)}
-            old = [Path(f).name for f in self.files if Path(f).name in names]
-            if old:
-                self.plan("Codeberg: remove the files of the same name (tea cannot replace them)", "tea",
-                          "releases", "assets", "delete", TAG, *old, "--confirm", *where)
-            self.plan("Codeberg: attach the files to the release", "tea", "releases", "assets", "create", TAG,
-                      *self.files, *where)
-        else:
-            assets = [a for f in self.files for a in ("--asset", f)]
-            self.plan("Codeberg: make the release", "tea", "releases", "create", "--tag", TAG, "--title", TITLE,
-                      *self.notes(False), *assets, *where)
+        # Por la API de Codeberg (tools/codeberg.py), no con tea
+        sys.path.insert(0, str(ROOT / "tools"))
+        import codeberg
 
-    def tea_json(self, *command, check=True) -> list[dict]:
-        """The rows tea gives in JSON, with its keys made plain ("tag-_name" is tagname)."""
-        out = self.read("tea", *command, "--output", "json", check=check)
+        codeberg.LOGIN = self.args.codeberg_login
+        tool = [sys.executable, "tools/codeberg.py", "--repo", repo, "--login", self.args.codeberg_login]
         try:
-            rows = json.loads(out or "[]")
-        except ValueError:
-            sys.exit(f"release.py: tea {' '.join(command)}: not JSON: {out[:200]}")
-        return [{re.sub(r"[^a-z]", "", k.lower()): v for k, v in row.items()} for row in rows or []]
+            exists = codeberg.release(repo, TAG) is not None
+        except codeberg.CodebergError as e:
+            sys.exit(f"release.py: {e}")
+        if exists:
+            # (codeberg.py borra antes los del mismo nombre: así se reemplazan)
+            self.plan("Codeberg: attach the files to the release (replacing those there)", *tool, "upload", TAG,
+                      *self.files)
+        else:
+            self.plan("Codeberg: make the release", *tool, "create", TAG, "--title", TITLE,
+                      *self.notes(False), *self.files)
+
 
     def __call__(self):
         self.check()
@@ -311,7 +306,9 @@ def main(argv=None) -> int:
     parser.add_argument("--no-tests", action="store_true", help="do not run the tests")
     parser.add_argument("--redo", action="store_true", help="move the tag to HEAD and replace the files")
     parser.add_argument("--only", choices=("github", "codeberg"), help="publish on one forge only")
-    parser.add_argument("--tea-login", default="codeberg", help="the login of tea for Codeberg (default: codeberg)")
+    parser.add_argument("--codeberg-login", default="codeberg",
+                        help="the login of tea's configuration whose token reaches "
+                             "Codeberg's API (default: codeberg)")
     parser.add_argument("--dry-run", action="store_true", help="only show the commands")
     parser.add_argument("--yes", action="store_true", help="do not ask before running them")
     Release(parser.parse_args(argv))()
