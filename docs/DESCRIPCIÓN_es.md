@@ -162,9 +162,8 @@ documento se pasa a Saxon por la entrada estándar.
 ## Ambiente
 
 Fue desarrollado en Python y Emacs Lisp, en Fedora Linux 45, con Emacs
-31.1.  El código está en GitHub (github.com/nivaca/py-oxytempel) y en
-Codeberg (codeberg.org/nivaca/py-oxytempel), y allí se publican las
-versiones: un RPM firmado para Fedora y el código en `.zip` y `.tar.gz`,
+31.1.  El código está en GitHub (github.com/nivaca/py-oxytempel), donde
+se publican también las versiones: un RPM firmado para Fedora y el código en `.zip` y `.tar.gz`,
 cada archivo con su firma, `SHA256SUMS` firmado y la clave pública
 y las dos hojas de referencia (`tools/release.py`; véase
 `packaging/RELEASING.md`).  El RPM instala la orden `oxytempel`, pone

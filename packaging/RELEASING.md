@@ -27,11 +27,10 @@
    every file (`FILE.asc`), with `SHA256SUMS` and its signature, and checks
    each one with only the published key, in a temporary `GNUPGHOME`
    (`tools/sign_release.py`); tags `vVERSION`, signed, and checks the tag
-   (`git tag --verify`); pushes to GitHub (`origin`) and Codeberg
-   (`codeberg`); and attaches the files, their signatures, `SHA256SUMS`,
-   its signature, the two cheatsheet PDFs (signed too) and
-   `packaging/RPM-GPG-KEY-py-oxytempel` to the release
-   on both. `--dry-run` only shows the commands.
+   (`git tag --verify`); pushes to GitHub (`origin`); and attaches the
+   files, their signatures, `SHA256SUMS`, its signature, the two
+   cheatsheet PDFs (signed too) and `packaging/RPM-GPG-KEY-py-oxytempel`
+   to the GitHub release. `--dry-run` only shows the commands.
 
    Everything is made in `build/release/` and `build/rpm/`; `build/release/`
    is deleted once published. Only the newest `.rpm`, `.tar.gz` and `.zip`
@@ -40,7 +39,3 @@
 The signing key is the project's (`SIGNING_KEY` in
 `packaging/build-rpm.sh`); its public part is
 `packaging/RPM-GPG-KEY-py-oxytempel`. gpg asks for its passphrase.
-
-A new Codeberg repository may have its
-releases turned off; `tools/release.py` stops and says so (turn them on in
-*Settings > Units*).

@@ -16,6 +16,8 @@
 - `oxytempel-script` also finds `oxytempel.py` through the link that
   straight.el makes to `oxytempel.el`, in the clone, so the XPath
   templates work with that plain recipe.
+- Releases are published on GitHub only; the Codeberg repository is no
+  longer kept up to date.
 
 ## 0.1.1
 

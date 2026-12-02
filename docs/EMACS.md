@@ -57,7 +57,7 @@ line.
 The recipe needs no `:files`: straight.el takes `lisp/oxytempel.el` by
 itself, and links it into its build folder; `oxytempel.el` follows that
 link back to the clone, where `oxytempel.py` is, and uses it for XPath.
-With `:host codeberg` the package comes from Codeberg instead.  straight.el keeps the clone in
+straight.el keeps the clone in
 `~/.emacs.d/straight/repos/py-oxytempel/` (under `straight-base-dir`), and
 its `oxytempel.py` is also the command line of section 3; a short name for
 it, in the shell:

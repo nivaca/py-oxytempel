@@ -47,8 +47,8 @@ Emacs side from the repository, and Tempel with it:
 
 No `:files` is needed: straight.el finds `lisp/oxytempel.el` by itself,
 and `oxytempel.el` finds `oxytempel.py` in the same clone, so the
-`${xpath_eval(...)}` templates work with no more installing (`:host
-codeberg` takes it from Codeberg instead).  The same clone gives the
+`${xpath_eval(...)}` templates work with no more installing.  The same
+clone gives the
 command line, `~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py`.  To
 update: `M-x straight-pull-package RET oxytempel`, and restart Emacs.
 
@@ -75,8 +75,8 @@ gpg --import RPM-GPG-KEY-py-oxytempel
 gpg --verify SHA256SUMS.asc && sha256sum -c SHA256SUMS
 ```
 
-The code is on [GitHub](https://github.com/nivaca/py-oxytempel) and
-[Codeberg](https://codeberg.org/nivaca/py-oxytempel).
+The code and the releases are on
+[GitHub](https://github.com/nivaca/py-oxytempel).
 
 ## Usage
 

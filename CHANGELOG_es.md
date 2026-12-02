@@ -17,6 +17,8 @@
 - `oxytempel-script` encuentra también `oxytempel.py` siguiendo el
   enlace que straight.el hace a `oxytempel.el`, en el clon, de modo que
   las plantillas con XPath funcionan con esa receta sencilla.
+- Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
+  no se mantiene al día.
 
 ## 0.1.1
 

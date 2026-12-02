@@ -57,8 +57,7 @@ de la línea `:hook`.
 La receta no necesita `:files`: straight.el toma solo
 `lisp/oxytempel.el` y lo enlaza en su carpeta de compilación;
 `oxytempel.el` sigue ese enlace hasta el clon, donde está
-`oxytempel.py`, y lo usa para XPath.  Con `:host codeberg` el paquete
-viene de Codeberg.  straight.el guarda el clon en
+`oxytempel.py`, y lo usa para XPath.  straight.el guarda el clon en
 `~/.emacs.d/straight/repos/py-oxytempel/` (bajo `straight-base-dir`), y
 su `oxytempel.py` sirve también de línea de comandos para la sección 3;
 un nombre corto para él, en la terminal:

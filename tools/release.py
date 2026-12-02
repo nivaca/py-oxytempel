@@ -2,11 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
 # This file is part of py-oxytempel. See the LICENSE file for details.
-"""Publica una versión de py-oxytempel en GitHub (con gh) y en Codeberg (por su API,
-tools/codeberg.py).
+"""Publica una versión de py-oxytempel en GitHub (con gh).
 
     python3 tools/release.py [--notes TEXT | --notes-file FILE] [--no-tests] [--redo]
-                             [--only github|codeberg] [--dry-run] [--yes]
+                             [--dry-run] [--yes]
 
 La versión es la de pyproject.toml, que debe coincidir con la de oxytempel.py, la del
 spec y la de lisp/oxytempel.el.  En orden:
@@ -25,24 +24,22 @@ spec y la de lisp/oxytempel.el.  En orden:
    clave pública que se publica, en un GNUPGHOME temporal (tools/sign_release.py);
 5. pone en HEAD la etiqueta vVERSION, firmada con la misma clave, y la comprueba
    (git tag --verify) antes de mandarla;
-6. manda main y la etiqueta a origin (GitHub) y a codeberg;
-7. crea la versión en cada forja, o completa la que haya, con los archivos, sus
+6. manda main y la etiqueta a origin (GitHub);
+7. crea la versión en GitHub, o completa la que haya, con los archivos, sus
    firmas, SHA256SUMS y su firma, y la clave pública.
 
-Al final borra build/release/: las forjas tienen ya lo que había allí.  Antes de
+Al final borra build/release/: GitHub tiene ya lo que había allí.  Antes de
 hacer nada muestra las órdenes y pregunta; con --yes no pregunta, con --dry-run
 solo las muestra.
 """
 
 import argparse
-import json
 import re
 import shlex
 import shutil
 import subprocess
 import sys
 import tomllib
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,7 +58,8 @@ PUBLIC_KEY = f"packaging/RPM-GPG-KEY-{NAME}"
 SUMS = f"{OUT}/SHA256SUMS"
 # Las hojas de referencia, que se publican aparte; los PDF están en git
 CHEATSHEETS = ("docs/cheatsheet/oxytempel-cheatsheet", "docs/cheatsheet/oxytempel-cheatsheet_es")
-REMOTES = {"github": "origin", "codeberg": "codeberg"}
+# Solo GitHub: el remoto origin
+REMOTE = "origin"
 
 
 def signing_key() -> str:
@@ -115,7 +113,6 @@ class Release:
     def __init__(self, args):
         self.args = args
         self.planned: list[tuple[str, list[str]]] = []
-        self.forges = [args.only] if args.only else ["github", "codeberg"]
         self.files: list[str] = []
 
     def read(self, *command, check=True) -> str:
@@ -149,8 +146,7 @@ class Release:
     # --- comprobaciones
 
     def check(self):
-        tools = ["git", "gpg", "rpmbuild", "rpmsign", "rpmspec"]
-        tools += [t for t, f in (("gh", "github"),) if f in self.forges]
+        tools = ["git", "gpg", "rpmbuild", "rpmsign", "rpmspec", "gh"]
         for tool in tools:
             if not shutil.which(tool):
                 sys.exit(f"release.py: {tool} is not installed")
@@ -178,27 +174,13 @@ class Release:
                 sys.exit(f"release.py: {message}")
             print(f"release.py: (dry run) {message}", file=sys.stderr)
 
-    def repos(self) -> dict[str, str]:
-        """{forge: owner/name}, from the push addresses of the remotes."""
-        found = {}
-        for forge in self.forges:
-            url = self.read("git", "remote", "get-url", "--push", REMOTES[forge], check=False)
-            m = re.search(r"(github\.com|codeberg\.org)[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", url)
-            if not m or ("github" in m[1]) != (forge == "github"):
-                sys.exit(f"release.py: the remote {REMOTES[forge]} does not push to {forge} (git remote -v)")
-            found[forge] = m[2]
-        if "codeberg" in found:
-            # un repositorio nuevo puede tener las versiones apagadas
-            api = f"https://codeberg.org/api/v1/repos/{found['codeberg']}"
-            try:
-                with urllib.request.urlopen(api, timeout=30) as r:
-                    has = json.load(r).get("has_releases", True)
-            except OSError:
-                has = True
-            if not has:
-                sys.exit(f"release.py: releases are turned off in {found['codeberg']} on Codeberg "
-                         "(Settings > Units: Releases)")
-        return found
+    def repo(self) -> str:
+        """OWNER/NAME on GitHub, from the push address of origin."""
+        url = self.read("git", "remote", "get-url", "--push", REMOTE, check=False)
+        m = re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", url)
+        if not m:
+            sys.exit(f"release.py: the remote {REMOTE} does not push to GitHub (git remote -v)")
+        return m[1]
 
     # --- pasos
 
@@ -240,18 +222,16 @@ class Release:
                       "--message", TITLE)
         # la firma de la etiqueta se comprueba siempre antes de mandarla
         self.plan("Check the signature of the tag", "git", "tag", "--verify", TAG)
-        for forge in self.forges:
-            remote = REMOTES[forge]
-            self.plan(f"Push {BRANCH} to {remote}", "git", "push", remote, BRANCH)
-            force = ["--force"] if self.args.redo else []
-            self.plan(f"Push the tag to {remote}", "git", "push", *force, remote, f"refs/tags/{TAG}")
+        self.plan(f"Push {BRANCH} to {REMOTE}", "git", "push", REMOTE, BRANCH)
+        force = ["--force"] if self.args.redo else []
+        self.plan(f"Push the tag to {REMOTE}", "git", "push", *force, REMOTE, f"refs/tags/{TAG}")
 
-    def notes(self, github: bool) -> list[str]:
+    def notes(self) -> list[str]:
         if self.args.notes_file:
             return ["--notes-file", self.args.notes_file]
         if self.args.notes:
             return ["--notes", self.args.notes]
-        return ["--generate-notes"] if github else []
+        return ["--generate-notes"]
 
     def github(self, repo: str):
         exists = subprocess.run(["gh", "release", "view", TAG, "--repo", repo], cwd=ROOT,
@@ -261,40 +241,17 @@ class Release:
                       "upload", TAG, *self.files, "--clobber", "--repo", repo)
         else:
             self.plan("GitHub: make the release", "gh", "release", "create", TAG, *self.files, "--title", TITLE,
-                      "--verify-tag", *self.notes(True), "--repo", repo)
-
-    def codeberg(self, repo: str):
-        # Por la API de Codeberg (tools/codeberg.py), no con tea
-        sys.path.insert(0, str(ROOT / "tools"))
-        import codeberg
-
-        codeberg.LOGIN = self.args.codeberg_login
-        tool = [sys.executable, "tools/codeberg.py", "--repo", repo, "--login", self.args.codeberg_login]
-        try:
-            exists = codeberg.release(repo, TAG) is not None
-        except codeberg.CodebergError as e:
-            sys.exit(f"release.py: {e}")
-        if exists:
-            # (codeberg.py borra antes los del mismo nombre: así se reemplazan)
-            self.plan("Codeberg: attach the files to the release (replacing those there)", *tool, "upload", TAG,
-                      *self.files)
-        else:
-            self.plan("Codeberg: make the release", *tool, "create", TAG, "--title", TITLE,
-                      *self.notes(False), *self.files)
-
+                      "--verify-tag", *self.notes(), "--repo", repo)
 
     def __call__(self):
         self.check()
-        repos = self.repos()
+        repo = self.repo()
         self.tests()
         self.build()
         self.sign()
         self.tag()
-        if "github" in repos:
-            self.github(repos["github"])
-        if "codeberg" in repos:
-            self.codeberg(repos["codeberg"])
-        self.plan("Delete build/release/ (the forges have it now)", "rm", "-rf", OUT)
+        self.github(repo)
+        self.plan("Delete build/release/ (GitHub has it now)", "rm", "-rf", OUT)
         self.run_plan()
 
 
@@ -305,10 +262,6 @@ def main(argv=None) -> int:
     notes.add_argument("--notes-file", help="a file with the notes of a new release")
     parser.add_argument("--no-tests", action="store_true", help="do not run the tests")
     parser.add_argument("--redo", action="store_true", help="move the tag to HEAD and replace the files")
-    parser.add_argument("--only", choices=("github", "codeberg"), help="publish on one forge only")
-    parser.add_argument("--codeberg-login", default="codeberg",
-                        help="the login of tea's configuration whose token reaches "
-                             "Codeberg's API (default: codeberg)")
     parser.add_argument("--dry-run", action="store_true", help="only show the commands")
     parser.add_argument("--yes", action="store_true", help="do not ask before running them")
     Release(parser.parse_args(argv))()
