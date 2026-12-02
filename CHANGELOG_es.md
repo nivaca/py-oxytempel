@@ -19,6 +19,8 @@
   las plantillas con XPath funcionan con esa receta sencilla.
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
   no se mantiene al día.
+- La documentación y la hoja de referencia en español dicen «línea de
+  comandos», en vez de «línea de órdenes».
 
 ## 0.1.1
 

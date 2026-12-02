@@ -18,6 +18,8 @@
   templates work with that plain recipe.
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.
+- Spanish documentation and cheatsheet: «línea de comandos» for the
+  command line, instead of «línea de órdenes».
 
 ## 0.1.1
 

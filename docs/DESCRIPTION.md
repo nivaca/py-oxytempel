@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in eight stages.
+in nine stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -224,6 +224,16 @@ error was reported as a document "not well-formed", and the fields were
 left empty.  It now calls `set_base_uri`.  None of the tests had a buffer
 with a file, so none saw it; now one test of the command line and one of
 Emacs have one, and the Emacs one fails with the old code.
+
+9. GitHub only
+--------------
+
+From 0.1.2 the releases are on GitHub only.  The Codeberg repository is
+no longer kept up to date, and `tools/release.py` lost its steps and
+options for Codeberg, with the small module that spoke to its API, which
+a few days before had replaced the `tea` command.  The README, the guides
+and the description name GitHub only.  `uv.lock` is now kept in git with
+the code, as in my other projects.
 
 Testing
 -------
