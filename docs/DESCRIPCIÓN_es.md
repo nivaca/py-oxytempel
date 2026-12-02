@@ -114,7 +114,7 @@ Para quien usa Emacs hay una guía, `docs/EMACS_es.md` (y `docs/EMACS.md`
 en inglés), y una hoja de referencia en cada lengua, en
 `docs/cheatsheet/`, con dos páginas: la primera para Emacs (la
 configuración, las teclas, las variables, las opciones) y la segunda para
-la línea de órdenes, porque lo uno se usa a diario y lo otro de vez en
+la línea de comandos, porque lo uno se usa a diario y lo otro de vez en
 cuando.  Las hojas están en LaTeX, con un preámbulo común
 (`mypreamble.tex`); `tools/cheatsheet.py` las compila con LuaLaTeX y
 comprueba que cada una tenga sus dos páginas, señal de que nada se
@@ -183,7 +183,7 @@ la receta `(:host github :repo "nivaca/py-oxytempel")`, sin `:files`,
 porque `oxytempel.el` está en `lisp/`, con `:hook (nxml-mode .
 oxytempel-mode)`, que lo carga y enciende el modo con el primer búfer XML
 (las teclas quedan también en ese búfer); el clon sirve también de línea de
-órdenes.  Sin straight.el basta con `(require 'oxytempel)` y
+comandos.  Sin straight.el basta con `(require 'oxytempel)` y
 `(oxytempel-mode 1)`.  Las opciones están en el grupo `oxytempel` de
 `customize`: el archivo de plantillas (`oxytempel-templates-file`), el
 prefijo de las teclas, la función de los ids, si el resultado de XPath es

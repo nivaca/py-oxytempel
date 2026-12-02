@@ -2,7 +2,7 @@ Las plantillas de Oxygen en Emacs
 =================================
 
 *(English: [EMACS.md](EMACS.md). Un resumen, con una página para
-Emacs y otra para la línea de órdenes:
+Emacs y otra para la línea de comandos:
 [cheatsheet/oxytempel-cheatsheet_es.pdf](cheatsheet/oxytempel-cheatsheet_es.pdf).)*
 
 Esta guía es para quien tiene plantillas de código en Oxygen XML Editor y
@@ -60,7 +60,7 @@ La receta no necesita `:files`: straight.el toma solo
 `oxytempel.py`, y lo usa para XPath.  Con `:host codeberg` el paquete
 viene de Codeberg.  straight.el guarda el clon en
 `~/.emacs.d/straight/repos/py-oxytempel/` (bajo `straight-base-dir`), y
-su `oxytempel.py` sirve también de línea de órdenes para la sección 3;
+su `oxytempel.py` sirve también de línea de comandos para la sección 3;
 un nombre corto para él, en la terminal:
 
 ```sh

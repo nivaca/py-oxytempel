@@ -19,7 +19,7 @@ salvo con `--all`; así solo se importan las propias.
 
 Una guía paso a paso para quien usa Emacs está en
 [docs/EMACS_es.md](docs/EMACS_es.md), y una hoja de referencia, con una
-página para Emacs y otra para la línea de órdenes, en
+página para Emacs y otra para la línea de comandos, en
 [docs/cheatsheet/oxytempel-cheatsheet_es.pdf](docs/cheatsheet/oxytempel-cheatsheet_es.pdf).
 
 ## Requisitos
@@ -49,7 +49,7 @@ No hace falta `:files`: straight.el encuentra solo `lisp/oxytempel.el`,
 y `oxytempel.el` encuentra `oxytempel.py` en el mismo clon, de modo que
 las plantillas con `${xpath_eval(...)}` funcionan sin instalar nada más
 (con `:host codeberg` se toma de Codeberg).  El mismo clon da la línea
-de órdenes, `~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py`.  Para
+de comandos, `~/.emacs.d/straight/repos/py-oxytempel/oxytempel.py`.  Para
 actualizar: `M-x straight-pull-package RET oxytempel`, y se reinicia
 Emacs.
 
