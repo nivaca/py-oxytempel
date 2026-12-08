@@ -2,6 +2,13 @@
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## Unreleased
+
+- The release script (`tools/release.py`) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address.
+
 ## 0.1.2
 
 - Fixed: the `${xpath_eval(...)}` templates gave an empty value in every
