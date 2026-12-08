@@ -62,6 +62,11 @@ CHEATSHEETS = ("docs/cheatsheet/oxytempel-cheatsheet", "docs/cheatsheet/oxytempe
 REMOTE = "origin"
 
 
+#  Quien firma la etiqueta lleva el correo de la clave, para que
+#  GitHub la muestre como verificada (no cambia el de los commits)
+TAGGER = ("-c", "user.email=nicolasvaughan@proton.me")
+
+
 def signing_key() -> str:
     """The project's signing key, as packaging/build-rpm.sh pins it."""
     m = re.search(r'SIGNING_KEY="\$\{SIGNING_KEY:-([0-9A-F]{40})\}"',
@@ -218,7 +223,7 @@ class Release:
             sys.exit(f"release.py: {TAG} is already the tag of {tagged[:7]}, not of HEAD ({head[:7]}); "
                      "--redo moves it")
         if tagged != head:
-            self.plan("Tag HEAD, signed", "git", "tag", "--force", "--sign", "--local-user", signing_key(), TAG,
+            self.plan("Tag HEAD, signed", "git", *TAGGER, "tag", "--force", "--sign", "--local-user", signing_key(), TAG,
                       "--message", TITLE)
         # la firma de la etiqueta se comprueba siempre antes de mandarla
         self.plan("Check the signature of the tag", "git", "tag", "--verify", TAG)
