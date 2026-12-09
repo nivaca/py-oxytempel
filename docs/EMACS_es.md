@@ -168,7 +168,9 @@ straight.el, se quitan las líneas `:straight`):
          ("M-*" . tempel-insert)     ; elige de una lista
          :map tempel-map
          ("TAB" . tempel-next)       ; campo siguiente
-         ("S-TAB" . tempel-previous)))
+         ("<tab>" . tempel-next)
+         ("S-TAB" . tempel-previous) ; campo anterior
+         ("<backtab>" . tempel-previous)))
 
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel")
@@ -178,6 +180,29 @@ straight.el, se quitan las líneas `:straight`):
 
 `M-+` y `M-*` son solo una sugerencia, las del README de Tempel; sirve
 cualquier tecla libre.  Esta guía las nombra por su orden.
+
+Tab y Mayús+Tab se asignan dos veces a propósito.  En un Emacs gráfico,
+la tecla Tab es primero el evento `<tab>`, que solo se vuelve `TAB` si
+ningún mapa activo asigna `<tab>`; un modo que lo asigne (Org, algunas
+interfaces de completado) le quitaría la tecla a los campos de la
+plantilla.  Con `<tab>` y `<backtab>` también en `tempel-map`, Tempel
+gana mientras haya una plantilla activa.
+
+Para expandir una plantilla escribiendo su nombre exacto y completando
+(TAB, si `tab-always-indent` vale `complete`, o `M-TAB`), se pone
+`tempel-expand` de primero en `completion-at-point-functions`;
+`nxml-mode` es un modo de texto, así que el XML queda incluido:
+
+```elisp
+(defun mi-tempel-capf ()
+  (add-hook 'completion-at-point-functions #'tempel-expand -90 t))
+(dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
+  (add-hook hook #'mi-tempel-capf))
+```
+
+Una plantilla propia puede tener tecla: `(tempel-insert 'NOMBRE)` la
+inserta por su nombre.  El manual (`MANUAL_es.pdf`, sección 4.4) trae una
+configuración completa de este tipo.
 
 
 5. Insertar una plantilla
@@ -297,6 +322,12 @@ para las plantillas que valen en ese modo.  De ahí que:
 `oxytempel-key-prefix` acepta otro prefijo, o nil para no asignar
 ninguna tecla.  El cambio vale para los búferes cuyo modo arranque
 después.
+
+Bajo `C-c C-y` pueden ir también teclas propias (por ejemplo `C-c C-y t`,
+en `nxml-mode-map`, para una plantilla de `tempel.eld`), pero solo con una
+letra en la que no termine ningún atajo de Oxygen de ese modo: las teclas
+de Oxygen se asignan cada vez que arranca un modo, después del archivo de
+inicio, y la reemplazarían.  `oxytempel list` muestra los atajos.
 
 
 8. Opciones

@@ -10,6 +10,12 @@
   every option and key, the file of templates, the way back to Oxygen,
   the command line and what to do when something goes wrong, with an
   index.  The RPM brings them, and they are attached to the release.
+- The Tempel configuration in the manuals, guides and cheatsheets binds
+  `<tab>` and `<backtab>` in `tempel-map` besides `TAB` and `S-TAB` (in a
+  graphical Emacs, a mode that binds `<tab>` would otherwise take the key
+  from the fields), and shows `tempel-expand` in
+  `completion-at-point-functions`.  The manuals and guides say when a key
+  of one's own can share the prefix `C-c C-y` with the Oxygen keys.
 - The release script (`tools/release.py`) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep

@@ -10,6 +10,12 @@
   cada opción y cada tecla, el archivo de plantillas, la vuelta a
   Oxygen, la línea de comandos y qué hacer cuando algo falla, con un
   índice.  Los trae el RPM, y van adjuntos a la versión publicada.
+- La configuración de Tempel en los manuales, las guías y las hojas de
+  referencia asigna `<tab>` y `<backtab>` en `tempel-map`, además de `TAB`
+  y `S-TAB` (en un Emacs gráfico, un modo que asigne `<tab>` le quitaría
+  la tecla a los campos), y muestra `tempel-expand` en
+  `completion-at-point-functions`.  Los manuales y las guías dicen cuándo
+  una tecla propia puede compartir el prefijo `C-c C-y` con las de Oxygen.
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits

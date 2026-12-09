@@ -561,32 +561,66 @@ documentación de Tempel:
          ("M-*" . tempel-insert)     ; escoge de una lista
          :map tempel-map
          ("TAB" . tempel-next)       ; campo siguiente
-         ("S-TAB" . tempel-previous)))
+         ("<tab>" . tempel-next)
+         ("S-TAB" . tempel-previous) ; campo anterior
+         ("<backtab>" . tempel-previous)))
 \end{verbatim}
 
 \noindent
 (sin straight.el, se quita la línea \texttt{:straight}). \key{M-+} y
 \key{M-*} son solo una sugerencia; sirve cualquier tecla libre, y este
-manual las nombra por su orden. La tecla \key{TAB} de \el{tempel-map}
-actúa solo mientras se llena una plantilla, así que en lo demás
-\key{TAB} sigue haciendo lo de siempre.
+manual las nombra por su orden. Las teclas de \el{tempel-map} actúan solo
+mientras se llena una plantilla, así que en lo demás \key{TAB} sigue
+haciendo lo de siempre.
+
+\index{tab@\key{<tab>}, \key{<backtab>}}%
+Cada tecla se asigna dos veces, y no por capricho. En un Emacs gráfico,
+la tecla Tab es primero el evento \key{<tab>}, que solo se vuelve
+\key{TAB} si ningún mapa activo asigna \key{<tab>}. Algunos modos y
+paquetes sí lo asignan (Org, por ejemplo, y algunas interfaces de
+completado), y entonces nunca se llega al \key{TAB} de \el{tempel-map}:
+la tecla hace lo de ese modo, no \el{tempel-next}. Con \key{<tab>}
+también en \el{tempel-map}, Tempel gana mientras haya una plantilla
+activa. \key{<backtab>} es lo mismo para \key{S-TAB}.
 
 \index{completion-at-point}%
 Tempel puede ser también una de las fuentes de \el{completion-at-point},
 para que el completado habitual (Corfu, Company o \key{M-TAB}) ofrezca
-las plantillas junto con los demás candidatos. El README de Tempel lo
-explica, con \el{tempel-complete} o \el{tempel-expand} en
-\el{completion-at-point-functions}; con oxytempel funciona tal cual.
+las plantillas junto con los demás candidatos, o expanda el nombre recién
+escrito. Con \el{tempel-expand} de primero en
+\el{completion-at-point-functions}, escribir el nombre exacto de una
+plantilla y completar (con \key{TAB}, si \el{tab-always-indent} vale
+\texttt{complete}, o con \key{M-TAB}) la inserta; cualquier otra palabra
+se completa como antes:
+
+\begin{verbatim}
+(defun mi-tempel-capf ()
+  (add-hook 'completion-at-point-functions #'tempel-expand -90 t))
+
+(dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
+  (add-hook hook #'mi-tempel-capf))
+\end{verbatim}
+
+\noindent
+La profundidad $-90$ la pone antes que las demás funciones del búfer. El
+XML queda incluido, porque \texttt{nxml-mode} es un modo de texto. Con
+\el{tempel-complete} en lugar de \el{tempel-expand}, se ofrecen en
+cambio todas las plantillas cuyo nombre empieza por la palabra. Las dos
+funcionan con las plantillas de oxytempel como con cualquier otra.
 
 \subsection{Una configuración completa}
 \label{sec:whole-config}
 
 \index{configuracion, ejemplo@configuración, ejemplo}%
-Esta es la mía, con straight.el. Mis plantillas propias están en
-\texttt{tempel.eld}, las de Oxygen en \texttt{oxygen.eld}, las dos en mi
-carpeta de Emacs, y los identificadores los hace una función mía,
+Esta es la mía, con straight.el. Tempel es mi único paquete de
+plantillas: las propias están en \texttt{tempel.eld}, las de Oxygen en
+\texttt{oxygen.eld}, las dos en mi carpeta de Emacs (mi
+\el{user-emacs-directory}, así que \el{oxytempel-templates-file} no hay
+que fijarla), y los identificadores los hace una función mía,
 \el{nv-random-id}, definida en otro archivo de mi configuración
-(sección~\ref{sec:opt-id}):
+(sección~\ref{sec:opt-id}). Una plantilla de \texttt{tempel.eld},
+\texttt{tag}, envuelve la región en un elemento XML, y tiene tecla
+propia:
 
 \begin{verbatim}
 (use-package tempel
@@ -597,20 +631,39 @@ carpeta de Emacs, y los identificadores los hace una función mía,
          ("M-*" . tempel-insert)
          :map tempel-map
          ("TAB" . tempel-next)
-         ("S-TAB" . tempel-previous)))
+         ("<tab>" . tempel-next)
+         ("S-TAB" . tempel-previous)
+         ("<backtab>" . tempel-previous))
+  :init
+  (defun nv-tempel-setup-capf ()
+    (add-hook 'completion-at-point-functions #'tempel-expand -90 t))
+  (dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
+    (add-hook hook #'nv-tempel-setup-capf))
+  (defun nv-tempel-xml-tag ()
+    "Wrap the region in an XML tag."
+    (interactive)
+    (tempel-insert 'tag))
+  :config
+  (with-eval-after-load 'nxml-mode
+    (keymap-set nxml-mode-map "C-c C-y t" #'nv-tempel-xml-tag)))
 
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel")
   :hook (nxml-mode . oxytempel-mode)
   :custom
-  (oxytempel-templates-file
-   (expand-file-name "oxygen.eld" user-emacs-directory))
   (oxytempel-id-function #'nv-random-id))
 \end{verbatim}
 
 \noindent
 \el{tempel-path} queda fijado en mi archivo antes de que oxytempel añada
-el suyo, así que están los dos.
+el suyo, así que están los dos. \el{nv-tempel-xml-tag} se define en
+\texttt{:init} y no en \texttt{:config} porque otras teclas de mi
+configuración la llaman antes de que Tempel se cargue; \el{tempel-insert}
+tiene autoload, de modo que la primera llamada carga Tempel. Una
+plantilla propia se inserta por su nombre con
+\texttt{(tempel-insert 'NOMBRE)}, y eso es todo lo que necesita una
+tecla. La tecla \key{C-c C-y t} comparte el prefijo de oxytempel; la
+sección~\ref{sec:own-keys} dice cuándo eso no trae problemas.
 
 % ==================================================================
 \section{Insertar una plantilla}
@@ -958,6 +1011,22 @@ para no asignar ninguna tecla:
 \noindent
 El cambio vale para los búferes cuyo modo arranca después; los demás
 conservan sus teclas hasta que se revierten.
+
+\subsection{Teclas propias bajo el mismo prefijo}
+\label{sec:own-keys}
+
+\index{teclas!propias}%
+Bajo \key{C-c C-y} pueden ir también teclas propias, como mi
+\key{C-c C-y t} para la plantilla \texttt{tag}
+(sección~\ref{sec:whole-config}), pero solo con una letra en la que no
+termine ningún atajo de Oxygen de ese modo. Las teclas de Oxygen se
+asignan cada vez que arranca el modo de un búfer, en el mapa del modo,
+después de que se ejecutó el archivo de inicio: si un atajo termina en
+\key{T}, su tecla reemplaza a \key{C-c C-y t}. \texttt{oxytempel list}
+muestra los atajos (sección~\ref{sec:list}), y \key{C-c C-y C-h} las
+teclas que tiene un búfer. En otro modo no hay choque: \key{C-c C-y e}
+en \texttt{LaTeX-mode} y el \key{C-c C-y e} de una plantilla XML viven en
+mapas distintos.
 
 % ==================================================================
 \section{Todas las opciones}

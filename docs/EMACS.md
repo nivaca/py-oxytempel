@@ -165,7 +165,9 @@ leave out the `:straight` lines):
          ("M-*" . tempel-insert)     ; choose from a list
          :map tempel-map
          ("TAB" . tempel-next)       ; next field
-         ("S-TAB" . tempel-previous)))
+         ("<tab>" . tempel-next)
+         ("S-TAB" . tempel-previous) ; previous field
+         ("<backtab>" . tempel-previous)))
 
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel")
@@ -175,6 +177,29 @@ leave out the `:straight` lines):
 
 The keys `M-+` and `M-*` are only a suggestion, the ones Tempel's README
 uses; any free key will do.  This guide calls them by their command.
+
+Tab and Shift+Tab are bound twice on purpose.  In a graphical Emacs the
+Tab key is first the event `<tab>`, which becomes `TAB` only if no active
+map binds `<tab>`; a mode that binds it (Org, some completion
+interfaces) would then take the key from the template's fields.  With
+`<tab>` and `<backtab>` in `tempel-map` too, Tempel wins while a template
+is active.
+
+To expand a template by typing its exact name and completing (TAB, if
+`tab-always-indent` is `complete`, or `M-TAB`), put `tempel-expand` first
+in `completion-at-point-functions`; `nxml-mode` is a text mode, so XML is
+covered:
+
+```elisp
+(defun my-tempel-setup-capf ()
+  (add-hook 'completion-at-point-functions #'tempel-expand -90 t))
+(dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
+  (add-hook hook #'my-tempel-setup-capf))
+```
+
+A template of one's own can have a key: `(tempel-insert 'NAME)` inserts
+it by name.  The manual (`MANUAL_en.pdf`, section 4.4) has a whole
+configuration of this kind.
 
 
 5. Inserting a template
@@ -289,6 +314,12 @@ templates that apply in that mode.  So:
 
 Set `oxytempel-key-prefix` to another prefix, or to nil to bind no keys at
 all.  The change takes effect in the buffers whose mode starts after it.
+
+Keys of one's own can go under `C-c C-y` too (say `C-c C-y t`, in
+`nxml-mode-map`, for a template of `tempel.eld`), but only with a letter
+that no Oxygen shortcut of that mode ends in: the Oxygen keys are bound
+each time a mode starts, after the init file, and would replace it.
+`oxytempel list` shows the shortcuts.
 
 
 8. Options

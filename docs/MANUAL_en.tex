@@ -547,32 +547,65 @@ usual configuration, the one of Tempel's own documentation:
          ("M-*" . tempel-insert)     ; choose from a list
          :map tempel-map
          ("TAB" . tempel-next)       ; next field
-         ("S-TAB" . tempel-previous)))
+         ("<tab>" . tempel-next)
+         ("S-TAB" . tempel-previous) ; previous field
+         ("<backtab>" . tempel-previous)))
 \end{verbatim}
 
 \noindent
 (without straight.el, leave out the \texttt{:straight} line). \key{M-+}
 and \key{M-*} are only a suggestion; any free key will do, and this
-manual calls them by their commands. The binding of \key{TAB} in
-\el{tempel-map} acts only while a template is being filled in, so
-\key{TAB} keeps its usual work elsewhere.
+manual calls them by their commands. The bindings of \el{tempel-map}
+act only while a template is being filled in, so \key{TAB} keeps its
+usual work elsewhere.
+
+\index{tab@\key{<tab>}, \key{<backtab>}}%
+Each key is bound twice, and not by chance. In a graphical Emacs the Tab
+key is first the event \key{<tab>}, which becomes \key{TAB} only if no
+active map binds \key{<tab>}. Some modes and packages do bind it (Org,
+for example, and some completion interfaces), and then a \key{TAB} of
+\el{tempel-map} is never reached: the key does that mode's work, not
+\el{tempel-next}. With \key{<tab>} in \el{tempel-map} too, Tempel wins
+while a template is active. \key{<backtab>} is the same for
+\key{S-TAB}.
 
 \index{completion-at-point}%
 Tempel can also be one of the sources of \el{completion-at-point}, so
 that the usual completion (Corfu, Company, or \key{M-TAB}) offers the
-templates beside the other candidates. Tempel's README explains it, with
-\el{tempel-complete} or \el{tempel-expand} in
-\el{completion-at-point-functions}; it works with oxytempel as it is.
+templates beside the other candidates, or expands the name just typed.
+With \el{tempel-expand} first in \el{completion-at-point-functions},
+typing the exact name of a template and completing (with \key{TAB}, if
+\el{tab-always-indent} is \texttt{complete}, or \key{M-TAB}) inserts it;
+any other word is completed as before:
+
+\begin{verbatim}
+(defun my-tempel-setup-capf ()
+  (add-hook 'completion-at-point-functions #'tempel-expand -90 t))
+
+(dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
+  (add-hook hook #'my-tempel-setup-capf))
+\end{verbatim}
+
+\noindent
+The depth $-90$ puts it before the other functions of the buffer. XML is
+covered too, since \texttt{nxml-mode} is a text mode. With
+\el{tempel-complete} in the place of \el{tempel-expand}, every template
+whose name begins with the word is offered instead. Both work with
+oxytempel's templates as with any other.
 
 \subsection{A whole configuration}
 \label{sec:whole-config}
 
 \index{configuration, example}%
-This is what I have, with straight.el. My own templates are in
-\texttt{tempel.eld}, those of Oxygen in \texttt{oxygen.eld}, both in my
-Emacs folder, and the ids are made by a function of my own,
+This is what I have, with straight.el. Tempel is my only template
+package: my own templates are in \texttt{tempel.eld}, those of Oxygen in
+\texttt{oxygen.eld}, both in my Emacs folder (my
+\el{user-emacs-directory}, so \el{oxytempel-templates-file} needs no
+setting), and the ids are made by a function of my own,
 \el{nv-random-id}, defined in another file of my configuration
-(section~\ref{sec:opt-id}):
+(section~\ref{sec:opt-id}). One template of \texttt{tempel.eld},
+\texttt{tag}, wraps the region in an XML element, and has a key of its
+own:
 
 \begin{verbatim}
 (use-package tempel
@@ -583,20 +616,38 @@ Emacs folder, and the ids are made by a function of my own,
          ("M-*" . tempel-insert)
          :map tempel-map
          ("TAB" . tempel-next)
-         ("S-TAB" . tempel-previous)))
+         ("<tab>" . tempel-next)
+         ("S-TAB" . tempel-previous)
+         ("<backtab>" . tempel-previous))
+  :init
+  (defun nv-tempel-setup-capf ()
+    (add-hook 'completion-at-point-functions #'tempel-expand -90 t))
+  (dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
+    (add-hook hook #'nv-tempel-setup-capf))
+  (defun nv-tempel-xml-tag ()
+    "Wrap the region in an XML tag."
+    (interactive)
+    (tempel-insert 'tag))
+  :config
+  (with-eval-after-load 'nxml-mode
+    (keymap-set nxml-mode-map "C-c C-y t" #'nv-tempel-xml-tag)))
 
 (use-package oxytempel
   :straight (:host github :repo "nivaca/py-oxytempel")
   :hook (nxml-mode . oxytempel-mode)
   :custom
-  (oxytempel-templates-file
-   (expand-file-name "oxygen.eld" user-emacs-directory))
   (oxytempel-id-function #'nv-random-id))
 \end{verbatim}
 
 \noindent
 \el{tempel-path} is set to my file before oxytempel adds its own, so both
-are there.
+are there. \el{nv-tempel-xml-tag} is defined in \texttt{:init}, not in
+\texttt{:config}, because other keys of my configuration call it before
+Tempel is loaded; \el{tempel-insert} is autoloaded, so the first call
+loads Tempel. A template of one's own is inserted by name with
+\texttt{(tempel-insert 'NAME)}, which is all a key needs. The key
+\key{C-c C-y t} shares oxytempel's prefix; section~\ref{sec:own-keys} says
+when that is safe.
 
 % ==================================================================
 \section{Inserting a template}
@@ -941,6 +992,20 @@ to bind no keys at all:
 \noindent
 The change takes effect in the buffers whose mode starts after it; the
 others keep the keys they had until they are reverted.
+
+\subsection{Keys of one's own under the same prefix}
+\label{sec:own-keys}
+
+\index{keys!of one's own}%
+Keys of one's own can go under \key{C-c C-y} too, as my
+\key{C-c C-y t} for the template \texttt{tag} (section~\ref{sec:whole-config}),
+but only with a letter that no Oxygen shortcut of that mode ends in. The
+Oxygen keys are bound each time a buffer's mode starts, in the mode's own
+map, after the init file has run: if a shortcut ends in \key{T}, its key
+replaces \key{C-c C-y t}. \texttt{oxytempel list} shows the shortcuts
+(section~\ref{sec:list}), and \key{C-c C-y C-h} the keys a buffer has. In
+another mode there is no clash: \key{C-c C-y e} in \texttt{LaTeX-mode}
+and the \key{C-c C-y e} of an XML template live in different maps.
 
 % ==================================================================
 \section{All the options}

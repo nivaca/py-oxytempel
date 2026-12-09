@@ -26,7 +26,9 @@ Con straight.el, en el archivo de inicio (\texttt{oxygen.eld} se hace en la pág
 \ind\ind\ind\ \ ("M-*" . tempel-insert)\\
 \ind\ind\ind\ \ :map tempel-map\\
 \ind\ind\ind\ \ ("TAB" . tempel-next)\\
-\ind\ind\ind\ \ ("S-TAB" . tempel-previous)))\\[2pt]
+\ind\ind\ind\ \ ("<tab>" . tempel-next)\\
+\ind\ind\ind\ \ ("S-TAB" . tempel-previous)\\
+\ind\ind\ind\ \ ("<backtab>" . tempel-previous)))\\[2pt]
 (use-package oxytempel\\
 \ind :straight (:host github\\
 \ind\ind :repo "nivaca/py-oxytempel")\\
