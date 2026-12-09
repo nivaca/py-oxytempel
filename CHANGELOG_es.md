@@ -4,6 +4,12 @@
 
 ## Sin publicar
 
+- Un manual del usuario, en español y en inglés (`docs/MANUAL_es.pdf`,
+  `docs/MANUAL_en.pdf`, compuestos con LuaLaTeX a partir de su `.tex`):
+  la instalación, cómo sacar las plantillas de Oxygen, la configuración,
+  cada opción y cada tecla, el archivo de plantillas, la vuelta a
+  Oxygen, la línea de comandos y qué hacer cuando algo falla, con un
+  índice.  Los trae el RPM, y van adjuntos a la versión publicada.
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits

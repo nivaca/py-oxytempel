@@ -108,7 +108,7 @@ enlaza `lisp/oxytempel.el` en su carpeta de compilación, y
 `oxytempel.el` sigue ese enlace hasta el clon y mira en su carpeta y en
 la de arriba.  Si no lo halla, usa la orden `oxytempel` del RPM.
 
-### Guía y hojas de referencia
+### Guía, hojas de referencia y manual
 
 Para quien usa Emacs hay una guía, `docs/EMACS_es.md` (y `docs/EMACS.md`
 en inglés), y una hoja de referencia en cada lengua, en
@@ -122,9 +122,17 @@ desbordó.  Los PDF se guardan en git,
 de modo que el código fuente y el RPM los llevan sin necesitar LaTeX, y
 se adjuntan firmados a cada versión.
 
+El manual del usuario (`docs/MANUAL_es.pdf` y `docs/MANUAL_en.pdf`, unas
+treinta páginas cada uno) lo cuenta todo: la instalación, cómo sacar las
+plantillas de Oxygen, la configuración, los campos, cada opción con su
+sección, una tabla de todas las teclas, el archivo de plantillas, la
+vuelta a Oxygen, la línea de comandos y los problemas con su remedio, con
+un índice.  Tiene la forma de los manuales de py-words y py-abbr (memoir,
+Junicode, makeindex) y lo compone `latexmk` en `docs/`.
+
 ## Validación
 
-Hay 65 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
+Hay 70 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -140,12 +148,13 @@ calculados, el lugar del cursor, la sangría, las preguntas, las teclas,
 una función de ids que no existe y dónde se encuentra `oxytempel.py` y el XPath en un búfer que visita
 un archivo (un error que venía desde 0.1.0: con saxonche 13, el URI base
 del documento ya no se puede asignar como atributo, y esos valores
-salían vacíos).  `test_docs.py` contrasta las guías y
-las hojas de referencia con el código: que exista cada opción y función
+salían vacíos).  `test_docs.py` contrasta las guías,
+los manuales y las hojas de referencia con el código: que exista cada opción y función
 que nombran, que cada opción esté documentada, que las órdenes sean
 reales, que la receta de straight.el sea la sencilla y encuentre el
-archivo de Lisp, y que los enlaces lleven a algo y que los PDF no sean más viejos que
-su LaTeX.
+archivo de Lisp, que los enlaces lleven a algo, que los dos manuales
+tengan las mismas secciones y la versión del programa, y que los PDF no
+sean más viejos que su LaTeX.
 `test_release.py` comprueba que las versiones coinciden y que la clave
 fijada es la que se publica, y firma y verifica con una clave desechable en
 un `GNUPGHOME` temporal.  El RPM corre las mismas pruebas en su `%check`,
@@ -165,10 +174,10 @@ Fue desarrollado en Python y Emacs Lisp, en Fedora Linux 45, con Emacs
 31.1.  El código está en GitHub (github.com/nivaca/py-oxytempel), donde
 se publican también las versiones: un RPM firmado para Fedora y el código en `.zip` y `.tar.gz`,
 cada archivo con su firma, `SHA256SUMS` firmado y la clave pública
-y las dos hojas de referencia (`tools/release.py`; véase
+y las dos hojas de referencia y los dos manuales (`tools/release.py`; véase
 `packaging/RELEASING.md`).  El RPM instala la orden `oxytempel`, pone
-`oxytempel.el` en el `site-lisp` de Emacs, y deja la guía y las hojas
-entre su documentación.
+`oxytempel.el` en el `site-lisp` de Emacs, y deja la guía, las hojas y los
+manuales entre su documentación.
 
 Desde el código fuente, se exportan las plantillas desde Oxygen (*Options >
 Preferences > Editor > Templates > Code Templates > Export*), o se toma su

@@ -1,0 +1,1460 @@
+\newcommand*{\version}{0.1.2}
+
+\documentclass[12pt,
+              article,
+              oneside
+              ]{memoir}
+
+\usepackage{iftex}
+
+\ifluatex
+  \usepackage{fontspec}
+\fi
+
+\usepackage[
+  english,
+  % spanish,% <- principal
+]{babel}
+
+\ifluatex
+% LuaLaTeX --------------------
+\defaultfontfeatures{Ligatures=TeX, Scale=MatchLowercase}
+\usepackage[MainFeatures={medium,
+  Ligatures=Common,
+  Numbers=OldStyle,
+  SmallCapsFeatures = {LetterSpace=5.0}}]
+{junicodevf}
+% sin las ligaduras de TeX: --all no se vuelve una raya
+\setmonofont[Scale=MatchLowercase, Ligatures=ResetAll]{DejaVu Sans Mono}
+\else
+% PDFLaTeX ---------------------
+\usepackage[T1]{fontenc}
+\usepackage[osf]{libertinus}
+\usepackage[scaled=0.9]{FiraMono}
+\input glyphtounicode
+\pdfgentounicode=1
+\fi
+
+\usepackage[babel=true, verbose=false, tracking=true, expansion=true, protrusion=true, final, draft=false]{microtype}
+\SetTracking{ encoding = *, shape = sc }{ 30 }
+\SetTracking[context = notracking, ]{encoding = *}{0}
+
+\usepackage[autostyle=false, style=british]{csquotes}
+\usepackage{latexcolors}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+
+\clubpenalty=9999
+\widowpenalty=9999
+\brokenpenalty=5000
+\frenchspacing
+\raggedbottom
+\midsloppy
+\parindent=14pt
+\fboxsep=2pt
+
+\renewcommand\thesection{\arabic{section}}
+\chapterstyle{reparticle}
+
+\usepackage{enumitem}
+\setlist{noitemsep, nosep}
+\setlist[description]{font=\itshape}
+
+% las citas, con la sangría del párrafo
+\renewenvironment{quote}%
+ {\begin{list}{}%
+              {\setlength\rightmargin{0pt}%
+              \setlength\leftmargin{\parindent}}%
+  \item[]\small\ignorespaces}
+ {\unskip\end{list}}
+
+% verbatim blocks a bit smaller, so the Lisp lines fit
+\makeatletter
+\renewcommand*{\verbatim@font}{\ttfamily\small}
+\makeatother
+
+\definecolor{Link}{HTML}{408080}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  filecolor=blue,
+  citecolor = black,
+  urlcolor=Link,
+}
+\urlstyle{tt}
+\usepackage{bookmark}
+
+\setlength{\droptitle}{-2cm}
+
+\title{\bfseries%
+  \texttt{py-oxytempel} v.\version{} \\
+  User Manual}
+
+\author{%
+  Nicolás Vaughan\\
+  \begin{minipage}[t]{0.8\linewidth}
+    \centering\small%
+    \href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}\\
+    \url{https://nicolasvaughan.org}\\
+    \url{https://github.com/nivaca/py-oxytempel}\\
+  \end{minipage}}
+
+\date{2026-12-09}
+
+% el título y el autor en los metadatos del PDF
+\hypersetup{pdftitle={py-oxytempel User Manual}, pdfauthor={Nicolás Vaughan}}
+
+% el índice (makeindex, con el estilo manual.ist: véase latexmkrc)
+\makeindex
+
+% menus and keys
+\newcommand*{\menu}[1]{\textit{#1}}
+% se puede cortar la línea después de cada >
+\newcommand*{\then}{\,>\allowbreak\,}
+\newcommand*{\key}[1]{\texttt{#1}}
+
+% una variable de Oxygen: \ox{caret} da ${caret}
+\newcommand*{\ox}[1]{\texttt{\$\{#1\}}}
+% una opción o una orden de Emacs
+\newcommand*{\el}[1]{\texttt{#1}}
+
+\begin{document}
+\maketitle
+
+\tableofcontents*
+
+% ==================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\noindent
+\index{Oxygen XML Editor}\index{Tempel}\index{code templates}%
+\texttt{py-oxytempel} takes the code templates of Oxygen XML Editor to
+Emacs, and back. In Oxygen, a code template is a piece of text with a
+name, for example \texttt{cit quote q ref}, which Oxygen offers in its
+content completion, or inserts with a shortcut; it can wrap the selected text,
+ask a question, give a new \texttt{xml:id}, compute a value from the
+document with XPath, and leave the cursor in a chosen place. In Emacs,
+the same work is done by Tempel, a small template package written by
+Daniel Mendler. \texttt{py-oxytempel} has two parts:
+
+\begin{itemize}
+\item \texttt{oxytempel.py}, a program for the command line, which reads
+  the templates of Oxygen and writes them as a file of Tempel
+  templates, \texttt{oxygen.eld}; it can also write, from Tempel files, a
+  file that Oxygen imports (section~\ref{sec:cli});
+\item \texttt{oxytempel.el}, a small Emacs package, which makes those
+  templates behave in Emacs as they did in Oxygen: it wraps the selection,
+  asks the questions in the minibuffer, makes the ids, computes the XPath
+  expressions, leaves the cursor at \ox{caret}, and gives a key to the
+  templates that had a shortcut.
+\end{itemize}
+
+\noindent
+I wrote it in November 2026, because I edit TEI documents both in Oxygen
+and in Emacs, and I wanted the same templates in the two, kept in one
+place. Nothing is lost in the conversion: a file imported from Oxygen and
+not changed goes back to Oxygen exactly as it was.
+
+\subsection{How this manual is written}
+
+\index{conventions}\index{keys!notation}%
+Keys are written as Emacs writes them: \key{C-c} is \key{Ctrl+C},
+\key{M-k} is \key{Alt+K}, \key{S-TAB} is \key{Shift+Tab}, \key{RET} is
+\key{Enter}, and \key{C-c C-y e} means \key{Ctrl+C}, then \key{Ctrl+Y},
+then \key{E}. Oxygen's own shortcuts are written in its way, as
+\key{Ctrl+Alt+E}. Oxygen's menus are in italics, with their items after a
+\enquote{>}: \menu{Options\then Preferences}. Names of files, commands,
+options and functions are in a typewriter font; Oxygen's variables are
+written as in its templates, \ox{selection}. \texttt{M-x tempel-insert}
+means: press \key{M-x}, type \texttt{tempel-insert} and press
+\key{RET}.
+
+\index{oxytempel (the command)}%
+The command line is called \texttt{oxytempel} in this manual. With the
+RPM it is a real command; from the source it is
+\texttt{python3 oxytempel.py}; and with straight.el, the
+\texttt{oxytempel.py} of straight.el's copy of the repository
+(section~\ref{sec:straight} gives an alias for it).
+
+\index{guide, short}\index{cheatsheet}%
+Two shorter texts say the same in less space: the guide
+\texttt{docs/EMACS.md}, which goes step by step from the installation to
+the daily use, and the cheatsheet
+\texttt{docs/cheatsheet/oxytempel-cheatsheet.pdf}, two pages, one for
+Emacs and one for the command line. This manual has everything, and an
+index at the end.
+
+\subsection{Licence}
+
+\index{licence}\index{third-party software}%
+\texttt{py-oxytempel} is free software, under the GNU General Public
+License, version 3 or later (GPL-3.0-or-later). Copyright \textcopyright{}
+2026 Nicolás Vaughan. It is distributed in the hope that it will be
+useful, but without any warranty; the full text is in the file
+\texttt{LICENSE}, or at \url{https://www.gnu.org/licenses/}. It uses
+Tempel (GPL~3 or later), and, for XPath, SaxonC-HE, through its Python
+package \texttt{saxonche} (Mozilla Public License~2.0). The list of
+Oxygen's stock templates, in \texttt{data/oxygen-stock.json}, has only
+their names and a checksum of their text, never the text. The details,
+with authors and addresses, are in \texttt{docs/THIRD-PARTY.md}.
+
+% ==================================================================
+\section{Installing it}
+\label{sec:install}
+
+\subsection{What it needs}
+\label{sec:needs}
+
+\index{requirements}\index{Emacs, version}\index{python@Python}\index{saxonche}%
+\begin{itemize}
+\item Emacs 29.1 or later, with Tempel 1.0 or later. straight.el installs
+  Tempel together with oxytempel; otherwise Tempel comes from GNU ELPA
+  (\texttt{M-x package-install RET tempel}).
+\item Python 3.14 or later (\texttt{python3 --version} says which one you
+  have). With an older one, \texttt{oxytempel} says so and stops.
+\item The Python package \texttt{saxonche}, only for the templates that
+  use \ox{xpath\_eval(\ldots)}:
+\begin{verbatim}
+$ python3 -m pip install --user saxonche
+\end{verbatim}
+  Without it, those templates are still inserted, but the computed part is
+  left empty, and a message says why.
+\end{itemize}
+
+\noindent
+Oxygen does not have to be in the computer where Emacs runs. Only its
+templates are needed: a file exported from it, or its settings file
+(section~\ref{sec:getting}).
+
+\index{oxytempel.py!beside oxytempel.el}%
+Whichever way it is installed, \texttt{oxytempel.el} must find
+\texttt{oxytempel.py}, because it runs it to compute XPath. It looks for
+it beside itself, then in the folder that straight.el took it from; if
+there is none, it runs the command \texttt{oxytempel}, which the RPM
+installs. The option \el{oxytempel-script} (section~\ref{sec:opt-script})
+can name another place.
+
+\subsection{With straight.el}
+\label{sec:straight}
+
+\index{straight.el}\index{use-package}%
+This is the way I use myself. If your Emacs packages are installed with
+straight.el and \texttt{use-package}, put this in your init file:
+
+\begin{verbatim}
+(use-package tempel
+  :straight t)
+
+(use-package oxytempel
+  :straight (:host github :repo "nivaca/py-oxytempel")
+  :hook (nxml-mode . oxytempel-mode))   ; with the first XML file
+\end{verbatim}
+
+\noindent
+The first time Emacs starts with it, straight.el clones the repository
+from GitHub and builds the package; after that, it only loads it.
+\index{loading lazily}\index{hook@\texttt{:hook}}%
+With \texttt{:hook}, oxytempel is not loaded when Emacs starts, but when
+the first XML file is opened: its mode is turned on then, and the keys of
+the templates (section~\ref{sec:keys-oxygen}) are bound already in that
+first buffer. The templates of no particular type, which are offered in
+every mode (section~\ref{sec:where}), appear only after that first XML
+file. To have them from the start, load the package at once:
+
+\begin{verbatim}
+(use-package oxytempel
+  :straight (:host github :repo "nivaca/py-oxytempel")
+  :demand t
+  :config (oxytempel-mode 1))
+\end{verbatim}
+
+\index{files@\texttt{:files} (straight.el)}%
+\noindent
+The recipe needs no \texttt{:files}. straight.el finds
+\texttt{lisp/oxytempel.el} by itself and links it in its build folder;
+\texttt{oxytempel.el} follows that link back to the clone, where
+\texttt{oxytempel.py} is. A recipe with a \texttt{:files} of its own
+works too, as long as the \texttt{.el} stays a link to the clone (it
+does, unless you change straight.el's defaults).
+
+\index{alias for the command line}%
+straight.el keeps the clone in
+\path{~/.emacs.d/straight/repos/py-oxytempel/} (in the folder named by
+\el{straight-base-dir}). Its \texttt{oxytempel.py} is the command line of
+section~\ref{sec:cli}, and an alias gives it a short name. In bash or
+zsh, in \texttt{.bashrc} or \texttt{.zshrc}:
+
+\begin{verbatim}
+d=~/.emacs.d/straight/repos/py-oxytempel
+alias oxytempel="python3 $d/oxytempel.py"
+\end{verbatim}
+
+\noindent
+and in fish, \verb|alias oxytempel 'python3 ...'|, with the whole path,
+followed by \verb|funcsave oxytempel| to keep it.
+
+\subsection{From the RPM, on Fedora}
+\label{sec:rpm}
+
+\index{RPM}\index{Fedora}\index{site-lisp}%
+Each release has an RPM, signed. Import its key first, then install it:
+
+\begin{verbatim}
+$ sudo rpm --import RPM-GPG-KEY-py-oxytempel
+$ sudo dnf install ./py-oxytempel-0.1.2-1.fc45.noarch.rpm
+\end{verbatim}
+
+\noindent
+It installs the command \texttt{oxytempel}, and \texttt{oxytempel.el} in
+Emacs's \texttt{site-lisp}, where Emacs finds it with no more
+configuration than a \verb|(require 'oxytempel)|. Tempel must still be
+installed in Emacs, in your usual way. The RPM brings also this manual,
+the guide and the cheatsheet, in \path{/usr/share/doc/py-oxytempel/}.
+
+\subsection{By hand}
+\label{sec:by-hand}
+
+\index{install@\texttt{install} (subcommand)}\index{zip}%
+Download the \texttt{.zip} or the \texttt{.tar.gz} of a release, unpack
+it, and copy the two files that Emacs needs to a folder of your own:
+
+\begin{verbatim}
+$ python3 oxytempel.py install ~/.emacs.d/lisp
+copied oxytempel.el to /home/me/.emacs.d/lisp
+copied oxytempel.py to /home/me/.emacs.d/lisp
+\end{verbatim}
+
+\noindent
+The folder is made if it is not there. The two files go side by side, so
+\texttt{oxytempel.el} finds \texttt{oxytempel.py}. Add the folder to
+\el{load-path} in the init file (section~\ref{sec:config}). The data of
+the stock templates stays in the unpacked folder: run \texttt{import} and
+\texttt{list} from there.
+
+\subsection{Checking the signatures of a release}
+
+\index{signatures}\index{SHA256SUMS}\index{gpg}%
+Every file of a release has its signature beside it
+(\texttt{FILE.asc}), and \texttt{SHA256SUMS} lists the SHA-256 sum of
+each one, signed too. With the public key of the release, all can be
+checked at once:
+
+\begin{verbatim}
+$ gpg --import RPM-GPG-KEY-py-oxytempel
+$ gpg --verify SHA256SUMS.asc && sha256sum -c --ignore-missing SHA256SUMS
+\end{verbatim}
+
+\noindent
+The key is \texttt{BE6832CD35994948}, with the address
+\texttt{nicolasvaughan@proton.me}. The tags of the versions in git are
+signed with it too (\texttt{git tag --verify v0.1.2}).
+
+\subsection{Updating and removing it}
+
+\index{updating}\index{removing}%
+With straight.el, \texttt{M-x straight-pull-package RET oxytempel}, and
+restart Emacs, which builds the new version. If your versions are frozen
+in a lockfile (\texttt{M-x straight-freeze-versions}), freeze them again
+afterwards, or the next start goes back to the old one. With the RPM,
+install the newer RPM in the same way. By hand, unpack the new version
+and run \texttt{install} again.
+
+Updating never touches \texttt{oxygen.eld}: your templates are yours.
+To remove oxytempel, take its form out of the init file (and, with
+straight.el, delete the folders \texttt{py-oxytempel} in
+\path{~/.emacs.d/straight/repos/} and \path{build/}), or
+\texttt{sudo dnf remove py-oxytempel}.
+
+% ==================================================================
+\section{Getting the templates out of Oxygen}
+\label{sec:getting}
+
+\index{Oxygen XML Editor!export}\index{Oxygen XML Editor!settings file}%
+There are two sources of templates, and \texttt{oxytempel} reads both
+in the same way.
+
+\begin{description}
+\item[A file exported from Oxygen.] In Oxygen, \menu{Options\then
+  Preferences\then Editor\then Templates\then Code Templates}, button
+  \menu{Export}. This writes an XML file with all the templates, for
+  example \texttt{code templates.xml}.
+\item[Oxygen's settings file.] Oxygen keeps all its preferences,
+  templates included, in one file, which \texttt{oxytempel} reads as it
+  is. On Linux it is \path{~/.com.oxygenxml/oxyOptionsSa29.0.xml} (the
+  number is Oxygen's version). There is nothing to export, so the
+  templates are always the current ones. If you changed a template while
+  Oxygen is still open, close Oxygen first, so that the file has the
+  change.
+\end{description}
+
+\subsection{Seeing what is there}
+\label{sec:list}
+
+\index{list@\texttt{list} (subcommand)}\index{stock templates}%
+Oxygen comes with 309 templates of its own, for XSLT, XSD, XQuery,
+Schematron, CSS and others, and an exported file has them all, mixed with
+yours. \texttt{oxytempel list} shows which are which:
+
+\begin{verbatim}
+$ oxytempel list ~/.com.oxygenxml/oxyOptionsSa29.0.xml
+own    text/any       id random
+own    text/xml       >>> app
+own    text/xml       ab ab
+own    text/xml       abbr @ana  [M1 B]
+...
+own    text/xml       ex  [ctrl alt E]
+...
+own    text/xml       xml:id auto  [ctrl alt shift I]
+\end{verbatim}
+
+\noindent
+Each line has the mark \texttt{own} or \texttt{stock}, the type of the
+template (\texttt{text/xml} for XML documents, \texttt{text/xsl} for
+XSLT, \texttt{text/any} for any document), its name and, between
+brackets, its shortcut, if it has one. Without \texttt{--all}, only your
+own are listed. A stock template that you changed in Oxygen counts as
+your own: it is compared by its text, not only by its name.
+
+\subsection{Converting them}
+\label{sec:import}
+
+\index{import@\texttt{import} (subcommand)}\index{oxygen.eld}%
+\texttt{oxytempel import} converts your templates and writes them as one
+Tempel file:
+
+\begin{verbatim}
+$ cd ~/.emacs.d
+$ oxytempel import ~/.com.oxygenxml/oxyOptionsSa29.0.xml -o oxygen.eld
+57 templates written to oxygen.eld (309 stock ones left out)
+\end{verbatim}
+
+\noindent
+The stock templates are left out, unless \texttt{--all} is given. Without
+\texttt{-o}, the result goes to the standard output, to look at it first.
+The file is plain Emacs Lisp data, which can be read and edited
+(section~\ref{sec:file}).
+
+\index{oxygen.eld!overwritten by import}%
+\texttt{import} overwrites the file it writes. Keep your own Tempel
+templates, those written by hand, in another file (the usual
+\texttt{templates} or \texttt{tempel.eld} of Tempel), never in
+\texttt{oxygen.eld}, or the next import will remove them. Before
+importing again over a file that you changed by hand, keep a copy, or
+send your changes to Oxygen first (section~\ref{sec:export}).
+
+\subsection{The names of the templates}
+\label{sec:names}
+
+\index{names of templates}%
+In Tempel a template is called by its name, typed in the buffer, so the
+names must be words. Oxygen's names become lower case, every run of
+spaces and signs becomes a hyphen, and the hyphens at the ends go:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+In Oxygen & In Emacs\\
+\midrule
+\texttt{cit quote q ref} & \texttt{cit-quote-q-ref}\\
+\texttt{ab type=comment} & \texttt{ab-type-comment}\\
+\texttt{>>> app} & \texttt{app}\\
+\texttt{XML Include} & \texttt{xml-include}\\
+\texttt{2024} & \texttt{t-2024}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+A name that would be only a number gets \texttt{t-} in front, because
+Emacs Lisp would read it as a number. If two templates of the same type
+end with the same name, the second gets \texttt{-2}, the third
+\texttt{-3}, and so on. The original name is kept in the template, so it
+goes back to Oxygen unchanged.
+
+% ==================================================================
+\section{Configuring Emacs}
+\label{sec:config}
+
+\subsection{The least that is needed}
+
+\index{oxytempel-mode}\index{init file}%
+With straight.el, the \texttt{use-package} form of
+section~\ref{sec:straight} is all. Otherwise, in the init file:
+
+\begin{verbatim}
+(add-to-list 'load-path "~/.emacs.d/lisp")   ; not needed with the RPM
+(require 'oxytempel)
+(oxytempel-mode 1)
+\end{verbatim}
+
+\noindent
+\el{oxytempel-mode} is a global minor mode. When it is turned on, it does
+three things:
+\begin{enumerate}
+\item it adds \el{oxytempel-templates-file} to \el{tempel-path}, the list
+  of files where Tempel looks for templates, after your own;
+\item it teaches Tempel the elements of \texttt{oxygen.eld}
+  (\texttt{(ox-sel)}, \texttt{(ox-ask \ldots)} and the others), through
+  \el{tempel-user-elements};
+\item from then on, each buffer whose major mode starts gets the keys of
+  the templates with an Oxygen shortcut (section~\ref{sec:keys-oxygen}).
+\end{enumerate}
+
+\noindent
+\texttt{M-x oxytempel-mode} turns it off, and undoes all of it; once
+more, turns it on again. If Tempel is not loaded yet when the mode is
+turned on, the first two steps wait until it is.
+
+\subsection{Where \texttt{oxygen.eld} is}
+\label{sec:where-file}
+
+\index{oxytempel-templates-file}%
+By default the mode looks for \texttt{oxygen.eld} in
+\el{user-emacs-directory} (usually \path{~/.emacs.d/}). If you keep it
+elsewhere, say where, before the mode is turned on. With
+\texttt{use-package}, in its \texttt{:custom}:
+
+\begin{verbatim}
+(use-package oxytempel
+  :straight (:host github :repo "nivaca/py-oxytempel")
+  :hook (nxml-mode . oxytempel-mode)
+  :custom
+  (oxytempel-templates-file "~/Dropbox/emacs/oxygen.eld"))
+\end{verbatim}
+
+\noindent
+and without it, \verb|(setopt oxytempel-templates-file "...")| before
+\verb|(oxytempel-mode 1)|. A folder shared between computers (Dropbox,
+Syncthing, a git repository) is a good place: the same templates are
+then in every Emacs.
+
+\subsection{Keys for Tempel}
+\label{sec:tempel-keys}
+
+\index{Tempel!keys}\index{tempel-complete}\index{tempel-insert}\index{tempel-expand}%
+Tempel itself binds no key to insert a template; one chooses them. A
+usual configuration, the one of Tempel's own documentation:
+
+\begin{verbatim}
+(use-package tempel
+  :straight t
+  :bind (("M-+" . tempel-complete)   ; complete the name at point
+         ("M-*" . tempel-insert)     ; choose from a list
+         :map tempel-map
+         ("TAB" . tempel-next)       ; next field
+         ("S-TAB" . tempel-previous)))
+\end{verbatim}
+
+\noindent
+(without straight.el, leave out the \texttt{:straight} line). \key{M-+}
+and \key{M-*} are only a suggestion; any free key will do, and this
+manual calls them by their commands. The binding of \key{TAB} in
+\el{tempel-map} acts only while a template is being filled in, so
+\key{TAB} keeps its usual work elsewhere.
+
+\index{completion-at-point}%
+Tempel can also be one of the sources of \el{completion-at-point}, so
+that the usual completion (Corfu, Company, or \key{M-TAB}) offers the
+templates beside the other candidates. Tempel's README explains it, with
+\el{tempel-complete} or \el{tempel-expand} in
+\el{completion-at-point-functions}; it works with oxytempel as it is.
+
+\subsection{A whole configuration}
+\label{sec:whole-config}
+
+\index{configuration, example}%
+This is what I have, with straight.el. My own templates are in
+\texttt{tempel.eld}, those of Oxygen in \texttt{oxygen.eld}, both in my
+Emacs folder, and the ids are made by a function of my own,
+\el{nv-random-id}, defined in another file of my configuration
+(section~\ref{sec:opt-id}):
+
+\begin{verbatim}
+(use-package tempel
+  :straight t
+  :custom
+  (tempel-path (expand-file-name "tempel.eld" user-emacs-directory))
+  :bind (("M-+" . tempel-complete)
+         ("M-*" . tempel-insert)
+         :map tempel-map
+         ("TAB" . tempel-next)
+         ("S-TAB" . tempel-previous)))
+
+(use-package oxytempel
+  :straight (:host github :repo "nivaca/py-oxytempel")
+  :hook (nxml-mode . oxytempel-mode)
+  :custom
+  (oxytempel-templates-file
+   (expand-file-name "oxygen.eld" user-emacs-directory))
+  (oxytempel-id-function #'nv-random-id))
+\end{verbatim}
+
+\noindent
+\el{tempel-path} is set to my file before oxytempel adds its own, so both
+are there.
+
+% ==================================================================
+\section{Inserting a template}
+\label{sec:inserting}
+
+\subsection{Where each template is offered}
+\label{sec:where}
+
+\index{modes}\index{type of a template}\index{nxml-mode}%
+Each Oxygen template has a type, the kind of document it is for. In
+Emacs it becomes the major modes where the template is offered:
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright}p{0.3\textwidth}>{\raggedright}p{0.38\textwidth}p{0.22\textwidth}@{}}
+\toprule
+Oxygen type & Emacs mode & and only in files\\
+\midrule
+\texttt{text/xml} & \texttt{nxml-mode} & \\
+\texttt{text/xsl} & \texttt{nxml-mode} & \texttt{.xsl}, \texttt{.xslt}\\
+\texttt{text/xsd} & \texttt{nxml-mode} & \texttt{.xsd}\\
+\texttt{text/sch} & \texttt{nxml-mode} & \texttt{.sch}\\
+\texttt{text/html} & \texttt{html-mode}, \texttt{mhtml-mode}, \texttt{html-ts-mode} & \\
+\texttt{text/css} & \texttt{css-mode}, \texttt{css-ts-mode} & \\
+\texttt{text/less} & \texttt{less-css-mode} & \\
+\texttt{text/json} & \texttt{js-json-mode}, \texttt{json-ts-mode}, \texttt{json-mode} & \\
+\texttt{text/markdown} & \texttt{markdown-mode} & \\
+\texttt{text/xquery}, \texttt{text/xpath} & \texttt{xquery-mode} & \\
+\texttt{text/any} & every mode & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+\index{oxytempel-type-extensions}%
+An XSLT stylesheet is an XML file, and Emacs edits it in
+\texttt{nxml-mode}, as any other; so the templates of XSLT, XSD and
+Schematron are offered only in files with their extension. The
+extensions can be changed with \el{oxytempel-type-extensions}
+(section~\ref{sec:opt-ext}). A type that is not in the table goes to
+every mode, but only in files whose extension is the last part of the
+type (\texttt{text/rnc}, in \texttt{.rnc} files).
+
+\index{disabled templates}%
+Templates that were turned off in Oxygen (with their checkbox empty) are
+converted, so that they can go back, but are never offered in Emacs.
+
+\subsection{Three ways to insert one}
+
+\index{tempel-insert}\index{tempel-complete}\index{tempel-expand}%
+\begin{description}
+\item[\normalfont\texttt{M-x tempel-insert}] (\key{M-*} in the
+  configuration above) shows the templates of the buffer, with
+  completion, and inserts the one chosen.
+\item[\normalfont\texttt{tempel-complete}] (\key{M-+}) completes the name
+  typed before the cursor: type \texttt{cit}, call it, and the templates
+  whose names begin with \texttt{cit} are offered. With only one, it is
+  inserted at once.
+\item[\normalfont\texttt{tempel-expand}] inserts the template whose name
+  is exactly the word before the cursor. It has no key of its own; it is
+  usually put in \el{completion-at-point-functions}.
+\end{description}
+
+\noindent
+A template that had a shortcut in Oxygen has also a key
+(section~\ref{sec:keys-oxygen}). In the list of \el{tempel-insert}, the
+beginning of each template's text is shown beside its name; its
+description in Oxygen, if it had one, is the template's documentation,
+which Tempel adds below the preview, and which a completion popup (Corfu's,
+for example) shows.
+
+\subsection{Wrapping text}
+
+\index{selection}\index{region}\index{wrapping text}%
+Select the text (the region), then insert a template that uses
+\ox{selection}: the text goes where \ox{selection} was. With
+\texttt{ab type=comment}, which is
+\verb|<ab type="comment">${selection}</ab>| on three lines, the selected
+paragraph comes out inside the \texttt{<ab>}. If the template uses
+\ox{selection} more than once, the text stays at the first place, and a
+copy goes to each of the others. Without a selection, those places are
+left empty.
+
+\subsection{Indentation}
+
+\index{indentation}%
+A template of several lines is indented from the line where it is
+inserted, as in Oxygen: inside an indented \texttt{<div>}, every line of
+the template begins at the indentation of that line, plus its own. The
+indentation of each line is kept in the template as it was in Oxygen;
+Emacs does not indent it again.
+
+% ==================================================================
+\section{Inside a template}
+\label{sec:inside}
+
+\subsection{The fields}
+
+\index{fields}\index{tempel-map}%
+While a template is being filled in, it is \emph{active}, and its fields
+can be visited and changed. These are Tempel's keys, which act only in an
+active template:
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright}p{0.3\textwidth}>{\raggedright}p{0.24\textwidth}p{0.36\textwidth}@{}}
+\toprule
+Key & Command & What it does\\
+\midrule
+\key{M-\}}, \key{M-<down>} (and \key{TAB}, if bound) & \el{tempel-next} & the next field; at the last one, finishes\\
+\key{M-\{}, \key{M-<up>} (and \key{S-TAB}, if bound) & \el{tempel-previous} & the previous field\\
+\key{M-<} & \el{tempel-beginning} & the first field\\
+\key{M->} & \el{tempel-end} & the last field\\
+\key{M-k} & \el{tempel-kill} & empties the current field\\
+\key{M-RET} & \el{tempel-done} & finishes the template\\
+\key{ESC ESC ESC} & \el{tempel-abort} & removes the template just inserted\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Typing in a field replaces what it had.
+
+\subsection{Where the cursor starts}
+\label{sec:caret}
+
+\index{caret@\ox{caret}}\index{oxytempel-start-at-caret}%
+Oxygen leaves the cursor at \ox{caret}, and so does Emacs. The fields
+before it (the result of an XPath expression, say) are still there, and
+\el{tempel-previous} goes back to them. If you prefer Tempel's own way,
+where the cursor starts at the first field, set
+\el{oxytempel-start-at-caret} to \texttt{nil}
+(section~\ref{sec:opt-caret}).
+
+\subsection{Questions: \ox{ask} and \ox{answer}}
+\label{sec:ask}
+
+\index{ask@\ox{ask}}\index{answer@\ox{answer}}\index{minibuffer}%
+\ox{ask(\ldots)} becomes a question in the minibuffer, asked when the
+template is inserted. Its parts are those of
+Oxygen:
+\begin{center}
+\verb|${ask('message', type, ('real':'shown';...), 'default', @id)}|
+\end{center}
+\noindent
+All but the message can be left out. What Emacs does with each type:
+
+\begin{description}
+\item[\normalfont\texttt{generic}, or no type] reads a line of text.
+\item[\normalfont\texttt{combobox}, \texttt{radio}] offers the values,
+  with completion, and accepts only those. The values shown are the
+  second of each pair; the one inserted is the first.
+\item[\normalfont\texttt{editable\_combobox}] offers the values too, but
+  takes any text.
+\item[\normalfont\texttt{password}] reads without showing what is
+  typed.
+\item[\normalfont\texttt{url}] reads a file name, with completion.
+\item[\normalfont\texttt{relative\_url}] reads a file name, and inserts
+  it relative to the folder of the current file.
+\end{description}
+
+\noindent
+The default is offered in the prompt, and \key{RET} with nothing typed
+takes it. \index{oxytempel-ask-history}The answers are remembered in a
+history of their own, \el{oxytempel-ask-history}: \key{M-p} and
+\key{M-n} in the minibuffer bring back the earlier ones.
+
+The answer of a question with an id, \verb|${ask('Witness', @wit)}|, is
+put by each \verb|${answer(@wit)}| of the same template, and if the same
+\texttt{@wit} is asked twice, the question comes only once. \key{C-g}
+in a question stops the insertion; what was already written of the
+template stays, and \key{C-/} (undo) removes it.
+
+\subsection{XPath: \ox{xpath\_eval}}
+\label{sec:xpath}
+
+\index{xpath_eval@\ox{xpath\_eval}}\index{XPath}\index{Saxon}\index{namespaces}%
+\ox{xpath\_eval(\ldots)} is computed on the whole document before anything
+is inserted, with Saxon, which reads the buffer (all of it, even if it is
+narrowed). All the expressions of a template are computed at once, with
+one call to \texttt{oxytempel.py}. Some details are those of Oxygen:
+
+\begin{itemize}
+\item The names without a prefix are in the namespace of the root
+  element, so \texttt{//witness} finds the witnesses of a TEI document.
+\item The prefixes that the root element declares can be used, and also
+  these, even if the document does not declare them: \texttt{tei},
+  \texttt{xs}, \texttt{xsl}, \texttt{xi}, \texttt{xlink},
+  \texttt{xhtml}, \texttt{mml}, \texttt{svg}, \texttt{sch} and
+  \texttt{mei}.
+\item The document's location is its file, so \texttt{base-uri()},
+  \texttt{doc()} with a relative address, and \texttt{document-uri(/)}
+  work. A buffer that visits no file has no location.
+\item A result of several items is written with a space between them.
+\end{itemize}
+
+\noindent
+\index{oxytempel-xpath-editable}%
+The result goes in a field: \el{tempel-next} accepts it and goes on, and
+typing replaces it. To have it as fixed text, as in Oxygen, set
+\el{oxytempel-xpath-editable} to \texttt{nil}
+(section~\ref{sec:opt-xpath}).
+
+If something fails (saxonche is missing, the document is not well
+formed, an expression is wrong), the result is empty, and the echo area
+says what happened. The rest of the template is inserted as usual.
+
+\subsection{Ids: \ox{id}}
+\label{sec:id}
+
+\index{id@\ox{id}}\index{xml:id}\index{oxytempel-random-id}%
+Each \ox{id} is a new identifier of 11 letters and digits, in lower case,
+which begins with a letter, so it is a valid \texttt{xml:id}:
+\texttt{k3x9q0vbn2a}. To make ids in another way, give your own function
+to \el{oxytempel-id-function} (section~\ref{sec:opt-id}).
+
+\subsection{Dates: \ox{date}}
+\label{sec:date}
+
+\index{date@\ox{date}}\index{date patterns}%
+\ox{date(pattern)} writes the current date and time with Oxygen's
+pattern, which is Java's. The usual letters are understood:
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Letters & Meaning & Letters & Meaning\\
+\midrule
+\texttt{yyyy}, \texttt{yy} & year & \texttt{HH}, \texttt{H} & hour, 0--23\\
+\texttt{MM}, \texttt{M} & month, a number & \texttt{hh}, \texttt{h} & hour, 1--12\\
+\texttt{MMMM}, \texttt{MMM} & month, a name & \texttt{a} & AM or PM\\
+\texttt{dd}, \texttt{d} & day of the month & \texttt{mm}, \texttt{m} & minutes\\
+\texttt{EEEE}, \texttt{EEE} & day of the week & \texttt{ss}, \texttt{s} & seconds\\
+\texttt{Z}, \texttt{XXX}, \texttt{z} & time zone & \texttt{SSS} & milliseconds\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+A single letter writes the number without a leading zero. Text between
+single quotes is written as it is, and \texttt{''} is a quote. So
+\texttt{yyyy-MM-dd} gives \texttt{2026-12-09}, and
+\texttt{d 'de' MMMM} gives \texttt{9 de December}: the names of months
+and days are those of Emacs's language (its \el{system-time-locale}).
+
+\subsection{Other variables}
+\label{sec:vars}
+
+\index{variables of Oxygen}%
+These are filled in too:
+
+\begin{center}
+\begin{tabular}{@{}lp{0.6\textwidth}@{}}
+\toprule
+Variable & In Emacs\\
+\midrule
+\ox{user} & your login name (\el{user-login-name})\\
+\ox{cfn} & the name of the current file, without its folder or extension\\
+\ox{cfne} & the same, with the extension\\
+\ox{cf} & the whole path of the current file\\
+\ox{cfu} & the same, as a \texttt{file:} address\\
+\ox{cfd} & the folder of the current file\\
+\ox{uuid} & a new random UUID\\
+\ox{timeStamp} & the milliseconds since 1970\\
+\ox{env(NAME)} & the value of the environment variable \texttt{NAME}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+In a buffer that visits no file, the file variables are empty. Any other
+variable (those of Oxygen's Author mode, for example, which mean nothing
+outside Oxygen) is left empty, with the message
+\enquote{\texttt{\$\{\ldots\} is not supported in Emacs}} in the echo
+area. It is still kept in \texttt{oxygen.eld}, and goes back to Oxygen.
+
+% ==================================================================
+\section{Keys from Oxygen's shortcuts}
+\label{sec:keys-oxygen}
+
+\index{shortcuts of Oxygen}\index{oxytempel-key-prefix}\index{c-c c-y@\key{C-c C-y}}%
+A template that had a shortcut in Oxygen gets a key in Emacs: the prefix
+\el{oxytempel-key-prefix}, which is \key{C-c C-y}, followed by the last
+letter of the shortcut, in lower case.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Shortcut in Oxygen & Key in Emacs\\
+\midrule
+\key{Ctrl+Alt+E} & \key{C-c C-y e}\\
+\key{Ctrl+Alt+Shift+I} & \key{C-c C-y i}\\
+\key{Ctrl+B} (written \texttt{M1 B}) & \key{C-c C-y b}\\
+\key{Alt+F12} & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Oxygen's keys could not be kept as they were. In Emacs, \key{C-b} and
+\key{C-e} already move the cursor, and most keys with \key{Ctrl} and
+\key{Alt} have a use; \key{C-c} followed by a control key is a prefix left
+for packages, and \key{C-y} recalls \enquote{yank}, with the templates
+pasted from Oxygen.
+
+\subsection{How they are bound}
+
+\index{keys!when they are bound}\index{after-change-major-mode-hook}%
+The keys are bound when a buffer's major mode starts, and only for the
+templates that apply in that buffer (section~\ref{sec:where}). Each key
+calls a command named after its template,
+\el{oxytempel-insert-ex} for instance, which looks for the
+template when it is called: so a key does nothing where its template does
+not apply, and says \enquote{\texttt{No template with the shortcut
+\ldots\ here}}. The keys go in the mode's own map; they are not global.
+
+From this, some things follow:
+\begin{itemize}
+\item A buffer that was already open when the mode was turned on has no
+  keys yet. \texttt{M-x revert-buffer}, or starting its mode again
+  (\texttt{M-x nxml-mode}), binds them. With the \texttt{:hook} of
+  section~\ref{sec:straight} this does not happen: the mode is turned on
+  before the first XML buffer finishes opening.
+\item \key{C-c C-y C-h} lists the keys of the current buffer, with their
+  commands, and \key{C-h k C-c C-y e} tells what a key inserts. If you use
+  which-key (built into Emacs 30), it shows them after \key{C-c C-y}.
+\item If two shortcuts end in the same letter, only one keeps the key;
+  the other template is still inserted by name.
+\item A shortcut that ends in a function key or another special key
+  (\key{Alt+F12}, the context-menu key) gets no key.
+\end{itemize}
+
+\subsection{Another prefix, or none}
+
+\index{keys!changing the prefix}%
+Set \el{oxytempel-key-prefix} to another prefix, written as for
+\el{keymap-set} (\texttt{"C-c t"}, \texttt{"<f9>"}), or to \texttt{nil}
+to bind no keys at all:
+
+\begin{verbatim}
+(setopt oxytempel-key-prefix "C-c t")
+\end{verbatim}
+
+\noindent
+The change takes effect in the buffers whose mode starts after it; the
+others keep the keys they had until they are reverted.
+
+% ==================================================================
+\section{All the options}
+\label{sec:options}
+
+\index{options}\index{customize}%
+All the options are in a group of their own, \texttt{M-x customize-group
+RET oxytempel}, and can be set in the init file with \el{setopt}, or in
+the \texttt{:custom} of \texttt{use-package}. Those about the mode and the
+keys (\el{oxytempel-templates-file}, \el{oxytempel-key-prefix}) are better
+set before the mode is turned on; the others can be changed at any time
+and act on the next template.
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright}p{0.38\textwidth}>{\raggedright}p{0.26\textwidth}p{0.28\textwidth}@{}}
+\toprule
+Option & Default & Section\\
+\midrule
+\el{oxytempel-templates-file} & \texttt{oxygen.eld} in \el{user-emacs-directory} & \ref{sec:opt-file}\\
+\el{oxytempel-key-prefix} & \texttt{"C-c C-y"} & \ref{sec:opt-prefix}\\
+\el{oxytempel-start-at-caret} & \texttt{t} & \ref{sec:opt-caret}\\
+\el{oxytempel-xpath-editable} & \texttt{t} & \ref{sec:opt-xpath}\\
+\el{oxytempel-id-function} & \el{oxytempel-random-id} & \ref{sec:opt-id}\\
+\el{oxytempel-python} & \texttt{"python3"} & \ref{sec:opt-python}\\
+\el{oxytempel-script} & found by itself & \ref{sec:opt-script}\\
+\el{oxytempel-type-extensions} & XSLT, XSD, Schematron, XPath & \ref{sec:opt-ext}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\texttt{oxytempel-templates-file}}
+\label{sec:opt-file}
+
+\index{oxytempel-templates-file}%
+The Tempel file written by \texttt{oxytempel import}. The mode adds it to
+\el{tempel-path} when it is turned on; to change it later, turn the mode
+off, set it, and turn the mode on again. It can be any path; \texttt{\~}
+is understood.
+
+\subsection{\texttt{oxytempel-key-prefix}}
+\label{sec:opt-prefix}
+
+\index{oxytempel-key-prefix}%
+The prefix of the keys of section~\ref{sec:keys-oxygen}, as a string in
+the notation of \el{keymap-set}; \texttt{nil} binds no keys.
+
+\subsection{\texttt{oxytempel-start-at-caret}}
+\label{sec:opt-caret}
+
+\index{oxytempel-start-at-caret}%
+If it is \texttt{t}, the cursor is left at \ox{caret} after inserting a
+template, as in Oxygen; the fields before it are still reached with
+\el{tempel-previous}. With \texttt{nil}, the cursor starts at the first
+field, as Tempel does with its own templates. A template without
+\ox{caret} is not affected.
+
+\subsection{\texttt{oxytempel-xpath-editable}}
+\label{sec:opt-xpath}
+
+\index{oxytempel-xpath-editable}%
+If it is \texttt{t}, the result of \ox{xpath\_eval(\ldots)} goes in a field,
+which can be accepted or changed; with \texttt{nil} it is inserted as
+fixed text, as Oxygen does.
+
+\subsection{\texttt{oxytempel-id-function}}
+\label{sec:opt-id}
+
+\index{oxytempel-id-function}\index{ids, a function of one's own}%
+The function that makes each \ox{id}. It is called with no arguments and
+returns a string. The default, \el{oxytempel-random-id}, gives 11 letters
+and digits. A function of one's own can follow any scheme; this one, for
+example, gives ids with a prefix and the time:
+
+\begin{verbatim}
+(defun my-new-id ()
+  (format "n%s%03d" (format-time-string "%y%m%d%H%M%S")
+          (random 1000)))
+
+(setopt oxytempel-id-function #'my-new-id)
+\end{verbatim}
+
+\noindent
+The option may name a function that is not defined yet, because it is in
+a file loaded after the configuration of oxytempel. If it is still not
+defined when an id is needed, the default is used, and a warning says so,
+once a session:
+\enquote{\texttt{oxytempel-id-function `my-new-id' is not defined; using
+oxytempel-random-id}}.
+
+\subsection{\texttt{oxytempel-python}}
+\label{sec:opt-python}
+
+\index{oxytempel-python}%
+The Python that runs \texttt{oxytempel.py} for XPath: a command in the
+\texttt{PATH} or a full path. It must be 3.14 or later, and have
+\texttt{saxonche}. If saxonche is installed in a virtual environment,
+give that environment's Python:
+
+\begin{verbatim}
+(setopt oxytempel-python "~/.venvs/xml/bin/python")
+\end{verbatim}
+
+\noindent
+It is not used when \el{oxytempel-script} is \texttt{nil}.
+
+\subsection{\texttt{oxytempel-script}}
+\label{sec:opt-script}
+
+\index{oxytempel-script}%
+Where \texttt{oxytempel.py} is. When \texttt{oxytempel.el} is loaded, it
+looks beside itself (where \texttt{install} leaves it), and, if
+\texttt{oxytempel.el} is a link, beside the file it points to and one
+folder up (the clone of straight.el). If it finds none, the option is
+\texttt{nil}, and the command \texttt{oxytempel} of the \texttt{PATH} is
+used, as the RPM installs it. Set it only if \texttt{oxytempel.py} is
+somewhere else.
+
+\subsection{\texttt{oxytempel-type-extensions}}
+\label{sec:opt-ext}
+
+\index{oxytempel-type-extensions}%
+Which file extensions belong to each Oxygen type, for the templates of
+XSLT, XSD, Schematron and XPath (section~\ref{sec:where}). It is a list
+of the type and its extensions:
+
+\begin{verbatim}
+(("xsl" "xsl" "xslt") ("xsd" "xsd") ("sch" "sch") ("xpath" "xpath"))
+\end{verbatim}
+
+\noindent
+To have the XSLT templates also in \texttt{.xpl} files, for instance:
+
+\begin{verbatim}
+(setopt oxytempel-type-extensions
+        '(("xsl" "xsl" "xslt" "xpl") ("xsd" "xsd")
+          ("sch" "sch") ("xpath" "xpath")))
+\end{verbatim}
+
+\noindent
+The function behind it, \el{oxytempel-type-p}, can be used in your own
+Tempel files too: a section headed
+\verb|nxml-mode :when (oxytempel-type-p "xsl")| is offered only in XSLT
+files.
+
+% ==================================================================
+\section{The file of templates}
+\label{sec:file}
+
+\index{oxygen.eld}\index{eld files}%
+\texttt{oxygen.eld} is an \texttt{.eld} file, \enquote{Emacs Lisp data}:
+not a program, but Lisp lists, which Tempel reads. It can be opened and
+edited in Emacs as any text file. Tempel notices when it changes and reads
+it again the next time a template is inserted; there is no need to
+restart.
+
+\subsection{Its parts}
+
+\index{sections of a Tempel file}%
+The file begins with some comments (when and from what it was made), and
+then has a section for each type: a line with the modes, and, for XSLT,
+XSD and Schematron, the condition. The templates of each type follow:
+
+\begin{verbatim}
+nxml-mode
+
+(ab-type-comment "<ab type=\"comment\">"
+                 (ox-nl "  ") (ox-sel)
+                 (ox-nl "") "</ab>"
+                 :oxygen-name "ab type=comment"
+                 :oxygen-type "text/xml")
+
+nxml-mode :when (oxytempel-type-p "xsl")
+...
+
+fundamental-mode :when nil
+...
+\end{verbatim}
+
+\noindent
+The last section, with \texttt{:when nil}, holds the templates that were
+turned off in Oxygen: \texttt{nil} is never true, so they are never
+offered.
+
+\subsection{The elements}
+\label{sec:elements}
+
+\index{elements of oxytempel}\index{ox-sel@\texttt{(ox-sel)}}%
+Each template is a list: first the name, then what it inserts, and at the
+end its properties. Strings are inserted as they are; the rest are
+elements, which oxytempel defines:
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright}p{0.3\textwidth}>{\raggedright}p{0.3\textwidth}p{0.3\textwidth}@{}}
+\toprule
+Element & From Oxygen's & What it does\\
+\midrule
+\texttt{q} & \ox{caret} & where the cursor stays\\
+\texttt{(ox-sel)} & \ox{selection} & the selected text; a copy where it is repeated\\
+\texttt{(ox-nl "  ")} & a new line & a new line, indented from the line of the template, plus the string\\
+\texttt{(ox-id)} & \ox{id} & a new id\\
+\texttt{(ox-ask "msg" :type \ldots\ :values \ldots\ :default \ldots\ :id \ldots)} & \ox{ask(\ldots)} & a question in the minibuffer\\
+\texttt{(ox-answer "id")} & \ox{answer(@id)} & the answer to the question with that id\\
+\texttt{(ox-xpath "expr")} & \ox{xpath\_eval(expr)} & the value of the expression\\
+\texttt{(ox-date "pattern")} & \ox{date(pattern)} & the date\\
+\texttt{(ox-var "\ldots")} & any other \ox{\ldots} & the value, for those of section~\ref{sec:vars}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+\index{tempel elements}%
+Tempel's own elements can be used too, in the templates of
+\texttt{oxygen.eld} and in your other files: \texttt{p} is a field,
+\texttt{(p "default" name)} a field with a default and a name, \texttt{s}
+repeats a named field, \texttt{r} is the region, \texttt{n} a new line,
+\texttt{>} indents, and a Lisp form in parentheses inserts its value.
+Tempel's README lists them all. And the elements of oxytempel can be used
+in your own Tempel files: a template of \texttt{tempel.eld} with
+\texttt{(ox-id)} or \texttt{(ox-xpath "\ldots")} works, as long as the mode
+is on.
+
+\subsection{The properties}
+\label{sec:properties}
+
+\index{properties of a template}%
+At the end of each template, after its elements:
+
+\begin{description}
+\item[\normalfont\texttt{:oxygen-name}] the name in Oxygen, as it was;
+\item[\normalfont\texttt{:oxygen-type}] the type in Oxygen,
+  \texttt{text/xml} and so on;
+\item[\normalfont\texttt{:oxygen-key}] the shortcut in Oxygen, as Oxygen
+  writes it (\texttt{ctrl alt shift I}, or \texttt{M1 M3 E}, where
+  \texttt{M1} is \key{Ctrl}, or \key{Command} on macOS, \texttt{M2} is
+  \key{Shift}, and \texttt{M3} is \key{Alt}); it gives the key of
+  section~\ref{sec:keys-oxygen};
+\item[\normalfont\texttt{:doc}] the description, which Tempel shows as
+  the template's documentation; a description in HTML is made plain text
+  here;
+\item[\normalfont\texttt{:oxygen-description}] the description in HTML,
+  as it was, when it had HTML.
+\end{description}
+
+\noindent
+They let \texttt{export} give each template back as it was. Change them
+only to change what goes back to Oxygen: a new \texttt{:oxygen-key}, for
+instance, gives a new shortcut there and a new key here.
+
+\subsection{Changing a template}
+
+\index{editing templates}%
+To change a template, edit it in \texttt{oxygen.eld}, save, and insert it:
+Tempel reads the new version. Remember that the next \texttt{import}
+replaces the file (section~\ref{sec:import}). If the changes are to last,
+either make them in Oxygen and import again, or send them to Oxygen with
+\texttt{export} (section~\ref{sec:export}), so that both have them.
+
+% ==================================================================
+\section{Back to Oxygen}
+\label{sec:export}
+
+\index{export@\texttt{export} (subcommand)}%
+\texttt{oxytempel export} writes, from one or more Tempel files, a file
+that Oxygen imports:
+
+\begin{verbatim}
+$ oxytempel export ~/.emacs.d/oxygen.eld -o back.xml
+57 templates written to back.xml
+\end{verbatim}
+
+\noindent
+In Oxygen, \menu{Options\then Preferences\then Editor\then Templates\then
+Code Templates}, button \menu{Import}, and choose \texttt{back.xml}.
+A file that was
+imported and not changed comes back exactly as Oxygen exported it, in
+Oxygen's order (by type, then by name).
+
+\subsection{Templates written in Tempel}
+
+\index{export!templates of Tempel}\index{only-oxygen@\texttt{--only-oxygen}}%
+Templates written by hand in Tempel can go to Oxygen too. Give their file
+with the other, or alone:
+
+\begin{verbatim}
+$ oxytempel export oxygen.eld tempel.eld -o back.xml
+\end{verbatim}
+
+\noindent
+Their type comes from the mode of their section (\texttt{nxml-mode} is
+\texttt{text/xml}, \texttt{fundamental-mode} is \texttt{text/any}, and so
+on); a section of a mode that Oxygen does not know (\texttt{emacs-lisp-mode},
+say) is left out, with a warning. Their elements become Oxygen's
+variables:
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright}p{0.36\textwidth}p{0.55\textwidth}@{}}
+\toprule
+In Tempel & In Oxygen\\
+\midrule
+\texttt{q} & \ox{caret}\\
+\texttt{p}, \texttt{(p "text")} & its text; before the first one, if there is no \texttt{q}, \ox{caret}\\
+\texttt{(p "default" name)} & \ox{ask('name', generic, 'default', @name)}, the first time\\
+\texttt{s name}, or \texttt{name} again & \ox{answer(@name)}\\
+\texttt{r}, \texttt{r>} & \ox{selection}\\
+\texttt{n}, \texttt{n>} & a new line\\
+\texttt{(format-time-string "\%Y-\%m-\%d")} & \ox{date(yyyy-MM-dd)}\\
+\texttt{(user-login-name)} & \ox{user}\\
+\texttt{(buffer-file-name)} & \ox{cf}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+What has no equivalent in Oxygen (another Lisp form, a number) is left
+out, and a warning names the template and the form:
+\enquote{\texttt{oxytempel: mytemplate: form (my-function) has no Oxygen
+equivalent; left out}}. The rest of the template goes.
+
+To send only what came from Oxygen, and not the templates written in
+Tempel, add \texttt{--only-oxygen}: only the templates with an
+\texttt{:oxygen-name} go.
+
+% ==================================================================
+\section{The command line}
+\label{sec:cli}
+
+\index{command line}\index{oxytempel (the command)}%
+\begin{verbatim}
+oxytempel import FILE [-o OUTPUT] [--all]
+oxytempel export FILE... [-o OUTPUT] [--only-oxygen]
+oxytempel list FILE [--all]
+oxytempel install FOLDER
+oxytempel xpath [--base-uri URI] EXPR... < DOCUMENT
+oxytempel --version
+oxytempel --help
+\end{verbatim}
+
+\noindent
+\texttt{-h} or \texttt{--help} after a subcommand gives its own help.
+Messages (how many
+templates were written, warnings, errors) go to the standard error, so
+that the standard output keeps only the result. The exit status is 0 when
+all went well, 1 when a file could not be read or written (or is not
+well formed), and 2 for a wrong command line or a Python older than 3.14.
+
+\begin{description}
+\item[\normalfont\texttt{import FILE}] converts the templates of
+  \texttt{FILE} (exported by Oxygen, or its settings file) to a Tempel
+  file (section~\ref{sec:import}). \texttt{-o OUTPUT} (or
+  \texttt{--output}) writes it there; without it, or with \texttt{-o -},
+  to the standard output. \texttt{--all} takes also Oxygen's stock
+  templates.
+\item[\normalfont\texttt{export FILE\ldots}] converts one or more Tempel
+  files to a file that Oxygen imports (section~\ref{sec:export}).
+  \texttt{-o OUTPUT} as above. \texttt{--only-oxygen} takes only the
+  templates that came from Oxygen.
+\item[\normalfont\texttt{list FILE}] lists your templates in
+  \texttt{FILE}, with their type and shortcut (section~\ref{sec:list});
+  \texttt{--all} lists also the stock ones.
+\item[\normalfont\texttt{install FOLDER}] copies \texttt{oxytempel.el}
+  and \texttt{oxytempel.py} to \texttt{FOLDER}, made if needed
+  (section~\ref{sec:by-hand}).
+\item[\normalfont\texttt{xpath EXPR\ldots}] is what Emacs calls. It reads
+  an XML document from the standard input, computes each expression as
+  \ox{xpath\_eval} does (section~\ref{sec:xpath}), and writes a JSON list,
+  with \texttt{\{"value": \ldots\}} or \texttt{\{"error": \ldots\}} for
+  each. \texttt{--base-uri} gives the document's location, as a
+  \texttt{file:} address. It is useful to try an expression before
+  putting it in a template:
+\begin{verbatim}
+$ oxytempel xpath 'count(//witness)' '//title[1]' < edition.xml
+[{"value": "4"}, {"value": "De consolatione"}]
+\end{verbatim}
+\end{description}
+
+% ==================================================================
+\section{Keys}
+\label{sec:keys}
+
+\index{keys}%
+All the keys, in one place. Those of the first part are a suggestion
+(section~\ref{sec:tempel-keys}); the others are Tempel's, Emacs's or
+oxytempel's own.
+
+\begin{longtable}{@{}>{\raggedright}p{0.3\textwidth}p{0.62\textwidth}@{}}
+\toprule
+Key & What it does\\
+\midrule
+\endhead
+\multicolumn{2}{@{}l}{\emph{To insert (bound in your configuration)}}\\
+\key{M-+} & \el{tempel-complete}: completes the template name before the
+cursor.\\
+\key{M-*} & \el{tempel-insert}: chooses a template from a list.\\
+\texttt{M-x tempel-expand} & inserts the template named by the word
+before the cursor.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\emph{Templates with an Oxygen shortcut}}\\
+\key{C-c C-y} \emph{letter} & the template whose Oxygen shortcut ends in
+that letter (section~\ref{sec:keys-oxygen}).\\
+\key{C-c C-y C-h} & lists those keys in the current buffer.\\
+\key{C-h k C-c C-y} \emph{letter} & tells which template a key
+inserts.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\emph{In an active template}}\\
+\key{M-\}}, \key{M-<down>} & next field (\key{TAB}, if bound).\\
+\key{M-\{}, \key{M-<up>} & previous field (\key{S-TAB}, if bound).\\
+\key{M-<}, \key{M->} & first, last field.\\
+\key{M-k} & empties the field.\\
+\key{M-RET} & finishes the template.\\
+\key{ESC ESC ESC} & removes the template just inserted.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\emph{In a question (\ox{ask})}}\\
+\key{RET} & accepts the answer, or the default if nothing was typed.\\
+\key{TAB} & completes among the values, or the file name.\\
+\key{M-p}, \key{M-n} & earlier answers.\\
+\key{C-g} & stops; the template is not inserted.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\emph{Commands}}\\
+\texttt{M-x oxytempel-mode} & turns the mode on or off.\\
+\texttt{M-x customize-group RET oxytempel} & all the options.\\
+\texttt{M-x straight-pull-package RET oxytempel} & updates it
+(straight.el).\\
+\bottomrule
+\end{longtable}
+
+% ==================================================================
+\section{Where things are}
+\label{sec:files}
+
+\index{files}%
+\begin{description}
+\item[\normalfont\texttt{oxygen.eld}] your Oxygen templates, where
+  \el{oxytempel-templates-file} says (by default in
+  \path{~/.emacs.d/}).
+\item[\normalfont\path{~/.com.oxygenxml/oxyOptionsSa29.0.xml}] Oxygen's
+  settings, with its templates (on Linux).
+\item[\normalfont\path{~/.emacs.d/straight/repos/py-oxytempel/}] the
+  clone made by straight.el, with \texttt{oxytempel.py} and this manual in
+  \texttt{docs/}; its build is in \path{~/.emacs.d/straight/build/oxytempel/}.
+\item[\normalfont\path{/usr/bin/oxytempel}] the command, with the RPM;
+  \texttt{oxytempel.el} is then in
+  \path{/usr/share/emacs/site-lisp/}, and the documents in
+  \path{/usr/share/doc/py-oxytempel/}.
+\item[\normalfont\texttt{data/oxygen-stock.json}] the list of Oxygen's
+  stock templates, beside \texttt{oxytempel.py}.
+\end{description}
+
+\noindent
+oxytempel keeps nothing else: no settings file, no cache. Its options
+live in your init file, or where \texttt{customize} saves them.
+
+% ==================================================================
+\section{When something goes wrong}
+\label{sec:problems}
+
+\index{problems}%
+\begin{description}
+\item[A template is not offered] Check the mode with \key{C-h m}: XML
+  templates are offered only in \texttt{nxml-mode}, and those of XSLT, XSD
+  and Schematron only in files with their extension
+  (section~\ref{sec:where}). Check that Tempel reads the file:
+  \key{C-h v tempel-path} must include \texttt{oxygen.eld}. Is the mode
+  on? With \texttt{:hook}, only after the first XML file. Templates
+  turned off in Oxygen are never offered.
+\item[\normalfont\enquote{\texttt{oxytempel: XPath failed: \ldots}}] The
+  message says why. Usually saxonche is missing for the Python that
+  \el{oxytempel-python} names (try \texttt{python3 -c "import saxonche"}),
+  or the document is not well formed: Saxon reads the whole buffer.
+\item[\normalfont\enquote{\texttt{oxytempel: neither oxytempel.py nor the
+  oxytempel command found}}] \texttt{oxytempel.py} is not beside
+  \texttt{oxytempel.el}, and there is no command \texttt{oxytempel} in the
+  \texttt{PATH}. With straight.el, check that the clone has
+  \texttt{oxytempel.py}; by hand, run \texttt{install} again; or set
+  \el{oxytempel-script}. \key{C-h v oxytempel-script} shows what was
+  found.
+\item[\normalfont\enquote{\texttt{\$\{\ldots\} is not supported in
+  Emacs}}] The template uses an Oxygen variable that means nothing
+  outside Oxygen. It is left empty; change the template if it matters.
+\item[\normalfont\enquote{\texttt{oxytempel-id-function `\ldots' is not
+  defined}}] The function given to \el{oxytempel-id-function} does not
+  exist, or not yet. The ids are still made, by
+  \el{oxytempel-random-id}; check the name, and that its file is loaded.
+\item[\normalfont\enquote{\texttt{Value does not match
+  oxytempel-id-function's type}}] A version older than 0.1.1, which
+  wanted the function defined before the option was set. Update.
+\item[A key does nothing, or says \enquote{\texttt{No template with the
+  shortcut \ldots\ here}}] The buffer was opened before the mode was on
+  (revert it), or the template does not apply in this buffer.
+\item[A key inserts another template] Two shortcuts end in the same
+  letter (section~\ref{sec:keys-oxygen}). Change the
+  \texttt{:oxygen-key} of one of them.
+\item[The computed part is empty] see the first two cases. In a buffer
+  that visits no file, \texttt{base-uri()} and relative \texttt{doc()}
+  have nothing to go on: save the file first.
+\item[An import lost my changes] \texttt{import} replaces
+  \texttt{oxygen.eld}. Next time, \texttt{export} them first
+  (section~\ref{sec:export}).
+\item[The templates work, but not as in Oxygen] Look at the template in
+  \texttt{oxygen.eld}: the conversion keeps everything, and a variable
+  that Emacs cannot fill is kept as \texttt{(ox-var "\ldots")}.
+\end{description}
+
+\noindent
+Problems and wishes can be written as issues on GitHub (the address is on
+the first page), or sent to
+\href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}.
+
+\printindex
+
+\end{document}
+
+% ===============================================
+%%% Local Variables:
+%%% mode: latex
+%%% lsp-ltex-plus-language: "en-GB"
+%%% TeX-master: t
+%%% End:

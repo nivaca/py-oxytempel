@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in nine stages.
+in ten stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -235,10 +235,39 @@ a few days before had replaced the `tea` command.  The README, the guides
 and the description name GitHub only.  `uv.lock` is now kept in git with
 the code, as in my other projects.
 
+10. A manual
+------------
+
+The guide and the cheatsheet say how to use the program, but not all of
+it: the types of `${ask}`, the letters of a date pattern, the
+properties of each template, the exit status of the command line, what
+each message means.  I wanted a manual with everything, in the same form
+as those of my other programs, py-words and py-abbr: LaTeX, with memoir,
+Junicode and an index made by makeindex, built by `latexmk` in `docs/`
+(`latexmkrc` and the index style `manual.ist` were copied from py-abbr),
+in English and in Spanish, about thirty pages each.  It has a section for
+each part of the work (installing, getting the templates out of Oxygen,
+configuring Emacs, inserting, the fields, the keys, the file of
+templates, the way back, the command line), one for every option, a
+table of all the keys, and a list of the problems with their remedies.
+
+Writing it was also a check of the code.  Each statement was compared
+with `oxytempel.el`, `oxytempel.py` and Tempel's own source, and some
+that I had in mind were wrong: Tempel shows the `:doc` of a template as
+its documentation, not beside its name; a question stopped with `C-g`
+leaves in the buffer what was already inserted.  The examples of
+`list`, `import` and `xpath` are the program's real output.  The tests
+see the manuals as they see the guides: every option has its section in
+both, the names of functions and subcommands exist, the straight.el
+recipe is the plain one, the two have the same sections, the version is
+the program's, and the PDFs, kept in git, are not older than their
+LaTeX; `tools/release.py` refuses them too if they are, and attaches
+them, signed, to the release.
+
 Testing
 -------
 
-There are 65 tests in six files, which `tools/test.py` runs in parallel.
+There are 70 tests in six files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (15) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
@@ -250,11 +279,12 @@ runs, in an Emacs without configuration, the 27 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor, the indentation, the questions, the keys, an
-id function that is not defined, and where `oxytempel.py` is found, and XPath in a buffer that visits a file.  `test_docs.py` (10) checks the guides
-and the cheatsheets against the code: every option and function they name
+id function that is not defined, and where `oxytempel.py` is found, and XPath in a buffer that visits a file.  `test_docs.py` (15) checks the guides,
+the manuals and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
-lead somewhere, and the PDFs are not older than their LaTeX.
+lead somewhere, the two manuals have the same sections and the
+program's version, and the PDFs are not older than their LaTeX.
 `test_release.py` (5) checks that the versions agree, that the pinned key
 is the published one, and signs and verifies with a throwaway key in a
 temporary `GNUPGHOME` (and fails, as it should, with the wrong key).  The
@@ -262,5 +292,6 @@ RPM runs the same tests in its `%check`.
 
 Before the tests were written, the templates were also inserted one by
 one in Emacs 31, and the results read.  py-oxytempel has 16 files of code,
-packaging and tests, with about 3,500 lines, besides the two guides and
-the LaTeX of the cheatsheets (330 lines).
+packaging and tests, with about 3,500 lines, besides the two guides, the
+LaTeX of the cheatsheets (330 lines) and that of the two manuals (2,950
+lines).

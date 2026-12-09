@@ -50,6 +50,7 @@ export HOME="$PWD/check-home"
 %license LICENSE
 %doc README.md README_es.md CHANGELOG.md CHANGELOG_es.md docs/DESCRIPTION.md docs/DESCRIPCIÓN_es.md docs/THIRD-PARTY.md docs/THIRD-PARTY_es.md
 %doc docs/EMACS.md docs/EMACS_es.md docs/cheatsheet/oxytempel-cheatsheet.pdf docs/cheatsheet/oxytempel-cheatsheet_es.pdf
+%doc docs/MANUAL_en.pdf docs/MANUAL_es.pdf
 %{_bindir}/oxytempel
 %{_datadir}/%{name}/
 %{_emacs_sitelispdir}/oxytempel.el

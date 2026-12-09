@@ -21,6 +21,10 @@ Una guía paso a paso para quien usa Emacs está en
 [docs/EMACS_es.md](docs/EMACS_es.md), y una hoja de referencia, con una
 página para Emacs y otra para la línea de comandos, en
 [docs/cheatsheet/oxytempel-cheatsheet_es.pdf](docs/cheatsheet/oxytempel-cheatsheet_es.pdf).
+Todo, con cada opción y cada tecla, está en el manual del usuario,
+[docs/MANUAL_es.pdf](docs/MANUAL_es.pdf) (en inglés,
+[docs/MANUAL_en.pdf](docs/MANUAL_en.pdf)); su fuente es
+`docs/MANUAL_es.tex`, que `latexmk` compone con LuaLaTeX en `docs/`.
 
 ## Requisitos
 

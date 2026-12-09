@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- A user manual, in English and Spanish (`docs/MANUAL_en.pdf`,
+  `docs/MANUAL_es.pdf`, made with LuaLaTeX from their `.tex`): the
+  installation, getting the templates out of Oxygen, the configuration,
+  every option and key, the file of templates, the way back to Oxygen,
+  the command line and what to do when something goes wrong, with an
+  index.  The RPM brings them, and they are attached to the release.
 - The release script (`tools/release.py`) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep

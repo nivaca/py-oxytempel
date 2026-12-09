@@ -58,6 +58,8 @@ PUBLIC_KEY = f"packaging/RPM-GPG-KEY-{NAME}"
 SUMS = f"{OUT}/SHA256SUMS"
 # Las hojas de referencia, que se publican aparte; los PDF están en git
 CHEATSHEETS = ("docs/cheatsheet/oxytempel-cheatsheet", "docs/cheatsheet/oxytempel-cheatsheet_es")
+# Los manuales del usuario (latexmk en docs/), igual: PDF en git, publicados aparte
+MANUALS = ("docs/MANUAL_en", "docs/MANUAL_es")
 # Solo GitHub: el remoto origin
 REMOTE = "origin"
 
@@ -101,6 +103,12 @@ def stale_cheatsheets() -> list[str]:
         if last_commit(f"{sheet}.pdf") < source:
             stale.append(f"{sheet}.pdf")
     return stale
+
+
+def stale_manuals() -> list[str]:
+    """The manual PDFs committed before their last change in LaTeX."""
+    return [f"{m}.pdf" for m in MANUALS
+            if last_commit(f"{m}.pdf") < last_commit(f"{m}.tex", "docs/manual.ist")]
 
 
 def rpm_nvr() -> str:
@@ -170,6 +178,11 @@ class Release:
         if stale:
             sys.exit("release.py: rebuild and commit the cheatsheets (python3 tools/cheatsheet.py): "
                      + ", ".join(stale))
+        # lo mismo para los manuales
+        stale = stale_manuals()
+        if stale:
+            sys.exit("release.py: rebuild and commit the manuals (cd docs && latexmk MANUAL_en.tex MANUAL_es.tex): "
+                     + ", ".join(stale))
         branch = self.read("git", "rev-parse", "--abbrev-ref", "HEAD")
         if branch != BRANCH:
             sys.exit(f"release.py: on branch {branch}, not {BRANCH}")
@@ -208,7 +221,9 @@ class Release:
         # las hojas, junto a lo demás, para firmarlas allí y no en docs/
         sheets = [f"{OUT}/{Path(s).name}.pdf" for s in CHEATSHEETS]
         self.plan("Copy the cheatsheets to the release", "cp", "-p", *[f"{s}.pdf" for s in CHEATSHEETS], OUT)
-        self.files = [TARGZ, ZIP, rpm, *sheets]
+        manuals = [f"{OUT}/{Path(m).name}.pdf" for m in MANUALS]
+        self.plan("Copy the manuals to the release", "cp", "-p", *[f"{m}.pdf" for m in MANUALS], OUT)
+        self.files = [TARGZ, ZIP, rpm, *sheets, *manuals]
 
     def sign(self):
         signed = list(self.files)

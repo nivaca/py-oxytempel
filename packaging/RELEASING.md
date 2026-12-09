@@ -13,7 +13,10 @@
 
    If the cheatsheets changed (`docs/cheatsheet/*.tex`, or the version),
    rebuild them with `python3 tools/cheatsheet.py` (LuaLaTeX) and commit the
-   PDFs; `tools/release.py` refuses a PDF older than its LaTeX.
+   PDFs; `tools/release.py` refuses a PDF older than its LaTeX.  The same
+   for the manuals (`docs/MANUAL_en.tex`, `docs/MANUAL_es.tex`, whose
+   `\version` is the program's): `cd docs && latexmk MANUAL_en.tex
+   MANUAL_es.tex`, and commit the two PDFs.
 
 2. Commit, then publish:
 
@@ -29,7 +32,7 @@
    (`tools/sign_release.py`); tags `vVERSION`, signed, and checks the tag
    (`git tag --verify`); pushes to GitHub (`origin`); and attaches the
    files, their signatures, `SHA256SUMS`, its signature, the two
-   cheatsheet PDFs (signed too) and `packaging/RPM-GPG-KEY-py-oxytempel`
+   cheatsheet and manual PDFs (signed too) and `packaging/RPM-GPG-KEY-py-oxytempel`
    to the GitHub release. `--dry-run` only shows the commands.
 
    Everything is made in `build/release/` and `build/rpm/`; `build/release/`

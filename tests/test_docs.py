@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
 # This file is part of py-oxytempel. See the LICENSE file for details.
-"""Pruebas de la guía de Emacs y de las hojas de referencia.
+"""Pruebas de la guía de Emacs, de los manuales y de las hojas de referencia.
 
 Que lo que nombran exista en oxytempel.el y en la orden, que los enlaces
 lleven a algo y que los PDF estén al día con sus fuentes en LaTeX.
@@ -20,12 +20,13 @@ import release  # noqa: E402
 
 GUIDES = [ROOT / "docs" / "EMACS.md", ROOT / "docs" / "EMACS_es.md"]
 SHEETS = [ROOT / f"{s}.tex" for s in release.CHEATSHEETS]
+MANUALS = [ROOT / f"{m}.tex" for m in release.MANUALS]
 ELISP = (ROOT / "lisp" / "oxytempel.el").read_text(encoding="utf-8")
 # Lo que define oxytempel.el: opciones, funciones, órdenes y el modo
 DEFINED = set(re.findall(r"^\((?:defcustom|defun|defvar|define-minor-mode) (oxytempel-[\w-]+)", ELISP, re.M))
 # Nombres que no son símbolos de Lisp
 NOT_SYMBOLS = {"oxytempel-cheatsheet", "oxytempel-cheatsheet_es", "oxytempel-insert-NAME",
-               "oxytempel-insert-NOMBRE", "oxytempel-tests"}
+               "oxytempel-insert-NOMBRE", "oxytempel-tests", "oxytempel-insert-ex"}
 
 
 def text(path: Path) -> str:
@@ -35,7 +36,7 @@ def text(path: Path) -> str:
 class Guides(unittest.TestCase):
     def test_named_symbols_exist(self):
         # toda opción u orden oxytempel-... que se nombra está definida
-        for path in GUIDES + SHEETS:
+        for path in GUIDES + SHEETS + MANUALS:
             # (no py-oxytempel-0.1.1, que es un archivo)
             for name in set(re.findall(r"(?<![\w-])oxytempel-[\w-]*\w", text(path))) - NOT_SYMBOLS:
                 with self.subTest(file=path.name, name=name):
@@ -58,21 +59,35 @@ class Guides(unittest.TestCase):
                 with self.subTest(file=path.name, option=option):
                     self.assertIn(rf"\cmd{{{option}}}", text(path))
 
+    def test_manual_options(self):
+        # every defcustom has its own subsection in both manuals
+        options = re.findall(r"^\(defcustom (oxytempel-[\w-]+)", ELISP, re.M)
+        for path in MANUALS:
+            for option in options:
+                with self.subTest(file=path.name, option=option):
+                    self.assertIn(rf"\subsection{{\texttt{{{option}}}}}", text(path))
+
     def test_subcommands_exist(self):
         # las órdenes que nombran las guías y las hojas, en el --help
         out = subprocess.run([sys.executable, str(ROOT / "oxytempel.py"), "--help"], capture_output=True,
                              text=True, check=True).stdout
-        for path in GUIDES + SHEETS:
+        for path in GUIDES + SHEETS + MANUALS:
             # una orden (en minúsculas; CMD y ORDEN son marcadores): al principio
             # de una línea, entre `...` o en \cmd{...}
-            pattern = r"(?:^|`|\\cmd\{)(?:python3 )?oxytempel(?:\.py)? ([a-z]\w*)"
-            for sub in set(re.findall(pattern, text(path), re.M)):
+            pattern = r"(?:^|^\$ |`|\\cmd\{|\\texttt\{)(?:python3 )?oxytempel(?:\.py)? ([a-z]\w*)"
+            if path in MANUALS:
+                # en LaTeX, una línea que empieza por «oxytempel» puede ser prosa:
+                # solo «$ oxytempel», \texttt{oxytempel ...} y la sinopsis (ARCHIVO, [-o ...])
+                pattern = (r"(?:^\$ |\\texttt\{)(?:python3 )?oxytempel(?:\.py)? ([a-z]\w*)"
+                           r"|^oxytempel ([a-z]\w*)(?= [A-Z\[]| -|$)")
+            found = {m if isinstance(m, str) else "".join(m) for m in re.findall(pattern, text(path), re.M)}
+            for sub in found:
                 with self.subTest(file=path.name, command=sub):
                     self.assertIn(sub, out)
 
     def test_straight_recipe(self):
         # cada documento da la receta de straight.el, sin :files
-        docs = GUIDES + SHEETS + [ROOT / "README.md", ROOT / "README_es.md"]
+        docs = GUIDES + SHEETS + MANUALS + [ROOT / "README.md", ROOT / "README_es.md"]
         for path in docs:
             with self.subTest(file=path.name):
                 # sin los \ind ni los \\ del LaTeX, y los espacios juntos
@@ -114,6 +129,32 @@ class Cheatsheets(unittest.TestCase):
         if not (ROOT / ".git").exists():
             self.skipTest("not a git checkout")
         self.assertEqual(release.stale_cheatsheets(), [])
+
+
+class Manuals(unittest.TestCase):
+    def test_pdfs_exist(self):
+        for manual in release.MANUALS:
+            pdf = ROOT / f"{manual}.pdf"
+            with self.subTest(pdf=pdf.name):
+                self.assertTrue(pdf.is_file())
+                self.assertEqual(pdf.read_bytes()[:5], b"%PDF-")
+
+    def test_pdfs_not_stale(self):
+        if not (ROOT / ".git").exists():
+            self.skipTest("not a git checkout")
+        self.assertEqual(release.stale_manuals(), [])
+
+    def test_same_sections(self):
+        # los dos manuales tienen las mismas secciones y subsecciones
+        counts = [len(re.findall(r"^\\(?:sub)*section\{", text(p), re.M)) for p in MANUALS]
+        self.assertEqual(counts[0], counts[1])
+        self.assertGreater(counts[0], 30)
+
+    def test_same_version(self):
+        # the manuals say the program's version
+        for path in MANUALS:
+            with self.subTest(file=path.name):
+                self.assertIn(rf"\newcommand*{{\version}}{{{release.VERSION}}}", text(path))
 
 
 if __name__ == "__main__":
