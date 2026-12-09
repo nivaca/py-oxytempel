@@ -16,10 +16,12 @@
   from the fields), and shows `tempel-expand` in
   `completion-at-point-functions`.  The manuals and guides say when a key
   of one's own can share the prefix `C-c C-y` with the Oxygen keys.
-- The release script (`tools/release.py`) makes the tag with
-  nicolasvaughan@proton.me, the address of the signing key, as the
-  tagger's, so that GitHub shows the tag as verified; the commits keep
-  their own address.
+- The signing key has nivaca@fastmail.com as its primary address now,
+  and keeps nicolasvaughan@proton.me as a second one, so that the older
+  tags still verify (`packaging/RPM-GPG-KEY-py-oxytempel`).  The release
+  script (`tools/release.py`) makes the tag with nivaca@fastmail.com as
+  the tagger's address, so that GitHub shows the tag as verified; the
+  commits keep their own address.
 
 ## 0.1.2
 

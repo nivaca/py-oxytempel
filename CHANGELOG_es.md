@@ -16,10 +16,13 @@
   la tecla a los campos), y muestra `tempel-expand` en
   `completion-at-point-functions`.  Los manuales y las guías dicen cuándo
   una tecla propia puede compartir el prefijo `C-c C-y` con las de Oxygen.
-- El guion de publicación (`tools/release.py`) pone la etiqueta con
-  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
-  quien etiqueta, para que GitHub la muestre como verificada; los commits
-  conservan la suya.
+- La clave de firma tiene ahora nivaca@fastmail.com como dirección
+  principal, y conserva nicolasvaughan@proton.me como segunda, para que
+  las etiquetas más antiguas se sigan verificando
+  (`packaging/RPM-GPG-KEY-py-oxytempel`).  El guion de publicación
+  (`tools/release.py`) pone la etiqueta con nivaca@fastmail.com como
+  dirección de quien etiqueta, para que GitHub la muestre como
+  verificada; los commits conservan la suya.
 
 ## 0.1.2
 
