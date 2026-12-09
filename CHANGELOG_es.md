@@ -10,6 +10,7 @@
   cada opción y cada tecla, el archivo de plantillas, la vuelta a
   Oxygen, la línea de comandos y qué hacer cuando algo falla, con un
   índice.  Los trae el RPM, y van adjuntos a la versión publicada.
+  Las hojas de referencia lo nombran en su encabezado, junto a la guía.
 - La configuración de Tempel en los manuales, las guías y las hojas de
   referencia asigna `<tab>` y `<backtab>` en `tempel-map`, además de `TAB`
   y `S-TAB` (en un Emacs gráfico, un modo que asigne `<tab>` le quitaría
