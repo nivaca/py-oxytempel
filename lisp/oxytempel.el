@@ -31,7 +31,16 @@
 ;;   (oxytempel-mode 1)
 ;;
 ;; The mode adds `oxytempel-templates-file' to `tempel-path', and binds
-;; the Oxygen shortcuts under `oxytempel-key-prefix'.
+;; the Oxygen shortcuts under `oxytempel-key-prefix'.  In the buffers
+;; that have templates of their own type (XML, XSLT...) it adds an
+;; "Oxygen" menu to the menu bar.
+;;
+;; Órdenes:
+;;
+;;   M-x oxytempel-list-templates   las plantillas del búfer, con sus teclas
+;;   M-x oxytempel-import           importa de Oxygen y vuelve a asignar las teclas
+;;   M-x oxytempel-export           escribe un archivo que Oxygen puede importar
+;;   M-x oxytempel-manual           abre el manual
 
 ;;; Code:
 
@@ -42,6 +51,7 @@
 (defvar tempel-path)
 (defvar tempel-user-elements)
 (defvar tempel--active)
+(defvar tempel--path-templates)
 (declare-function tempel-insert "tempel" (template-or-name))
 (declare-function tempel-path-templates "tempel" ())
 (declare-function tempel--templates "tempel" ())
@@ -94,8 +104,14 @@ straight.el (or a link) took oxytempel.el from.  nil runs the command
 (defcustom oxytempel-key-prefix "C-c C-y"
   "Prefix of the keys of templates with an Oxygen shortcut.
 The key is the prefix and the shortcut's last letter, in lower case:
-Oxygen's Ctrl+Alt+E becomes C-c C-y e.  nil binds nothing."
-  :type '(choice (const :tag "No keys" nil) string))
+Oxygen's Ctrl+Alt+E becomes C-c C-y e.  nil binds nothing.
+Set with `setopt' or Customize, the change applies at once."
+  :type '(choice (const :tag "No keys" nil) string)
+  ;; with the mode on, the old keys go and the new ones are bound
+  :set (lambda (sym value)
+         (set-default-toplevel-value sym value)
+         (when (bound-and-true-p oxytempel-mode)
+           (oxytempel--rebind-all))))
 
 (defcustom oxytempel-id-function #'oxytempel-random-id
   "Function that returns a new id for ${id}.
@@ -196,6 +212,26 @@ It begins with a letter, so it is a valid xml:id."
                '(ox-nl ox-sel ox-id ox-ask ox-xpath ox-date ox-var ox-answer))))
 
 
+;;;; La orden externa
+
+(defun oxytempel--program ()
+  "The program and first arguments that run oxytempel.py, as a list."
+  (if oxytempel-script
+      (list oxytempel-python oxytempel-script)
+    ;; no script: the command the RPM installs
+    (list (or (executable-find "oxytempel")
+              (error "oxytempel: neither oxytempel.py nor the oxytempel command found")))))
+
+(defun oxytempel--run (&rest args)
+  "Run oxytempel.py with ARGS; return (STATUS . OUTPUT), stderr included."
+  (with-temp-buffer
+    (let* ((coding-system-for-read 'utf-8)
+           (program (oxytempel--program))
+           (status (apply #'call-process (car program) nil t nil
+                          (append (cdr program) args))))
+      (cons status (string-trim (buffer-string))))))
+
+
 ;;;; XPath
 
 (defun oxytempel--file-uri (file)
@@ -209,10 +245,9 @@ A failure is reported in the echo area and gives empty values."
   (let ((out (generate-new-buffer " *oxytempel-xpath*"))
         (err (make-temp-file "oxytempel-")))
     (unwind-protect
-        (let* ((program (if oxytempel-script oxytempel-python
-                          (or (executable-find "oxytempel")
-                              (error "oxytempel: neither oxytempel.py nor the oxytempel command found"))))
-               (args (append (and oxytempel-script (list oxytempel-script))
+        (let* ((command (oxytempel--program))
+               (program (car command))
+               (args (append (cdr command)
                              (list "xpath")
                              (when buffer-file-name
                                (list "--base-uri" (oxytempel--file-uri buffer-file-name)))
@@ -418,11 +453,39 @@ DEPTH is how many templates were active before."
 
 ;;;; Atajos
 
+(defconst oxytempel--modifiers
+  '(("ctrl" . "Ctrl") ("control" . "Ctrl") ("alt" . "Alt") ("shift" . "Shift")
+    ("meta" . "Meta") ("M1" . "Ctrl") ("M2" . "Shift") ("M3" . "Alt"))
+  "Oxygen's names of the modifiers, and how its menus show them.
+M1 is Command on macOS, Ctrl elsewhere.")
+
+(defun oxytempel--shortcut (accelerator)
+  "ACCELERATOR (\"ctrl alt E\", \"M1 B\") as Oxygen shows it: Ctrl+Alt+E."
+  (let ((parts (split-string accelerator)))
+    (mapconcat #'identity
+               (append (mapcar (lambda (m) (or (cdr (assoc m oxytempel--modifiers)) m))
+                               (butlast parts))
+                       ;; the key itself: a letter in upper case, or F12 and the like
+                       (let ((last (car (last parts))))
+                         (list (if (= (length last) 1) (upcase last) last))))
+               "+")))
+
 (defun oxytempel--key (accelerator)
   "The key under `oxytempel-key-prefix' for an Oxygen ACCELERATOR, or nil."
-  (when-let* ((last (car (last (split-string accelerator))))
+  (when-let* ((oxytempel-key-prefix)
+              (last (car (last (split-string accelerator))))
               ((= (length last) 1)))
     (concat oxytempel-key-prefix " " (downcase last))))
+
+(defun oxytempel--here ()
+  "The templates from Oxygen that apply in the current buffer."
+  (when (require 'tempel nil t)
+    (cl-remove-if-not (lambda (tpl) (plist-get (oxytempel--plist tpl) :oxygen-name))
+                      (tempel-path-templates))))
+
+(defun oxytempel--own-type-p (template)
+  "Non-nil if TEMPLATE has a type of its own (XML, XSLT...), not text/any."
+  (not (equal (plist-get (oxytempel--plist template) :oxygen-type) "text/any")))
 
 (defun oxytempel-insert-by-key (accelerator)
   "Insert the template of the current buffer whose Oxygen shortcut is ACCELERATOR."
@@ -431,23 +494,292 @@ DEPTH is how many templates were active before."
                                       accelerator))
                              (tempel--templates))))
       (tempel-insert (car tpl))
-    (user-error "No template with the shortcut %s here" accelerator)))
+    (user-error "No template with the shortcut %s here" (oxytempel--shortcut accelerator))))
+
+(defvar oxytempel--menu
+  `(menu-item "Oxygen" ,(make-sparse-keymap) :filter oxytempel--menu-filter)
+  "The Oxygen menu of the menu bar; its items are made when it opens.")
+
+;; Lo que se asignó, para quitarlo al apagar el modo o al cambiar el prefijo
+(defvar oxytempel--bound nil
+  "The keys oxytempel bound, as (MAP . KEY).")
+
+(defun oxytempel--bind (map key definition)
+  "Bind KEY to DEFINITION in MAP, and remember it."
+  (keymap-set map key definition)
+  ;; eq for the map: equal would walk whole keymaps
+  (unless (cl-find-if (lambda (b) (and (eq (car b) map) (equal (cdr b) key)))
+                      oxytempel--bound)
+    (push (cons map key) oxytempel--bound)))
 
 (defun oxytempel--bind-keys ()
   "Bind the Oxygen shortcuts of the templates of the current buffer.
 The keys go in the mode's map; the command looks the template up when
-it is called, so a key works only where its template applies."
-  (when (and oxytempel-key-prefix (current-local-map)
-             (require 'tempel nil t))
-    ;; tempel-path-templates ya filtra por modo y condición
-    (dolist (tpl (tempel-path-templates))
-      (when-let* ((acc (plist-get (oxytempel--plist tpl) :oxygen-key))
-                  (key (oxytempel--key acc)))
-        ;; una orden con nombre, que se lea bien en which-key y C-h k
-        (let ((cmd (intern (format "oxytempel-insert-%s" (car tpl)))))
-          (defalias cmd (lambda () (interactive) (oxytempel-insert-by-key acc))
-            (format "Insert the template with the Oxygen shortcut %s." acc))
-          (keymap-set (current-local-map) key cmd))))))
+it is called, so a key works only where its template applies.  The
+\"Oxygen\" menu goes there too, if the buffer has templates of its own
+type."
+  (when-let* ((map (current-local-map))
+              (here (oxytempel--here)))
+    (dolist (tpl here)
+      (let* ((plist (oxytempel--plist tpl))
+             (acc (plist-get plist :oxygen-key))
+             (key (and acc (oxytempel--key acc))))
+        (when key
+          ;; una orden con nombre, que se lea bien en C-h k
+          (let ((cmd (intern (format "oxytempel-insert-%s" (car tpl))))
+                (name (plist-get plist :oxygen-name))
+                (doc (plist-get plist :doc)))
+            (defalias cmd (lambda () (interactive) (oxytempel-insert-by-key acc))
+              (concat (format "Insert the template \"%s\" (Oxygen shortcut %s)."
+                              name (oxytempel--shortcut acc))
+                      (and doc (concat "\n\n" doc))))
+            ;; (NAME . COMMAND): which-key shows the template's name
+            (oxytempel--bind map key (cons name cmd))))))
+    (when (cl-some #'oxytempel--own-type-p here)
+      (oxytempel--bind map "<menu-bar> <oxytempel>" oxytempel--menu))))
+
+(defun oxytempel--unbind-all ()
+  "Take away every key and menu that oxytempel bound."
+  (pcase-dolist (`(,map . ,key) oxytempel--bound)
+    (keymap-unset map key t))
+  (setq oxytempel--bound nil))
+
+(defun oxytempel--rebind-all ()
+  "Bind the keys again in every buffer, as for a new prefix or file."
+  (oxytempel--unbind-all)
+  (dolist (buf (buffer-list))
+    ;; los minibúferes no: sus mapas no son de un modo de edición
+    (unless (minibufferp buf)
+      (with-current-buffer buf
+        (oxytempel--bind-keys)))))
+
+
+;;;; Menú
+
+(defun oxytempel--menu-entry (template)
+  "The menu item that inserts TEMPLATE."
+  (let* ((plist (oxytempel--plist template))
+         (acc (plist-get plist :oxygen-key))
+         (key (and acc (oxytempel--key acc)))
+         (doc (plist-get plist :doc)))
+    (apply #'vector (plist-get plist :oxygen-name)
+           `(tempel-insert ',(car template))
+           :help (or doc (format "Insert the template %s" (car template)))
+           ;; the key, only if it has one
+           (and key (list :keys key)))))
+
+(defun oxytempel--menu-items ()
+  "The items of the Oxygen menu, for the current buffer."
+  (let* ((here (oxytempel--here))
+         (keyed (cl-remove-if-not
+                 (lambda (tpl) (let ((acc (plist-get (oxytempel--plist tpl) :oxygen-key)))
+                                 (and acc (oxytempel--key acc))))
+                 here))
+         (by-name (sort (copy-sequence here)
+                        (lambda (a b) (string< (plist-get (oxytempel--plist a) :oxygen-name)
+                                               (plist-get (oxytempel--plist b) :oxygen-name))))))
+    (append
+     ;; arriba, las que tienen tecla; luego todas, en un submenú
+     (mapcar #'oxytempel--menu-entry keyed)
+     (list (cons "All Templates"
+                 (or (mapcar #'oxytempel--menu-entry by-name)
+                     (list ["No templates here" ignore :enable nil])))
+           "---"
+           ["Insert a Template..." tempel-insert]
+           ["List the Templates" oxytempel-list-templates]
+           "---"
+           ["Import from Oxygen..." oxytempel-import]
+           ["Export to Oxygen..." oxytempel-export]
+           ["Open the Templates File" oxytempel-open-templates-file]
+           "---"
+           ["Customize" (customize-group 'oxytempel)]
+           ["Read the Manual" oxytempel-manual]))))
+
+(defun oxytempel--menu-filter (_binding)
+  "Make the Oxygen menu when it opens."
+  (easy-menu-create-menu "Oxygen" (oxytempel--menu-items)))
+
+(defun oxytempel-open-templates-file ()
+  "Visit `oxytempel-templates-file'."
+  (interactive)
+  (find-file oxytempel-templates-file))
+
+
+;;;; Lista de plantillas
+
+(defvar-local oxytempel--origin nil "The buffer whose templates are listed.")
+
+(defvar-keymap oxytempel-list-mode-map
+  :doc "Keys of the list of Oxygen templates."
+  "RET" #'oxytempel-list-insert
+  "o" #'oxytempel-list-visit)
+
+(define-derived-mode oxytempel-list-mode tabulated-list-mode "Oxygen Templates"
+  "The Oxygen templates that apply in a buffer, with their keys.
+\\<oxytempel-list-mode-map>\\[oxytempel-list-insert] inserts the template of the line in that
+buffer, \\[oxytempel-list-visit] shows it in the templates file, \\[revert-buffer] reads them
+again.
+
+\\{oxytempel-list-mode-map}"
+  (setq tabulated-list-format [("Key" 10 t) ("Shortcut" 17 t) ("Template" 24 t)
+                               ("Tempel name" 22 t) ("Description" 0 nil)]
+        tabulated-list-padding 1)
+  (add-hook 'tabulated-list-revert-hook #'oxytempel--list-entries nil t)
+  (tabulated-list-init-header))
+
+(defun oxytempel--list-entries ()
+  "Fill `tabulated-list-entries' with the templates of the listed buffer."
+  (unless (buffer-live-p oxytempel--origin)
+    (user-error "The buffer of these templates is no longer there"))
+  (setq tabulated-list-entries
+        (mapcar (lambda (tpl)
+                  (let* ((plist (oxytempel--plist tpl))
+                         (acc (plist-get plist :oxygen-key))
+                         (doc (plist-get plist :doc)))
+                    (list (car tpl)
+                          (vector (or (and acc (oxytempel--key acc)) "")
+                                  (if acc (oxytempel--shortcut acc) "")
+                                  (plist-get plist :oxygen-name)
+                                  (symbol-name (car tpl))
+                                  ;; the first line is enough
+                                  (if doc (car (split-string doc "\n")) "")))))
+                (with-current-buffer oxytempel--origin (oxytempel--here)))))
+
+;;;###autoload
+(defun oxytempel-list-templates ()
+  "List the Oxygen templates of the current buffer, with their keys."
+  (interactive)
+  (let ((origin (current-buffer)))
+    (with-current-buffer (get-buffer-create (format "*Oxygen templates: %s*" (buffer-name)))
+      (oxytempel-list-mode)
+      (setq oxytempel--origin origin)
+      (oxytempel--list-entries)
+      (tabulated-list-print)
+      (pop-to-buffer (current-buffer)))))
+
+(defun oxytempel-list-insert ()
+  "Insert the template of this line in the listed buffer."
+  (interactive)
+  (let ((name (or (tabulated-list-get-id) (user-error "No template on this line")))
+        (origin oxytempel--origin))
+    (unless (buffer-live-p origin)
+      (user-error "The buffer of these templates is no longer there"))
+    (quit-window)
+    (pop-to-buffer origin)
+    (tempel-insert name)))
+
+(defun oxytempel-list-visit ()
+  "Show the template of this line in `oxytempel-templates-file'."
+  (interactive)
+  (let* ((name (or (tabulated-list-get-id) (user-error "No template on this line")))
+         (tpl (assq name (with-current-buffer oxytempel--origin (oxytempel--here))))
+         (plist (oxytempel--plist tpl)))
+    (find-file-other-window oxytempel-templates-file)
+    (goto-char (point-min))
+    ;; el nombre y el tipo de Oxygen, juntos, dicen cuál es
+    (if (re-search-forward (concat (regexp-quote (format ":oxygen-name %S" (plist-get plist :oxygen-name)))
+                                   "[ \t\n]+"
+                                   (regexp-quote (format ":oxygen-type %S" (plist-get plist :oxygen-type))))
+                           nil t)
+        (progn (goto-char (match-beginning 0))
+               (ignore-errors (backward-up-list))
+               (recenter 0))
+      (message "Template %s not found in %s" name oxytempel-templates-file))))
+
+
+;;;; Importar y exportar
+
+(defun oxytempel--settings-version (file)
+  "The version in the name of Oxygen's settings FILE, as a list."
+  (if (string-match "\\([0-9]+\\(?:\\.[0-9]+\\)*\\)\\.xml\\'" file)
+      (version-to-list (match-string 1 file))
+    '(0)))
+
+(defun oxytempel--oxygen-settings ()
+  "Oxygen's settings files in ~/.com.oxygenxml, the newest version first."
+  (sort (file-expand-wildcards (expand-file-name "~/.com.oxygenxml/oxy*OptionsSa*.xml") t)
+        (lambda (a b) (version-list-< (oxytempel--settings-version b)
+                                      (oxytempel--settings-version a)))))
+
+(defun oxytempel--reload ()
+  "Read the templates file again, and bind its keys."
+  ;; Tempel compares times in whole seconds: two imports in one second would go unseen
+  (setq tempel--path-templates nil)
+  (when (bound-and-true-p oxytempel-mode)
+    (oxytempel--rebind-all)))
+
+;;;###autoload
+(defun oxytempel-import (file &optional all)
+  "Import the code templates of the Oxygen FILE into `oxytempel-templates-file'.
+FILE is Oxygen's settings file (it offers the newest in ~/.com.oxygenxml),
+or a file exported from Oxygen's Code Templates.  With a prefix argument
+\(ALL), Oxygen's stock templates come too.  The previous templates file
+is kept with a ~ at the end of its name; then the templates and their
+keys are read again."
+  (interactive
+   (let ((default (car (oxytempel--oxygen-settings))))
+     (list (read-file-name (format-prompt "Import the templates of"
+                                          (and default (abbreviate-file-name default)))
+                           (and default (file-name-directory default)) default t)
+           current-prefix-arg)))
+  (let ((buf (get-file-buffer oxytempel-templates-file)))
+    ;; cambios sin guardar en oxygen.eld se perderían
+    (when (and buf (buffer-modified-p buf)
+               (not (y-or-n-p (format "%s has unsaved changes; import anyway? "
+                                      (buffer-name buf)))))
+      (user-error "Nothing imported"))
+    (pcase-let ((`(,status . ,out)
+                 (apply #'oxytempel--run "import" (expand-file-name file)
+                        "-o" (expand-file-name oxytempel-templates-file)
+                        (and all '("--all")))))
+      (unless (eql status 0)
+        (user-error "%s" out))
+      (when buf
+        (with-current-buffer buf (revert-buffer t t t)))
+      (oxytempel--reload)
+      (message "%s" out))))
+
+;;;###autoload
+(defun oxytempel-export (file &optional all)
+  "Write the templates of `oxytempel-templates-file' to FILE, for Oxygen.
+With a prefix argument (ALL), the templates of the other files of
+`tempel-path' go too.  In Oxygen, FILE is imported in Options >
+Preferences > Editor > Templates > Code Templates, button Import."
+  (interactive
+   (list (read-file-name (format-prompt "Export to the Oxygen file" "~/code-templates.xml")
+                         "~/" "~/code-templates.xml")
+         current-prefix-arg))
+  (setq file (expand-file-name file))
+  (when (and (file-exists-p file)
+             (not (y-or-n-p (format "%s exists; replace it? " (abbreviate-file-name file)))))
+    (user-error "Nothing exported"))
+  (let ((files (delete-dups
+                (cons (expand-file-name oxytempel-templates-file)
+                      (and all (cl-loop for path in (ensure-list tempel-path)
+                                        nconc (file-expand-wildcards path t)))))))
+    (pcase-let ((`(,status . ,out) (apply #'oxytempel--run "export" (append files (list "-o" file)))))
+      (unless (eql status 0)
+        (user-error "%s" out))
+      (message "%s; in Oxygen: Code Templates, Import" out))))
+
+
+;;;; Manual
+
+(defun oxytempel-manual (&optional spanish)
+  "Open the manual of oxytempel, a PDF.
+With a prefix argument (SPANISH), the Spanish one."
+  (interactive "P")
+  (let* ((name (if spanish "MANUAL_es.pdf" "MANUAL_en.pdf"))
+         ;; en el clon de straight.el, o donde lo deja el RPM
+         (dirs (list (and oxytempel-script
+                          (expand-file-name "docs" (file-name-directory oxytempel-script)))
+                     "/usr/share/doc/py-oxytempel"))
+         (file (cl-loop for dir in dirs
+                        for f = (and dir (expand-file-name name dir))
+                        when (and f (file-exists-p f)) return f)))
+    (if file
+        (find-file-other-window file)
+      (browse-url (concat "https://github.com/nivaca/py-oxytempel/blob/main/docs/" name)))))
 
 
 ;;;; Modo
@@ -457,11 +789,15 @@ it is called, so a key works only where its template applies."
   (unless (member oxytempel-templates-file (ensure-list tempel-path))
     (setq tempel-path (append (ensure-list tempel-path) (list oxytempel-templates-file))))
   (add-hook 'tempel-user-elements #'oxytempel--element)
-  (advice-add 'tempel--insert :around #'oxytempel--insert-advice))
+  (advice-add 'tempel--insert :around #'oxytempel--insert-advice)
+  ;; in the buffers already open, too
+  (oxytempel--rebind-all))
 
 ;;;###autoload
 (define-minor-mode oxytempel-mode
-  "Use the Oxygen code templates of `oxytempel-templates-file' in Tempel."
+  "Use the Oxygen code templates of `oxytempel-templates-file' in Tempel.
+Their shortcuts get keys under `oxytempel-key-prefix', and the buffers
+with templates of their own type get an \"Oxygen\" menu."
   :global t
   :group 'oxytempel
   (if oxytempel-mode
@@ -471,8 +807,9 @@ it is called, so a key works only where its template applies."
           (with-eval-after-load 'tempel
             (when oxytempel-mode (oxytempel--setup-tempel))))
         (add-hook 'after-change-major-mode-hook #'oxytempel--bind-keys))
-    ;; deshacer lo que hizo el modo
+    ;; deshacer lo que hizo el modo, teclas y menú incluidos
     (remove-hook 'after-change-major-mode-hook #'oxytempel--bind-keys)
+    (oxytempel--unbind-all)
     (when (featurep 'tempel)
       (setq tempel-path (remove oxytempel-templates-file (ensure-list tempel-path)))
       (remove-hook 'tempel-user-elements #'oxytempel--element)

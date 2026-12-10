@@ -55,6 +55,10 @@ Oxygen: nunca.
 
 Nombres: \texttt{cit quote q ref} $\to$ \texttt{cit-quote-q-ref}, \texttt{>>> app} $\to$ \texttt{app}.
 
+\sect{Editar las plantillas}
+El archivo \texttt{.eld} se edita en Emacs; lo abre\\ \kbd{M-x oxytempel-open-templates-file}.\\
+Tempel lo vuelve a leer cuando cambia. Si cambiaron en Oxygen, se importan otra vez.
+
 \columnbreak
 
 \sect{Dentro de una plantilla}
@@ -75,9 +79,28 @@ El cursor empieza en \texttt{\$\{caret\}}; a los campos anteriores se vuelve con
 \kbd{C-c C-y C-h} & las teclas de este búfer \\
 \kbd{C-h k C-c C-y e} & qué plantilla inserta una tecla \\
 \end{keys}
-Se asignan al arrancar el modo de un búfer, para las plantillas que valen allí: un búfer abierto antes
-de \cmd{oxytempel-mode} necesita \kbd{M-x revert-buffer}. Los atajos que terminan en \texttt{F12} u
-otra tecla especial no reciben ninguna.
+Solo donde la plantilla vale; which-key muestra su nombre. Los atajos que terminan en \texttt{F12}
+y similares no reciben ninguna.
+
+\sect{Desde Emacs}
+Menú \emph{Oxygen} (Emacs gráfico): plantillas, y estas órdenes (\kbd{M-x oxytempel-}\dots):
+\begin{keys}[0.3]
+\cmd{-list-templates} & una tabla; \kbd{RET} inserta \\
+\cmd{-import} & importa otra vez y reasigna (\kbd{C-u}: de fábrica) \\
+\cmd{-export} & escribe un archivo para Oxygen (\kbd{C-u}: todo) \\
+\cmd{-manual} & el manual (\kbd{C-u}: en español) \\
+\end{keys}
+
+\sect{Cuando algo falla}
+\begin{keys}
+no se ofrece una plantilla & el modo, la extensión, \cmd{tempel-path} \\
+\texttt{XPath failed} & falta saxonche (página 2), o XML mal formado \\
+\texttt{neither oxytempel.py\dots} & instalar de nuevo, o fijar \cmd{-script} \\
+\texttt{No template with\dots} & no vale en este búfer \\
+una importación borró cambios & están en \texttt{oxygen.eld\textasciitilde} \\
+\end{keys}
+
+\columnbreak
 
 \sect{Variables de Oxygen}
 \begin{keys}[0.36]
@@ -92,40 +115,17 @@ un salto de línea & \texttt{(ox-nl "  ")}: sangrado desde la línea de partida 
 \texttt{\$\{user\}}, \texttt{\$\{cfn\}}, \texttt{\$\{env(X)\}}\dots & \texttt{(ox-var "...")}: se llenan; las desconocidas quedan vacías \\
 \end{keys}
 
-\columnbreak
-
 \sect{Opciones}
 {\footnotesize \kbd{M-x customize-group RET oxytempel}, o \cmd{setopt}. Todas empiezan por \cmd{oxytempel-}.}
 \begin{keys}[0.33]
 \cmd{-templates-file} & el archivo \texttt{.eld}; por omisión, \texttt{oxygen.eld} en \cmd{user-emacs-directory} \\
-\cmd{-key-prefix} & \texttt{"C-c C-y"}; nil: sin teclas \\
+\cmd{-key-prefix} & \texttt{"C-c C-y"}; nil: sin teclas; con \cmd{setopt}: enseguida \\
 \cmd{-start-at-caret} & t: empezar en \texttt{\$\{caret\}}; nil: en el primer campo \\
 \cmd{-xpath-editable} & t: el resultado de XPath en un campo; nil: texto fijo \\
 \cmd{-id-function} & hace los ids; puede definirse después \\
 \cmd{-python} & \texttt{"python3"} (3.14 o posterior) \\
 \cmd{-script} & \texttt{oxytempel.py} junto al \texttt{.el} o en el clon de straight.el; nil: la orden \cmd{oxytempel} \\
 \cmd{-type-extensions} & extensiones de archivo de cada tipo de editor de Oxygen \\
-\end{keys}
-
-\sect{Editar las plantillas}
-El archivo \texttt{.eld} se edita en Emacs; Tempel lo vuelve a leer cuando cambia. Si cambiaron en
-Oxygen, se importan otra vez (página 2).
-\begin{block}
-(ab-type-comment "<ab type=\textbackslash"comment\textbackslash">"\\
-\ind (ox-nl "  ") (ox-sel)\\
-\ind (ox-nl "") "</ab>"\\
-\ind :oxygen-name "ab type=comment"\\
-\ind :oxygen-type "text/xml")
-\end{block}
-
-\sect{Cuando algo falla}
-\begin{keys}
-no se ofrece una plantilla & revisar el modo (\kbd{C-h m}), la extensión y \kbd{C-h v tempel-path} \\
-\texttt{XPath failed} & falta saxonche (página 2), o el documento no está bien formado \\
-\texttt{neither oxytempel.py nor\dots} & instalar de nuevo (página 2), o fijar \cmd{oxytempel-script} \\
-\texttt{\$\{...\} is not supported} & una variable solo de Oxygen; queda vacía \\
-\texttt{No template with the shortcut} & la plantilla no vale en este modo \\
-\texttt{oxytempel-id-function \dots\ not defined} & se usa el id propio; revisar el nombre \\
 \end{keys}
 
 \end{multicols}
@@ -164,9 +164,10 @@ Oxygen antes.
 
 \sect{Qué hay}
 \begin{keys}
-\cmd{oxytempel list ARCHIVO} & cada plantilla: \texttt{own} (propia) o \texttt{stock} (de fábrica), su tipo, nombre y atajo \\
+\cmd{oxytempel list [ARCHIVO]} & cada plantilla: \texttt{own} (propia) o \texttt{stock} (de fábrica), tipo, nombre, atajo, tecla en Emacs \\
 \cmd{\dots\ --all} & también las de fábrica \\
 \end{keys}
+Sin ARCHIVO, \texttt{list} e \texttt{import} leen el archivo de preferencias más nuevo de Oxygen.
 Las de fábrica son las 309 que trae Oxygen (XSLT, XSD, XQuery\dots); una que se haya editado cuenta
 como propia.
 
@@ -174,20 +175,22 @@ como propia.
 
 \sect{De Oxygen a Emacs}
 \begin{block}
-oxytempel import ARCHIVO -o \textasciitilde/.emacs.d/oxygen.eld
+oxytempel import [ARCHIVO] -o \textasciitilde/.emacs.d/oxygen.eld
 \end{block}
 \begin{keys}
 \cmd{-o, --output SAL} & el archivo de Tempel; sin ella, la salida estándar \\
 \cmd{--all} & importar también las de fábrica \\
 \end{keys}
-\texttt{import} sobrescribe SAL, con lo editado a mano: las plantillas propias de Tempel van en otro
-archivo, y lo editado se exporta antes de volver a importar.
+\texttt{import} sobrescribe SAL, con lo editado a mano, y guarda el anterior como
+\texttt{SAL\textasciitilde}: las plantillas propias de Tempel van en otro archivo, y lo editado se
+exporta antes de volver a importar. Nombra las teclas que asigna, y avisa si dos atajos dan la
+misma. En Emacs: \kbd{M-x oxytempel-import}.
 
 \sect{De Emacs a Oxygen}
 \begin{block}
 oxytempel export \textasciitilde/.emacs.d/oxygen.eld -o vuelta.xml
 \end{block}
-Luego, en Oxygen: \emph{Code Templates > Import}.
+Luego, en Oxygen: \emph{Code Templates > Import}. En Emacs: \kbd{M-x oxytempel-export}.
 \begin{keys}
 \cmd{ARCHIVO...} & uno o más archivos de Tempel (\texttt{.eld}) \\
 \cmd{-o, --output SAL} & el archivo de Oxygen; sin ella, la salida estándar \\
@@ -220,9 +223,8 @@ Para comprobarlo: \cmd{python3 -c "import saxonche"}.
 
 \sect{Una vuelta completa}
 \begin{block}
-oxytempel list oxyOptionsSa29.0.xml\\
-oxytempel import oxyOptionsSa29.0.xml \textbackslash\\
-\ind -o \textasciitilde/.emacs.d/oxygen.eld\\
+oxytempel list\\
+oxytempel import -o \textasciitilde/.emacs.d/oxygen.eld\\
 \textit{\rmfamily (se usan y editan las plantillas en Emacs)}\\
 oxytempel export \textasciitilde/.emacs.d/oxygen.eld \textbackslash\\
 \ind -o vuelta.xml

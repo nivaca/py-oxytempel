@@ -4,6 +4,32 @@
 
 ## Sin publicar
 
+- Emacs: un menú *Oxygen* en la barra de menús de los búferes con
+  plantillas de su propio tipo (XML, XSLT...), con las plantillas que
+  tienen tecla, todas en un submenú, y las órdenes de abajo.
+- Emacs: `M-x oxytempel-list-templates` muestra las plantillas del búfer
+  en una tabla (tecla, atajo de Oxygen, nombres, descripción); RET
+  inserta una, `o` la muestra en `oxygen.eld`.
+- Emacs: `M-x oxytempel-import` importa del archivo de preferencias más
+  nuevo de Oxygen (u otro) y asigna enseguida las teclas nuevas, en todos
+  los búferes; `M-x oxytempel-export` escribe un archivo para Oxygen;
+  `M-x oxytempel-open-templates-file` y `M-x oxytempel-manual`.
+- Emacs: which-key muestra los nombres de las plantillas bajo `C-c C-y`,
+  y `C-h k` da de cada tecla el nombre en Oxygen, el atajo y la
+  descripción.  Encender el modo asigna las teclas también en los búferes
+  ya abiertos; apagarlo quita las teclas y el menú; un
+  `oxytempel-key-prefix` nuevo, fijado con `setopt` o con Customize, vale
+  enseguida.
+- Línea de comandos: `list` e `import` leen el archivo de preferencias
+  más nuevo de `~/.com.oxygenxml` si no se les da archivo.  `import`
+  guarda el archivo que sobrescribe como `SALIDA~`, nombra las teclas que
+  asigna y avisa si dos atajos darían la misma tecla.  `list` escribe
+  columnas alineadas, con el atajo como lo muestra Oxygen (`Ctrl+Alt+E`)
+  y la tecla de Emacs, en color en una terminal (`NO_COLOR` lo quita).
+  Los errores nombran el archivo y dicen en pocas palabras qué falla; un
+  subcomando mal escrito recibe una sugerencia.
+- Manuales: una `~` escrita en el LaTeX como `\~` salía como acento en
+  los PDF; corregido.
 - Un manual del usuario, en español y en inglés (`docs/MANUAL_es.pdf`,
   `docs/MANUAL_en.pdf`, compuestos con LuaLaTeX a partir de su `.tex`):
   la instalación, cómo sacar las plantillas de Oxygen, la configuración,

@@ -99,7 +99,9 @@ python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el y .py
 
 (con el RPM, `oxytempel` en lugar de `python3 oxytempel.py`; con
 straight.el, el `oxytempel.py` de su clon; en ambos casos, sin
-`install`).  En la configuración de Emacs, con straight.el, basta la
+`install`).  Sin archivo, `list` e `import` leen el archivo de
+preferencias más nuevo de `~/.com.oxygenxml`; `import` guarda el archivo
+que reemplaza como `oxygen.eld~`.  En la configuración de Emacs, con straight.el, basta la
 forma `use-package` de arriba; si no:
 
 ```elisp
@@ -111,7 +113,11 @@ forma `use-package` de arriba; si no:
 El modo añade `oxytempel-templates-file` (por omisión `oxygen.eld` en
 `user-emacs-directory`) a `tempel-path`. Las plantillas se insertan con
 `tempel-complete`, `tempel-expand` o `tempel-insert`, como cualquier otra
-de Tempel; para envolver un texto, se selecciona antes.
+de Tempel; para envolver un texto, se selecciona antes.  En un Emacs
+gráfico, los búferes XML tienen un menú *Oxygen* con las plantillas y las
+órdenes; `M-x oxytempel-list-templates` muestra las plantillas del búfer
+con sus teclas, y `M-x oxytempel-import` las vuelve a importar de Oxygen
+y asigna enseguida las teclas nuevas.
 
 De vuelta a Oxygen:
 
@@ -119,7 +125,8 @@ De vuelta a Oxygen:
 python3 oxytempel.py export ~/.emacs.d/oxygen.eld -o vuelta.xml
 ```
 
-y se importa `vuelta.xml` en la misma página de preferencias. También se
+(o `M-x oxytempel-export`) y se importa `vuelta.xml` en la misma página
+de preferencias. También se
 pueden exportar plantillas escritas a mano en Tempel (sus campos pasan a
 `${ask}` y `${answer}`, `r` a `${selection}`, el primer campo o `q` a
 `${caret}`); lo que no tiene equivalente en Oxygen se deja fuera, con un

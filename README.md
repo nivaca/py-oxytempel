@@ -96,7 +96,9 @@ python3 oxytempel.py install ~/.emacs.d/lisp           # oxytempel.el and .py
 
 (with the RPM, `oxytempel` in place of `python3 oxytempel.py`; with
 straight.el, the `oxytempel.py` of its clone; in both cases, no
-`install`).  In the Emacs configuration, with straight.el, the
+`install`).  Without a file, `list` and `import` read the newest settings
+file in `~/.com.oxygenxml`; `import` keeps the file it replaces as
+`oxygen.eld~`.  In the Emacs configuration, with straight.el, the
 `use-package` form above is enough; otherwise:
 
 ```elisp
@@ -108,7 +110,11 @@ straight.el, the `oxytempel.py` of its clone; in both cases, no
 The mode adds `oxytempel-templates-file` (by default `oxygen.eld` in
 `user-emacs-directory`) to `tempel-path`. Insert templates with
 `tempel-complete`, `tempel-expand` or `tempel-insert`, as any other
-Tempel template; to wrap text, select it first.
+Tempel template; to wrap text, select it first.  In a graphical Emacs,
+XML buffers have an *Oxygen* menu with the templates and the commands;
+`M-x oxytempel-list-templates` shows the templates of the buffer with
+their keys, and `M-x oxytempel-import` imports them again from Oxygen
+and binds the new keys at once.
 
 Back to Oxygen:
 
@@ -116,7 +122,8 @@ Back to Oxygen:
 python3 oxytempel.py export ~/.emacs.d/oxygen.eld -o back.xml
 ```
 
-and import `back.xml` in the same preferences page. Templates written by
+(or `M-x oxytempel-export`) and import `back.xml` in the same preferences
+page. Templates written by
 hand in Tempel can be exported too (their fields become `${ask}` and
 `${answer}`, `r` becomes `${selection}`, the first field or `q` becomes
 `${caret}`); what has no equivalent in Oxygen is left out with a warning.

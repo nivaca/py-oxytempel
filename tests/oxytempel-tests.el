@@ -25,6 +25,11 @@
 ;; sin mensajes de esquema en la salida
 (setq rng-nxml-auto-validate-flag nil)
 
+(defconst oxytempel-tests-data
+  (expand-file-name "data/code-templates.xml"
+                    (file-name-directory (or load-file-name buffer-file-name)))
+  "The Oxygen file of the tests.")
+
 (defconst oxytempel-tests-doc
   (concat "<TEI xmlns=\"http://www.tei-c.org/ns/1.0\"><teiHeader><fileDesc><sourceDesc>"
           "<listWit><witness xml:id=\"A\" ana=\"ok\"/><witness xml:id=\"B\" ana=\"ok\"/>"
@@ -242,7 +247,94 @@ minibuffer prompts.  Return the paragraph, with | at point."
     (nxml-mode)
     (should (eq (keymap-lookup nxml-mode-map "C-c C-y b") 'oxytempel-insert-abbr-ana))
     (should (eq (keymap-lookup nxml-mode-map "C-c C-y e") 'oxytempel-insert-ex))
-    (should (eq (keymap-lookup nxml-mode-map "C-c C-y i") 'oxytempel-insert-xml-id-auto))))
+    (should (eq (keymap-lookup nxml-mode-map "C-c C-y i") 'oxytempel-insert-xml-id-auto))
+    ;; which-key lee el nombre de la plantilla en la asignación
+    (should (equal (cadr (assq ?b (keymap-lookup nxml-mode-map "C-c C-y"))) "abbr @ana"))
+    (should (string-prefix-p "Insert the template \"ex\" (Oxygen shortcut Ctrl+Alt+E)."
+                             (documentation 'oxytempel-insert-ex)))))
+
+(ert-deftest oxytempel-shortcut ()
+  (should (equal (oxytempel--shortcut "ctrl alt shift I") "Ctrl+Alt+Shift+I"))
+  (should (equal (oxytempel--shortcut "M1 b") "Ctrl+B"))
+  (should (equal (oxytempel--shortcut "alt F12") "Alt+F12"))
+  (should-error (oxytempel-insert-by-key "ctrl alt shift Z") :type 'user-error))
+
+(ert-deftest oxytempel-menu ()
+  (with-temp-buffer
+    (nxml-mode)
+    (should (keymap-lookup nxml-mode-map "<menu-bar> <oxytempel>"))
+    (let ((items (oxytempel--menu-items)))
+      ;; arriba, las que tienen tecla, con la tecla
+      (should (equal (aref (car items) 0) "abbr @ana"))
+      (should (equal (plist-get (append (seq-drop (car items) 2) nil) :keys) "C-c C-y b"))
+      (should (assoc "All Templates" items))
+      (should (keymapp (oxytempel--menu-filter nil)))))
+  ;; text-mode solo tiene plantillas text/any: ni menú
+  (with-temp-buffer
+    (text-mode)
+    (should-not (keymap-lookup text-mode-map "<menu-bar> <oxytempel>"))))
+
+(ert-deftest oxytempel-prefix-change ()
+  (with-temp-buffer
+    (nxml-mode)
+    (unwind-protect
+        (progn
+          (customize-set-variable 'oxytempel-key-prefix "C-c t")
+          ;; at once, without opening the buffer again
+          (should (eq (keymap-lookup nxml-mode-map "C-c t e") 'oxytempel-insert-ex))
+          (should-not (keymap-lookup nxml-mode-map "C-c C-y e"))
+          (customize-set-variable 'oxytempel-key-prefix nil)
+          (should-not (keymap-lookup nxml-mode-map "C-c t e")))
+      (customize-set-variable 'oxytempel-key-prefix "C-c C-y"))
+    (should (eq (keymap-lookup nxml-mode-map "C-c C-y e") 'oxytempel-insert-ex))))
+
+(ert-deftest oxytempel-list ()
+  (with-temp-buffer
+    (nxml-mode)
+    (insert "x")
+    (let ((origin (current-buffer)))
+      (oxytempel-list-templates)
+      (with-current-buffer (format "*Oxygen templates: %s*" (buffer-name origin))
+        (should (eq major-mode 'oxytempel-list-mode))
+        (let ((ex (cadr (assq 'ex tabulated-list-entries))))
+          (should (equal (aref ex 0) "C-c C-y e"))
+          (should (equal (aref ex 1) "Ctrl+Alt+E"))
+          (should (equal (aref ex 2) "ex")))
+        ;; RET inserta en el búfer de origen
+        (goto-char (point-min))
+        (while (not (eq (tabulated-list-get-id) 'pilcrow))
+          (forward-line 1))
+        (oxytempel-list-insert))
+      (should (eq (current-buffer) origin))
+      (should (equal (buffer-string) "x¶"))
+      (kill-buffer (format "*Oxygen templates: %s*" (buffer-name origin))))))
+
+(ert-deftest oxytempel-oxygen-settings ()
+  (oxytempel-tests-with-dir dir
+    (let ((process-environment (cons (concat "HOME=" dir) process-environment)))
+      (dolist (v '("3.0" "29.0" "27.1"))
+        (oxytempel-tests-touch (format "%s.com.oxygenxml/oxyOptionsSa%s.xml" dir v)))
+      (should (equal (mapcar #'file-name-nondirectory (oxytempel--oxygen-settings))
+                     '("oxyOptionsSa29.0.xml" "oxyOptionsSa27.1.xml" "oxyOptionsSa3.0.xml"))))))
+
+(ert-deftest oxytempel-import-export ()
+  (oxytempel-tests-with-dir dir
+    (let ((oxytempel-templates-file (concat dir "oxygen.eld"))
+          (back (concat dir "back.xml")))
+      (write-region "a mano" nil oxytempel-templates-file nil 'silent)
+      ;; the commands return their message (batch Emacs has no echo area)
+      (should (string-match-p "56 templates written.*\nkeys under C-c C-y: b d e i p\nthe previous file is in oxygen.eld~"
+                              (oxytempel-import oxytempel-tests-data)))
+      ;; el anterior, con ~
+      (should (equal (with-temp-buffer
+                       (insert-file-contents (concat oxytempel-templates-file "~"))
+                       (buffer-string))
+                     "a mano"))
+      (should (file-exists-p oxytempel-templates-file))
+      (should (string-match-p "56 templates written to .*; in Oxygen" (oxytempel-export back)))
+      (should (with-temp-buffer (insert-file-contents back)
+                                (search-forward "<serialized" nil t)))
+      (should-error (oxytempel-import (concat dir "none.xml")) :type 'user-error))))
 
 (ert-deftest oxytempel-key-inserts ()
   (with-temp-buffer
@@ -260,11 +352,19 @@ minibuffer prompts.  Return the paragraph, with | at point."
       (should (equal (buffer-string) "a\nb")))))
 
 (ert-deftest oxytempel-mode-off ()
-  (oxytempel-mode -1)
-  (unwind-protect
-      (progn
-        (should-not (member oxytempel-templates-file (ensure-list tempel-path)))
-        (should-not (memq #'oxytempel--element tempel-user-elements)))
-    (oxytempel-mode 1)))
+  (with-temp-buffer
+    (nxml-mode)
+    (should (keymap-lookup nxml-mode-map "C-c C-y e"))
+    (oxytempel-mode -1)
+    (unwind-protect
+        (progn
+          (should-not (member oxytempel-templates-file (ensure-list tempel-path)))
+          (should-not (memq #'oxytempel--element tempel-user-elements))
+          ;; las teclas y el menú se van con el modo
+          (should-not (keymap-lookup nxml-mode-map "C-c C-y e"))
+          (should-not (keymap-lookup nxml-mode-map "<menu-bar> <oxytempel>")))
+      (oxytempel-mode 1))
+    ;; and they come back, in the buffer already open too
+    (should (eq (keymap-lookup nxml-mode-map "C-c C-y e") 'oxytempel-insert-ex))))
 
 ;;; oxytempel-tests.el ends here

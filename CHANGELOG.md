@@ -4,6 +4,30 @@
 
 ## Unreleased
 
+- Emacs: an *Oxygen* menu in the menu bar of the buffers that have
+  templates of their own type (XML, XSLT...), with the templates that
+  have a key, all of them in a submenu, and the commands below.
+- Emacs: `M-x oxytempel-list-templates` shows the templates of the buffer
+  in a table (key, Oxygen shortcut, names, description); RET inserts one,
+  `o` shows it in `oxygen.eld`.
+- Emacs: `M-x oxytempel-import` imports from Oxygen's newest settings file
+  (or another) and binds the new keys at once, in every buffer;
+  `M-x oxytempel-export` writes a file for Oxygen;
+  `M-x oxytempel-open-templates-file` and `M-x oxytempel-manual`.
+- Emacs: which-key shows the names of the templates under `C-c C-y`, and
+  `C-h k` gives each key's Oxygen name, shortcut and description.  Turning
+  the mode on binds the keys in the buffers already open too; turning it
+  off takes the keys and the menu away; a new `oxytempel-key-prefix`, set
+  with `setopt` or Customize, applies at once.
+- Command line: `list` and `import` read Oxygen's newest settings file in
+  `~/.com.oxygenxml` when no file is given.  `import` keeps the file it
+  overwrites as `OUTPUT~`, names the keys it gives, and warns when two
+  shortcuts would give the same key.  `list` prints aligned columns, with
+  the shortcut as Oxygen shows it (`Ctrl+Alt+E`) and the Emacs key, in
+  colour on a terminal (`NO_COLOR` turns it off).  Errors name the file
+  and say briefly what is wrong; a mistyped subcommand gets a suggestion.
+- Manuals: a `~` written in the LaTeX as `\~` came out as an accent in the
+  PDFs; fixed.
 - A user manual, in English and Spanish (`docs/MANUAL_en.pdf`,
   `docs/MANUAL_es.pdf`, made with LuaLaTeX from their `.tex`): the
   installation, getting the templates out of Oxygen, the configuration,

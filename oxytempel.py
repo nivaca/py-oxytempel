@@ -5,15 +5,16 @@
 """oxytempel: plantillas de código de Oxygen XML Editor en Tempel (Emacs), y de vuelta.
 
 Órdenes:
-    oxytempel import ARCHIVO.xml [-o SALIDA.eld] [--all]
+    oxytempel import [ARCHIVO.xml] [-o SALIDA.eld] [--all]
     oxytempel export ARCHIVO.eld ... [-o SALIDA.xml]
-    oxytempel list ARCHIVO.xml [--all]
+    oxytempel list [ARCHIVO.xml] [--all]
     oxytempel xpath EXPR ... < DOCUMENTO.xml
     oxytempel install CARPETA
 
 «import» lee el archivo que exporta Oxygen (Preferences > Editor > Templates >
 Code Templates > Export) y escribe un archivo de plantillas de Tempel; deja
-fuera las plantillas de fábrica de Oxygen, salvo con --all.  «export» hace el
+fuera las plantillas de fábrica de Oxygen, salvo con --all.  Sin ARCHIVO, lee
+el archivo de opciones de Oxygen más nuevo de ~/.com.oxygenxml.  «export» hace el
 camino inverso: escribe un archivo que Oxygen puede importar.  Las variables
 de Oxygen (${caret}, ${selection}, ${id}, ${ask(...)}, ${xpath_eval(...)},
 ${date(...)} y las demás) pasan a elementos propios (ox-...), que define
@@ -29,6 +30,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -48,6 +50,8 @@ HELP_EXPORT = "convert Tempel files to an Oxygen code templates file"
 HELP_LIST = "list the templates of an Oxygen file, marking the stock ones"
 HELP_XPATH = "evaluate XPath expressions on the XML document read from stdin (used by Emacs)"
 HELP_INSTALL = "copy oxytempel.el and oxytempel.py to an Emacs Lisp folder"
+HELP_FILE = ("Oxygen's settings file (oxyOptionsSa*.xml) or an export of its code templates "
+             "(default: the newest settings file in ~/.com.oxygenxml)")
 
 
 # ---------------------------------------------------------------------------
@@ -1028,6 +1032,87 @@ def xpath_eval(document: str, expressions: list[str], base_uri: str | None = Non
 # Órdenes
 # ---------------------------------------------------------------------------
 
+class Failure(Exception):
+    """Un error que se le dice al usuario tal cual, sin más."""
+
+
+# Los modificadores de Oxygen, como los muestra en sus menús (M1 es Command en macOS)
+MODIFIERS = {"ctrl": "Ctrl", "control": "Ctrl", "alt": "Alt", "shift": "Shift", "meta": "Meta",
+             "M1": "Ctrl", "M2": "Shift", "M3": "Alt"}
+# The prefix of the keys in Emacs, unless changed (oxytempel-key-prefix)
+KEY_PREFIX = "C-c C-y"
+
+
+def shortcut(accelerator: str) -> str:
+    """ACCELERATOR ("ctrl alt E", "M1 B") as Oxygen shows it: Ctrl+Alt+E."""
+    *mods, last = accelerator.split()
+    return "+".join([MODIFIERS.get(m, m) for m in mods] + [last.upper() if len(last) == 1 else last])
+
+
+def emacs_key(accelerator: str | None) -> str | None:
+    """The key that oxytempel.el binds for ACCELERATOR, with the usual prefix; None if none."""
+    last = (accelerator or "").split()[-1:] or [""]
+    # only a letter (or a sign): F12 and the other special keys get none
+    return f"{KEY_PREFIX} {last[0].lower()}" if len(last[0]) == 1 else None
+
+
+def oxygen_settings() -> list[Path]:
+    """Oxygen's settings files in ~/.com.oxygenxml, the newest version first."""
+    def version(p: Path) -> tuple:
+        m = re.search(r"(\d+(?:\.\d+)*)\.xml$", p.name)
+        return tuple(int(n) for n in m.group(1).split(".")) if m else ()
+    folder = Path.home() / ".com.oxygenxml"
+    return sorted(folder.glob("oxy*OptionsSa*.xml"), key=version, reverse=True)
+
+
+def _source(arg: str | None) -> Path:
+    """The Oxygen file to read: ARG, or else the newest settings file."""
+    if arg:
+        return Path(arg).expanduser()
+    found = oxygen_settings()
+    if not found:
+        raise Failure("no file given, and no Oxygen settings file (oxyOptionsSa*.xml) "
+                      "in ~/.com.oxygenxml")
+    _note(f"reading {_home(found[0])}")
+    return found[0]
+
+
+def _home(p: Path | str) -> str:
+    """P with ~ for the home folder, as it is shown."""
+    s, home = str(p), str(Path.home())
+    return "~" + s[len(home):] if s == home or s.startswith(home + os.sep) else s
+
+
+def _read_templates(path: Path) -> list[Template]:
+    """The templates of PATH, with an error that names the file."""
+    try:
+        templates = read_oxygen(path)
+    except ET.ParseError as e:
+        raise Failure(f"{path}: not an XML file ({e})") from None
+    if not templates:
+        _note(f"no code templates in {path} (it should be Oxygen's settings file, "
+              "or an export of its Code Templates)")
+    return templates
+
+
+def _color(stream) -> bool:
+    """Whether STREAM gets colours: a terminal, and no NO_COLOR."""
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("FORCE_COLOR"):
+        return True
+    return stream.isatty() and os.environ.get("TERM") != "dumb"
+
+
+def _paint(s: str, code: str, on: bool) -> str:
+    return f"\033[{code}m{s}\033[0m" if on else s
+
+
+def _note(message: str) -> None:
+    """A message for the user, on standard error."""
+    print(f"oxytempel: {message}", file=sys.stderr)
+
+
 def _write(text: str, out: str | None) -> None:
     if out in (None, "-"):
         sys.stdout.write(text)
@@ -1037,16 +1122,54 @@ def _write(text: str, out: str | None) -> None:
         Path(out).expanduser().write_text(text, encoding="utf-8")
 
 
+def _backup(out: str | None) -> Path | None:
+    """Copy OUT to OUT~ before it is written over; the copy, or None."""
+    if out in (None, "-"):
+        return None
+    path = Path(out).expanduser()
+    if not path.is_file():
+        return None
+    backup = path.with_name(path.name + "~")
+    shutil.copy2(path, backup)
+    return backup
+
+
+def clashes(templates: list[Template]) -> list[str]:
+    """Warnings for shortcuts that end in the same letter in the same Emacs section."""
+    seen: dict[tuple[str, str], Template] = {}
+    out = []
+    for t in templates:
+        key = emacs_key(t.accelerator) if t.enabled else None
+        if not key:
+            continue
+        first = seen.setdefault((section_of(t), key), t)
+        if first is not t:
+            out.append(f"{shortcut(first.accelerator)} ({first.name}) and "
+                       f"{shortcut(t.accelerator)} ({t.name}) both give {key}: "
+                       "in Emacs only one of them keeps it")
+    return out
+
+
 def cmd_import(args) -> int:
-    templates = read_oxygen(Path(args.file))
+    source = _source(args.file)
+    templates = _read_templates(source)
     stock = load_stock()
     if not args.all and not stock:
-        print("oxytempel: no list of stock templates found; importing all of them", file=sys.stderr)
+        _note("no list of stock templates found; importing all of them")
     chosen = [t for t in templates if args.all or not is_stock(t, stock)]
-    _write(to_tempel(chosen, Path(args.file).name), args.output)
+    for w in clashes(chosen):
+        _note(w)
+    backup = _backup(args.output)
+    _write(to_tempel(chosen, source.name), args.output)
     if args.output not in (None, "-"):
-        print(f"{len(chosen)} templates written to {args.output} "
-              f"({len(templates) - len(chosen)} stock ones left out)", file=sys.stderr)
+        left = len(templates) - len(chosen)
+        print(f"{len(chosen)} templates written to {args.output} ({left} stock ones left out)",
+              file=sys.stderr)
+        keys = sorted({k[-1] for t in chosen if t.enabled and (k := emacs_key(t.accelerator))})
+        if keys:
+            print(f"keys under {KEY_PREFIX}: {' '.join(keys)}", file=sys.stderr)
+        if backup:
+            print(f"the previous file is in {backup.name}", file=sys.stderr)
     return 0
 
 
@@ -1054,10 +1177,14 @@ def cmd_export(args) -> int:
     warnings: list[str] = []
     found = []
     for f in args.files:
-        found += from_tempel(Path(f).expanduser().read_text(encoding="utf-8"), warnings.append,
-                             only_oxygen=args.only_oxygen)
+        path = Path(f).expanduser()
+        try:
+            found += from_tempel(path.read_text(encoding="utf-8"), warnings.append,
+                                 only_oxygen=args.only_oxygen)
+        except LispError as e:
+            raise Failure(f"{f}: {e}") from None
     for w in warnings:
-        print("oxytempel: " + w, file=sys.stderr)
+        _note(w)
     _write(write_oxygen(oxygen_order(found)), args.output)
     if args.output not in (None, "-"):
         print(f"{len(found)} templates written to {args.output}", file=sys.stderr)
@@ -1066,12 +1193,29 @@ def cmd_export(args) -> int:
 
 def cmd_list(args) -> int:
     stock = load_stock()
-    for t in read_oxygen(Path(args.file)):
+    rows = []
+    own_count = stock_count = 0
+    for t in _read_templates(_source(args.file)):
         own = not is_stock(t, stock)
+        own_count += own
+        stock_count += not own
         if own or args.all:
-            key = f"  [{t.accelerator}]" if t.accelerator else ""
-            mark = "own  " if own else "stock"
-            print(f"{mark}  {t.ctype:14} {t.name}{key}")
+            key = emacs_key(t.accelerator) if t.enabled else None
+            rows.append(("own" if own else "stock", t.ctype, t.name,
+                         shortcut(t.accelerator) if t.accelerator else "", key or ""))
+    # aligned columns; no padding after the last one
+    widths = [max((len(r[i]) for r in rows), default=0) for i in range(5)]
+    color = _color(sys.stdout)
+    for r in rows:
+        cells = [r[i].ljust(widths[i]) for i in range(5)]
+        cells[0] = _paint(cells[0], "32" if r[0] == "own" else "2", color)
+        cells[4] = _paint(cells[4], "1", color and bool(r[4]))
+        print("  ".join(cells).rstrip())
+    if args.all:
+        print(f"{own_count} own templates, {stock_count} stock ones", file=sys.stderr)
+    else:
+        print(f"{own_count} own templates ({stock_count} stock ones not listed; --all lists them)",
+              file=sys.stderr)
     return 0
 
 
@@ -1087,7 +1231,7 @@ def cmd_install(args) -> int:
     dest.mkdir(parents=True, exist_ok=True)
     for src in (HERE / "lisp" / "oxytempel.el", Path(__file__).resolve()):
         shutil.copy2(src, dest / src.name)
-        print(f"copied {src.name} to {dest}", file=sys.stderr)
+        print(f"copied {src.name} to {_home(dest)}", file=sys.stderr)
     return 0
 
 
@@ -1095,13 +1239,16 @@ def main(argv=None) -> int:
     if sys.version_info < (3, 14):
         print("oxytempel needs Python 3.14 or later", file=sys.stderr)
         return 2
-    parser = argparse.ArgumentParser(prog="oxytempel", description=DESCRIPTION)
+    # suggest_on_error: "oxytempel imprt" suggests "import"
+    parser = argparse.ArgumentParser(prog="oxytempel", description=DESCRIPTION,
+                                     suggest_on_error=True)
     parser.add_argument("--version", action="version", version=f"oxytempel {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("import", help=HELP_IMPORT, description=HELP_IMPORT)
-    p.add_argument("file", help="the code templates file exported by Oxygen")
-    p.add_argument("-o", "--output", help="the Tempel file to write (default: standard output)")
+    p.add_argument("file", nargs="?", help=HELP_FILE)
+    p.add_argument("-o", "--output", help="the Tempel file to write (default: standard output); "
+                                          "an old one is kept as OUTPUT~")
     p.add_argument("--all", action="store_true", help="also import Oxygen's stock templates")
     p.set_defaults(func=cmd_import)
 
@@ -1113,7 +1260,7 @@ def main(argv=None) -> int:
     p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("list", help=HELP_LIST, description=HELP_LIST)
-    p.add_argument("file", help="the code templates file exported by Oxygen")
+    p.add_argument("file", nargs="?", help=HELP_FILE)
     p.add_argument("--all", action="store_true", help="also list the stock templates")
     p.set_defaults(func=cmd_list)
 
@@ -1129,9 +1276,20 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (OSError, ET.ParseError, LispError) as e:
-        print(f"oxytempel: {e}", file=sys.stderr)
-        return 1
+    except Failure as e:
+        _note(str(e))
+    # los errores de archivos, con el nombre y en pocas palabras
+    except FileNotFoundError as e:
+        _note(f"{e.filename}: no such file")
+    except IsADirectoryError as e:
+        _note(f"{e.filename}: a folder, not a file")
+    except PermissionError as e:
+        _note(f"{e.filename}: permission denied")
+    except OSError as e:
+        _note(f"{e.filename}: {e.strerror}" if e.filename else str(e))
+    except (ET.ParseError, LispError) as e:
+        _note(str(e))
+    return 1
 
 
 if __name__ == "__main__":

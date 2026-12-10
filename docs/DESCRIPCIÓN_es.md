@@ -54,8 +54,8 @@ de fábrica que se haya editado ya no coincide, y cuenta como propia.
 
 `oxytempel.py` está escrito en Python 3.14, con la biblioteca estándar
 (ElementTree para leer el XML) y, solo para XPath, saxonche (Saxon HE).
-`oxytempel.el` necesita Emacs 29.1 y Tempel.  Son unas 1.140 líneas de
-Python y 480 de Lisp, más las pruebas.
+`oxytempel.el` necesita Emacs 29.1 y Tempel.  Son unas 1.300 líneas de
+Python y 820 de Lisp, más las pruebas.
 
 ### El fin de una variable
 
@@ -108,47 +108,52 @@ enlaza `lisp/oxytempel.el` en su carpeta de compilación, y
 `oxytempel.el` sigue ese enlace hasta el clon y mira en su carpeta y en
 la de arriba.  Si no lo halla, usa la orden `oxytempel` del RPM.
 
+### Menú, lista e importación desde Emacs
+
+En un Emacs gráfico, los búferes con plantillas de su propio tipo tienen
+un menú *Oxygen*, que se arma al abrirse (un `menu-item` con `:filter`):
+las plantillas con tecla, todas en un submenú, y las órdenes.
+`oxytempel-list-templates` las muestra en una tabla desde la que RET
+inserta.  `oxytempel-import` propone el archivo de preferencias más nuevo
+de Oxygen, llama a `oxytempel.py import` y reasigna las teclas en todos
+los búferes; como Tempel compara fechas en segundos enteros, vacía además
+su caché.  Cada tecla se asigna como `("abbr @ana" . ORDEN)`, así que
+which-key muestra el nombre de la plantilla, y oxytempel recuerda lo que
+asignó: al apagar el modo lo quita, y un prefijo nuevo vale enseguida.
+En Python, `list` e `import` buscan solos el archivo de Oxygen, `import`
+guarda el anterior con `~` y avisa si dos atajos dan la misma tecla.
+
 ### Guía, hojas de referencia y manual
 
-Para quien usa Emacs hay una guía, `docs/EMACS_es.md` (y `docs/EMACS.md`
-en inglés), y una hoja de referencia en cada lengua, en
-`docs/cheatsheet/`, con dos páginas: la primera para Emacs (la
-configuración, las teclas, las variables, las opciones) y la segunda para
-la línea de comandos, porque lo uno se usa a diario y lo otro de vez en
-cuando.  Las hojas están en LaTeX, con un preámbulo común
-(`mypreamble.tex`); `tools/cheatsheet.py` las compila con LuaLaTeX y
-comprueba que cada una tenga sus dos páginas, señal de que nada se
-desbordó.  Los PDF se guardan en git,
-de modo que el código fuente y el RPM los llevan sin necesitar LaTeX, y
-se adjuntan firmados a cada versión.
-
-El manual del usuario (`docs/MANUAL_es.pdf` y `docs/MANUAL_en.pdf`, unas
-treinta páginas cada uno) lo cuenta todo: la instalación, cómo sacar las
-plantillas de Oxygen, la configuración, los campos, cada opción con su
-sección, una tabla de todas las teclas, el archivo de plantillas, la
-vuelta a Oxygen, la línea de comandos y los problemas con su remedio, con
-un índice.  Tiene la forma de los manuales de py-words y py-abbr (memoir,
-Junicode, makeindex) y lo compone `latexmk` en `docs/`.
+Hay una guía (`docs/EMACS_es.md`), una hoja de referencia de dos páginas
+y un manual de unas treinta páginas, con índice, en cada lengua.  Hojas y
+manuales están en LaTeX; `tools/cheatsheet.py` comprueba que cada hoja
+quepa en dos páginas.  Los PDF se guardan en git y se adjuntan firmados a
+cada versión.
 
 ## Validación
 
-Hay 70 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
+Hay 79 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
 los casos difíciles del manual.  `test_tempel.py` prueba los nombres, el
 lector y el escritor de Lisp, las secciones, la ida y la vuelta de las 365
 plantillas y la exportación de plantillas escritas a mano.
-`test_cli.py` corre las órdenes como programa, y el XPath sobre
-documentos TEI, sin espacio de nombres y mal formados.  `test_emacs.py`
-corre, en un Emacs sin configuración, las 27 pruebas ERT de
+`test_cli.py` corre las órdenes como programa (el archivo de Oxygen
+hallado solo, la copia `~`, las columnas de `list`, los mensajes de
+error), y el XPath sobre documentos TEI, sin espacio de nombres y mal
+formados.  `test_emacs.py`
+corre, en un Emacs sin configuración, las 33 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
 calculados, el lugar del cursor, la sangría, las preguntas, las teclas,
 una función de ids que no existe y dónde se encuentra `oxytempel.py` y el XPath en un búfer que visita
 un archivo (un error que venía desde 0.1.0: con saxonche 13, el URI base
 del documento ya no se puede asignar como atributo, y esos valores
-salían vacíos).  `test_docs.py` contrasta las guías,
+salían vacíos), además del menú, la lista, importar y exportar desde
+Emacs, el cambio de prefijo y las teclas que se van con el modo.
+`test_docs.py` contrasta las guías,
 los manuales y las hojas de referencia con el código: que exista cada opción y función
 que nombran, que cada opción esté documentada, que las órdenes sean
 reales, que la receta de straight.el sea la sencilla y encuentre el
@@ -183,8 +188,11 @@ Desde el código fuente, se exportan las plantillas desde Oxygen (*Options >
 Preferences > Editor > Templates > Code Templates > Export*), o se toma su
 archivo de preferencias tal cual, y se corre:
 
-    python3 oxytempel.py import "code templates.xml" -o ~/.emacs.d/oxygen.eld
+    python3 oxytempel.py import -o ~/.emacs.d/oxygen.eld
     python3 oxytempel.py install ~/.emacs.d/lisp
+
+(sin archivo, `import` lee el archivo de preferencias más nuevo de
+`~/.com.oxygenxml`; uno exportado se da como primer argumento).
 
 Con straight.el, la parte de Emacs se instala desde el repositorio con
 la receta `(:host github :repo "nivaca/py-oxytempel")`, sin `:files`,
@@ -197,4 +205,6 @@ comandos.  Sin straight.el basta con `(require 'oxytempel)` y
 prefijo de las teclas, la función de los ids, si el resultado de XPath es
 editable y si el cursor empieza en `${caret}`.  La vuelta a Oxygen es
 `python3 oxytempel.py export ~/.emacs.d/oxygen.eld -o vuelta.xml`, que se
-importa en la misma página de preferencias.
+importa en la misma página de preferencias.  Desde Emacs, `M-x
+oxytempel-import` y `M-x oxytempel-export` hacen lo mismo, y el menú
+*Oxygen* las reúne.

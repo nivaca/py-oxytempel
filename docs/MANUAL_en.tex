@@ -393,6 +393,15 @@ in the same way.
   change.
 \end{description}
 
+\noindent
+\index{settings file, found by itself}%
+Given no file, \texttt{list} and \texttt{import} read the settings file
+themselves: the newest version in \path{~/.com.oxygenxml}, which they
+name (\enquote{\texttt{reading
+~/.com.oxygenxml/oxyOptionsSa29.0.xml}}). In Emacs,
+\texttt{M-x oxytempel-import} offers the same file
+(section~\ref{sec:import-emacs}).
+
 \subsection{Seeing what is there}
 \label{sec:list}
 
@@ -402,24 +411,31 @@ Schematron, CSS and others, and an exported file has them all, mixed with
 yours. \texttt{oxytempel list} shows which are which:
 
 \begin{verbatim}
-$ oxytempel list ~/.com.oxygenxml/oxyOptionsSa29.0.xml
-own    text/any       id random
-own    text/xml       >>> app
-own    text/xml       ab ab
-own    text/xml       abbr @ana  [M1 B]
+$ oxytempel list
+oxytempel: reading ~/.com.oxygenxml/oxyOptionsSa29.0.xml
+own  text/any  id random
+own  text/xml  >>> app
+own  text/xml  ab ab
+own  text/xml  abbr @ana                     Ctrl+B            C-c C-y b
 ...
-own    text/xml       ex  [ctrl alt E]
+own  text/xml  ex                            Ctrl+Alt+E        C-c C-y e
 ...
-own    text/xml       xml:id auto  [ctrl alt shift I]
+own  text/xml  xml:id auto                   Ctrl+Alt+Shift+I  C-c C-y i
+...
+57 own templates (309 stock ones not listed; --all lists them)
 \end{verbatim}
 
 \noindent
 Each line has the mark \texttt{own} or \texttt{stock}, the type of the
 template (\texttt{text/xml} for XML documents, \texttt{text/xsl} for
-XSLT, \texttt{text/any} for any document), its name and, between
-brackets, its shortcut, if it has one. Without \texttt{--all}, only your
+XSLT, \texttt{text/any} for any document), its name and, if it has a
+shortcut, the shortcut as Oxygen shows it and the key it gets in Emacs
+(section~\ref{sec:keys-oxygen}). Without \texttt{--all}, only your
 own are listed. A stock template that you changed in Oxygen counts as
-your own: it is compared by its text, not only by its name.
+your own: it is compared by its text, not only by its name. In a
+terminal the marks are in colour (\texttt{NO\_COLOR} turns it off); the
+lines that name the file and count the templates go to the standard
+error, so that a pipe gets only the list.
 
 \subsection{Converting them}
 \label{sec:import}
@@ -430,8 +446,11 @@ Tempel file:
 
 \begin{verbatim}
 $ cd ~/.emacs.d
-$ oxytempel import ~/.com.oxygenxml/oxyOptionsSa29.0.xml -o oxygen.eld
+$ oxytempel import -o oxygen.eld
+oxytempel: reading ~/.com.oxygenxml/oxyOptionsSa29.0.xml
 57 templates written to oxygen.eld (309 stock ones left out)
+keys under C-c C-y: b d e i p
+the previous file is in oxygen.eld~
 \end{verbatim}
 
 \noindent
@@ -440,13 +459,19 @@ The stock templates are left out, unless \texttt{--all} is given. Without
 The file is plain Emacs Lisp data, which can be read and edited
 (section~\ref{sec:file}).
 
-\index{oxygen.eld!overwritten by import}%
-\texttt{import} overwrites the file it writes. Keep your own Tempel
-templates, those written by hand, in another file (the usual
-\texttt{templates} or \texttt{tempel.eld} of Tempel), never in
-\texttt{oxygen.eld}, or the next import will remove them. Before
-importing again over a file that you changed by hand, keep a copy, or
-send your changes to Oxygen first (section~\ref{sec:export}).
+\index{oxygen.eld!overwritten by import}\index{oxygen.eld~@\texttt{oxygen.eld\textasciitilde{}}}%
+\texttt{import} overwrites the file it writes, and keeps the one that was
+there with a \texttt{\textasciitilde{}} at the end of its name (\texttt{oxygen.eld\textasciitilde{}}),
+until the next import. Keep your own Tempel templates, those written by
+hand, in another file (the usual \texttt{templates} or
+\texttt{tempel.eld} of Tempel), never in \texttt{oxygen.eld}, or the next
+import will remove them. Changes made by hand to \texttt{oxygen.eld} are
+better sent to Oxygen before importing again (section~\ref{sec:export}).
+
+\index{shortcuts of Oxygen!ending in the same letter}%
+If two shortcuts would give the same key in Emacs (\key{Ctrl+Alt+E} and
+\key{Ctrl+E}, both \key{C-c C-y e}, in templates of the same type),
+\texttt{import} says so, since only one of the two keeps the key.
 
 \subsection{The names of the templates}
 \label{sec:names}
@@ -713,7 +738,9 @@ converted, so that they can go back, but are never offered in Emacs.
 
 \noindent
 A template that had a shortcut in Oxygen has also a key
-(section~\ref{sec:keys-oxygen}). In the list of \el{tempel-insert}, the
+(section~\ref{sec:keys-oxygen}), and in a graphical Emacs every template
+is in the \menu{Oxygen} menu (section~\ref{sec:menu}). In the list of
+\el{tempel-insert}, the
 beginning of each template's text is shown beside its name; its
 description in Oxygen, if it had one, is the template's documentation,
 which Tempel adds below the preview, and which a completion popup (Corfu's,
@@ -956,25 +983,28 @@ pasted from Oxygen.
 
 \index{keys!when they are bound}\index{after-change-major-mode-hook}%
 The keys are bound when a buffer's major mode starts, and only for the
-templates that apply in that buffer (section~\ref{sec:where}). Each key
+templates that apply in that buffer (section~\ref{sec:where}); when the
+mode is turned on, the buffers already open get theirs too. Each key
 calls a command named after its template,
 \el{oxytempel-insert-ex} for instance, which looks for the
 template when it is called: so a key does nothing where its template does
 not apply, and says \enquote{\texttt{No template with the shortcut
-\ldots\ here}}. The keys go in the mode's own map; they are not global.
+Ctrl+Alt+E here}}. The keys go in the mode's own map; they are not
+global, and turning the mode off takes them away.
 
 From this, some things follow:
 \begin{itemize}
-\item A buffer that was already open when the mode was turned on has no
-  keys yet. \texttt{M-x revert-buffer}, or starting its mode again
-  (\texttt{M-x nxml-mode}), binds them. With the \texttt{:hook} of
-  section~\ref{sec:straight} this does not happen: the mode is turned on
-  before the first XML buffer finishes opening.
 \item \key{C-c C-y C-h} lists the keys of the current buffer, with their
-  commands, and \key{C-h k C-c C-y e} tells what a key inserts. If you use
-  which-key (built into Emacs 30), it shows them after \key{C-c C-y}.
+  commands, and \key{C-h k C-c C-y e} tells what a key inserts: the
+  template's name in Oxygen, its shortcut and its description.
+  \texttt{M-x oxytempel-list-templates} shows them all in a table
+  (section~\ref{sec:list-emacs}).
+\item \index{which-key}If you use which-key (built into Emacs 30), it
+  shows the keys after \key{C-c C-y} with the names of the templates
+  (\texttt{abbr @ana}, \texttt{ex}), not those of the commands.
 \item If two shortcuts end in the same letter, only one keeps the key;
-  the other template is still inserted by name.
+  the other template is still inserted by name. \texttt{import} warns
+  about it (section~\ref{sec:import}).
 \item A shortcut that ends in a function key or another special key
   (\key{Alt+F12}, the context-menu key) gets no key.
 \end{itemize}
@@ -991,8 +1021,10 @@ to bind no keys at all:
 \end{verbatim}
 
 \noindent
-The change takes effect in the buffers whose mode starts after it; the
-others keep the keys they had until they are reverted.
+Set this way, or with \texttt{customize}, the change takes effect at
+once, in every buffer: the old keys go, and the new ones are bound. A
+plain \el{setq} only changes the variable; the keys follow when the mode
+is turned on again.
 
 \subsection{Keys of one's own under the same prefix}
 \label{sec:own-keys}
@@ -1009,16 +1041,106 @@ another mode there is no clash: \key{C-c C-y e} in \texttt{LaTeX-mode}
 and the \key{C-c C-y e} of an XML template live in different maps.
 
 % ==================================================================
+\section{Working from Emacs}
+\label{sec:from-emacs}
+
+Besides the keys, oxytempel has a menu and a few commands, so that the
+usual work (seeing the templates, inserting one, importing them again
+after a change in Oxygen) can be done without leaving Emacs.
+
+\subsection{The Oxygen menu}
+\label{sec:menu}
+
+\index{menu}\index{Oxygen menu}%
+In a graphical Emacs, the buffers that have templates of their own type
+(XML, XSLT, CSS\ldots, not only those of \texttt{text/any}) have a menu
+\menu{Oxygen} in the menu bar. It is made each time it opens, for the
+buffer at hand:
+\begin{itemize}
+\item first, the templates that have a key, with the key beside them;
+\item \menu{All Templates}, a submenu with all the templates of the
+  buffer, by name; the description of each is shown as its tooltip;
+\item \menu{Insert a Template\ldots} (\el{tempel-insert}) and
+  \menu{List the Templates} (section~\ref{sec:list-emacs});
+\item \menu{Import from Oxygen\ldots} and \menu{Export to Oxygen\ldots}
+  (section~\ref{sec:import-emacs}), and \menu{Open the Templates File},
+  which visits \texttt{oxygen.eld};
+\item \menu{Customize} and \menu{Read the Manual}.
+\end{itemize}
+
+\noindent
+A template chosen in the menu is inserted as with a key: a selected text
+goes where \ox{selection} is. The menu goes with the mode, as the keys do.
+
+\subsection{The list of templates}
+\label{sec:list-emacs}
+
+\index{oxytempel-list-templates}\index{list of templates}%
+\texttt{M-x oxytempel-list-templates} shows, in a buffer of its own, the
+Oxygen templates that apply in the current buffer, one per line: the key,
+the shortcut in Oxygen, the name in Oxygen, the name in Tempel (the one
+typed for \key{M-+}), and the first line of the description. A click on
+the title of a column sorts by it.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Key & In the list\\
+\midrule
+\key{RET} & inserts the template of the line in the buffer it came from\\
+\key{o} & shows the template in \texttt{oxygen.eld}\\
+\key{g} & reads the templates again\\
+\key{q} & closes the list\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Importing and exporting}
+\label{sec:import-emacs}
+
+\index{oxytempel-import}\index{oxytempel-export}%
+\texttt{M-x oxytempel-import} does what \texttt{oxytempel import} does
+(section~\ref{sec:import}), into \el{oxytempel-templates-file}, and then
+reads the templates again and binds their keys, in every buffer, with no
+need to restart or revert anything. It asks for the file, and offers
+Oxygen's newest settings file in \path{~/.com.oxygenxml}: \key{RET}
+takes it. With a prefix (\key{C-u M-x oxytempel-import}), the stock
+templates come too. The previous file stays as \texttt{oxygen.eld\textasciitilde{}}; if
+\texttt{oxygen.eld} is open with changes not saved, it asks first.
+
+\texttt{M-x oxytempel-export} writes the templates of
+\el{oxytempel-templates-file} to a file that Oxygen imports
+(section~\ref{sec:export}), \path{~/code-templates.xml} unless another
+is given; with a prefix, those of the other files of \el{tempel-path} go
+too. In Oxygen the file is imported in \menu{Options\then
+Preferences\then Editor\then Templates\then Code Templates}, button
+\menu{Import}.
+
+Both run \texttt{oxytempel.py}, as \ox{xpath\_eval} does
+(section~\ref{sec:opt-script}), and report in the echo area what the
+command says.
+
+\subsection{This manual}
+
+\index{oxytempel-manual}\index{manual}%
+\texttt{M-x oxytempel-manual} opens this manual, as a PDF, in Emacs;
+with a prefix, the Spanish one. It is looked for beside
+\texttt{oxytempel.py} (in straight.el's clone) and in
+\path{/usr/share/doc/py-oxytempel/} (the RPM); if it is in neither, it is
+opened on GitHub.
+
+% ==================================================================
 \section{All the options}
 \label{sec:options}
 
 \index{options}\index{customize}%
 All the options are in a group of their own, \texttt{M-x customize-group
 RET oxytempel}, and can be set in the init file with \el{setopt}, or in
-the \texttt{:custom} of \texttt{use-package}. Those about the mode and the
-keys (\el{oxytempel-templates-file}, \el{oxytempel-key-prefix}) are better
-set before the mode is turned on; the others can be changed at any time
-and act on the next template.
+the \texttt{:custom} of \texttt{use-package}.
+\el{oxytempel-templates-file} is better set before the mode is turned on;
+\el{oxytempel-key-prefix}, set with \el{setopt} or \texttt{customize},
+takes effect at once; the others can be changed at any time and act on
+the next template.
 
 \begin{center}
 \begin{tabular}{@{}>{\raggedright}p{0.38\textwidth}>{\raggedright}p{0.26\textwidth}p{0.28\textwidth}@{}}
@@ -1043,7 +1165,7 @@ Option & Default & Section\\
 \index{oxytempel-templates-file}%
 The Tempel file written by \texttt{oxytempel import}. The mode adds it to
 \el{tempel-path} when it is turned on; to change it later, turn the mode
-off, set it, and turn the mode on again. It can be any path; \texttt{\~}
+off, set it, and turn the mode on again. It can be any path; \texttt{\textasciitilde{}}
 is understood.
 
 \subsection{\texttt{oxytempel-key-prefix}}
@@ -1051,7 +1173,8 @@ is understood.
 
 \index{oxytempel-key-prefix}%
 The prefix of the keys of section~\ref{sec:keys-oxygen}, as a string in
-the notation of \el{keymap-set}; \texttt{nil} binds no keys.
+the notation of \el{keymap-set}; \texttt{nil} binds no keys. A new value
+given with \el{setopt} or \texttt{customize} replaces the keys at once.
 
 \subsection{\texttt{oxytempel-start-at-caret}}
 \label{sec:opt-caret}
@@ -1279,7 +1402,9 @@ $ oxytempel export ~/.emacs.d/oxygen.eld -o back.xml
 
 \noindent
 In Oxygen, \menu{Options\then Preferences\then Editor\then Templates\then
-Code Templates}, button \menu{Import}, and choose \texttt{back.xml}.
+Code Templates}, button \menu{Import}, and choose \texttt{back.xml}. From
+Emacs, \texttt{M-x oxytempel-export} does the same
+(section~\ref{sec:import-emacs}).
 A file that was
 imported and not changed comes back exactly as Oxygen exported it, in
 Oxygen's order (by type, then by name).
@@ -1335,9 +1460,9 @@ Tempel, add \texttt{--only-oxygen}: only the templates with an
 
 \index{command line}\index{oxytempel (the command)}%
 \begin{verbatim}
-oxytempel import FILE [-o OUTPUT] [--all]
+oxytempel import [FILE] [-o OUTPUT] [--all]
 oxytempel export FILE... [-o OUTPUT] [--only-oxygen]
-oxytempel list FILE [--all]
+oxytempel list [FILE] [--all]
 oxytempel install FOLDER
 oxytempel xpath [--base-uri URI] EXPR... < DOCUMENT
 oxytempel --version
@@ -1348,24 +1473,31 @@ oxytempel --help
 \texttt{-h} or \texttt{--help} after a subcommand gives its own help.
 Messages (how many
 templates were written, warnings, errors) go to the standard error, so
-that the standard output keeps only the result. The exit status is 0 when
-all went well, 1 when a file could not be read or written (or is not
-well formed), and 2 for a wrong command line or a Python older than 3.14.
+that the standard output keeps only the result. An error names the file
+and says what is wrong with it, in a few words:
+\enquote{\texttt{oxytempel: back.xml: no such file}},
+\enquote{\texttt{oxytempel: notes.txt: not an XML file (\ldots)}}. A
+mistyped subcommand gets a suggestion (\enquote{\texttt{maybe you meant
+'import'?}}). The exit status is 0 when all went well, 1 when a file
+could not be read or written (or is not well formed), and 2 for a wrong
+command line or a Python older than 3.14.
 
 \begin{description}
 \item[\normalfont\texttt{import FILE}] converts the templates of
   \texttt{FILE} (exported by Oxygen, or its settings file) to a Tempel
-  file (section~\ref{sec:import}). \texttt{-o OUTPUT} (or
-  \texttt{--output}) writes it there; without it, or with \texttt{-o -},
-  to the standard output. \texttt{--all} takes also Oxygen's stock
-  templates.
+  file (section~\ref{sec:import}); without \texttt{FILE}, those of the
+  newest settings file in \path{~/.com.oxygenxml}. \texttt{-o OUTPUT}
+  (or \texttt{--output}) writes it there, keeping the old one as
+  \texttt{OUTPUT\textasciitilde{}}; without it, or with \texttt{-o -}, to the standard
+  output. \texttt{--all} takes also Oxygen's stock templates.
 \item[\normalfont\texttt{export FILE\ldots}] converts one or more Tempel
   files to a file that Oxygen imports (section~\ref{sec:export}).
   \texttt{-o OUTPUT} as above. \texttt{--only-oxygen} takes only the
   templates that came from Oxygen.
 \item[\normalfont\texttt{list FILE}] lists your templates in
-  \texttt{FILE}, with their type and shortcut (section~\ref{sec:list});
-  \texttt{--all} lists also the stock ones.
+  \texttt{FILE} (or in the newest settings file), with their type,
+  shortcut and key (section~\ref{sec:list}); \texttt{--all} lists also
+  the stock ones.
 \item[\normalfont\texttt{install FOLDER}] copies \texttt{oxytempel.el}
   and \texttt{oxytempel.py} to \texttt{FOLDER}, made if needed
   (section~\ref{sec:by-hand}).
@@ -1410,6 +1542,11 @@ that letter (section~\ref{sec:keys-oxygen}).\\
 \key{C-h k C-c C-y} \emph{letter} & tells which template a key
 inserts.\\
 \addlinespace
+\multicolumn{2}{@{}l}{\emph{In the list of templates (\texttt{M-x oxytempel-list-templates})}}\\
+\key{RET} & inserts the template of the line.\\
+\key{o} & shows it in \texttt{oxygen.eld}.\\
+\key{g}, \key{q} & reads the templates again; closes the list.\\
+\addlinespace
 \multicolumn{2}{@{}l}{\emph{In an active template}}\\
 \key{M-\}}, \key{M-<down>} & next field (\key{TAB}, if bound).\\
 \key{M-\{}, \key{M-<up>} & previous field (\key{S-TAB}, if bound).\\
@@ -1426,6 +1563,15 @@ inserts.\\
 \addlinespace
 \multicolumn{2}{@{}l}{\emph{Commands}}\\
 \texttt{M-x oxytempel-mode} & turns the mode on or off.\\
+\texttt{M-x oxytempel-list-templates} & the templates of the buffer, with
+their keys.\\
+\texttt{M-x oxytempel-import} & imports from Oxygen, and binds the keys
+again (\key{C-u}: the stock templates too).\\
+\texttt{M-x oxytempel-export} & writes a file for Oxygen (\key{C-u}: all
+of \el{tempel-path}).\\
+\texttt{M-x oxytempel-open-templates-file} & visits \texttt{oxygen.eld}.\\
+\texttt{M-x oxytempel-manual} & opens this manual (\key{C-u}: the Spanish
+one).\\
 \texttt{M-x customize-group RET oxytempel} & all the options.\\
 \texttt{M-x straight-pull-package RET oxytempel} & updates it
 (straight.el).\\
@@ -1440,7 +1586,8 @@ inserts.\\
 \begin{description}
 \item[\normalfont\texttt{oxygen.eld}] your Oxygen templates, where
   \el{oxytempel-templates-file} says (by default in
-  \path{~/.emacs.d/}).
+  \path{~/.emacs.d/}); beside it, \texttt{oxygen.eld\textasciitilde{}}, the one before
+  the last import.
 \item[\normalfont\path{~/.com.oxygenxml/oxyOptionsSa29.0.xml}] Oxygen's
   settings, with its templates (on Linux).
 \item[\normalfont\path{~/.emacs.d/straight/repos/py-oxytempel/}] the
@@ -1470,7 +1617,11 @@ live in your init file, or where \texttt{customize} saves them.
   (section~\ref{sec:where}). Check that Tempel reads the file:
   \key{C-h v tempel-path} must include \texttt{oxygen.eld}. Is the mode
   on? With \texttt{:hook}, only after the first XML file. Templates
-  turned off in Oxygen are never offered.
+  turned off in Oxygen are never offered. \texttt{M-x
+  oxytempel-list-templates} shows those that the buffer has.
+\item[There is no \menu{Oxygen} menu] It is only in a graphical Emacs,
+  with the menu bar on, and in buffers with templates of their own type:
+  not in a buffer whose only templates are those of \texttt{text/any}.
 \item[\normalfont\enquote{\texttt{oxytempel: XPath failed: \ldots}}] The
   message says why. Usually saxonche is missing for the Python that
   \el{oxytempel-python} names (try \texttt{python3 -c "import saxonche"}),
@@ -1492,18 +1643,21 @@ live in your init file, or where \texttt{customize} saves them.
 \item[\normalfont\enquote{\texttt{Value does not match
   oxytempel-id-function's type}}] A version older than 0.1.1, which
   wanted the function defined before the option was set. Update.
-\item[A key does nothing, or says \enquote{\texttt{No template with the
-  shortcut \ldots\ here}}] The buffer was opened before the mode was on
-  (revert it), or the template does not apply in this buffer.
+\item[A key says \enquote{\texttt{No template with the shortcut
+  \ldots\ here}}] The template does not apply in this buffer (an XSLT
+  template in a \texttt{.xml} file, say), or it is no longer in
+  \texttt{oxygen.eld}.
 \item[A key inserts another template] Two shortcuts end in the same
-  letter (section~\ref{sec:keys-oxygen}). Change the
-  \texttt{:oxygen-key} of one of them.
+  letter (section~\ref{sec:keys-oxygen}); \texttt{import} names them.
+  Change the \texttt{:oxygen-key} of one of them, or the shortcut in
+  Oxygen.
 \item[The computed part is empty] see the first two cases. In a buffer
   that visits no file, \texttt{base-uri()} and relative \texttt{doc()}
   have nothing to go on: save the file first.
 \item[An import lost my changes] \texttt{import} replaces
-  \texttt{oxygen.eld}. Next time, \texttt{export} them first
-  (section~\ref{sec:export}).
+  \texttt{oxygen.eld}, but keeps the file it replaced as
+  \texttt{oxygen.eld\textasciitilde{}}: take them from there, and \texttt{export} them
+  before the next import (section~\ref{sec:export}).
 \item[The templates work, but not as in Oxygen] Look at the template in
   \texttt{oxygen.eld}: the conversion keeps everything, and a variable
   that Emacs cannot fill is kept as \texttt{(ox-var "\ldots")}.

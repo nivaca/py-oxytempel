@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in ten stages.
+in eleven stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -264,22 +264,82 @@ the program's, and the PDFs, kept in git, are not older than their
 LaTeX; `tools/release.py` refuses them too if they are, and attaches
 them, signed, to the release.
 
+11. A menu, a list, and imports from Emacs
+------------------------------------------
+
+With everything in place, the daily use still had rough edges.  To see
+which templates a buffer had, and their keys, I had to run `oxytempel
+list` in a terminal, or press `C-c C-y C-h`, which shows command names.
+After a change in Oxygen, I went to the terminal again to import, and
+then reverted every open buffer to get the new keys.  I only use Emacs
+in its graphical form, so I wanted a menu as well.
+
+In Emacs there are now four commands.  `oxytempel-list-templates` shows
+the templates of a buffer in a table (key, shortcut, both names, the
+description); RET inserts the template of the line where the list was
+called from.  `oxytempel-import` finds Oxygen's newest settings file in
+`~/.com.oxygenxml` and offers it, runs the import, and binds the keys
+again in every buffer.  `oxytempel-export` does the way back, and
+`oxytempel-manual` opens the manual.  An *Oxygen* menu, made when it
+opens, lists the templates with their keys, then all of them, then the
+commands.  It is put only in buffers that have templates of their own
+type.  The templates of type `text/any` apply everywhere, and otherwise
+every buffer would have had the menu.  Batch Emacs does not draw menus,
+so the menu was checked in a real graphical frame of `emacs -Q`.
+
+The keys needed some care.  Each is bound as `("abbr @ana" . COMMAND)`:
+`keymap-lookup` and `C-h k` still see the command, but which-key shows
+the name of the template.  oxytempel now remembers what it binds.  So
+turning the mode off takes the keys and the menu away (before, they
+stayed), and a new `oxytempel-key-prefix`, given with `setopt`, replaces
+them at once.  The first version of the rebinding left out the buffers
+whose names begin with a space, to avoid the internal ones.  Those of
+`with-temp-buffer`, where the tests run, are named so too, and three
+tests failed.  What must be left out is the minibuffers, whose maps
+belong to no editing mode.  Another detail came from Tempel: it notices
+a changed file by its modification time, in whole seconds, so a second
+import in the same second would have gone unseen.  The import clears
+Tempel's cache.
+
+The command line changed in the same direction.  `list` and `import`
+read the newest settings file when no file is given.  `import` keeps the
+file it overwrites as `oxygen.eld~`, names the keys it gives, and warns
+when two shortcuts would give the same key.  `list` prints aligned
+columns, with each shortcut as Oxygen shows it (`Ctrl+Alt+E`, not `ctrl
+alt E` or `M1 B`) and the Emacs key, in colour on a terminal (not with
+`NO_COLOR`).  The errors name the file and say in a few words what is
+wrong, where before they printed Python's own message.  A mistyped
+subcommand gets a suggestion (Python 3.14's `suggest_on_error`).
+
+The manuals, guides and cheatsheets describe all this.  Updating the
+manuals brought up an old mistake: `\~` in LaTeX is an accent, so
+`oxygen.eld\~` and a lone `\~` came out wrong in the PDFs; they are
+`\textasciitilde{}` now.  The first page of each cheatsheet had to be
+rearranged to stay on one page: the example of a template went out, and
+the table of problems moved to the second column.
+
 Testing
 -------
 
-There are 70 tests in six files, which `tools/test.py` runs in parallel.
+There are 79 tests in six files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (15) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
 checks the names, the Lisp reader and writer, the sections, the round trip
 of the 365 templates, and the export of templates written by hand.
-`test_cli.py` (14) runs the commands as a program, and the XPath on TEI
-documents with and without namespace and on broken ones.  `test_emacs.py`
-runs, in an Emacs without configuration, the 27 ERT tests of
+`test_cli.py` (23) runs the commands as a program: the settings file
+found by itself, the backup, the columns and colours of `list`, the
+messages for a missing file or one that is not XML, the shortcuts and
+their keys, and the XPath on TEI documents with and without namespace
+and on broken ones.  `test_emacs.py`
+runs, in an Emacs without configuration, the 33 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor, the indentation, the questions, the keys, an
-id function that is not defined, and where `oxytempel.py` is found, and XPath in a buffer that visits a file.  `test_docs.py` (15) checks the guides,
+id function that is not defined, where `oxytempel.py` is found, XPath
+in a buffer that visits a file, the menu, the list, the import and
+export from Emacs, a new prefix, and the keys taken away with the
+mode.  `test_docs.py` (15) checks the guides,
 the manuals and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
@@ -291,7 +351,7 @@ temporary `GNUPGHOME` (and fails, as it should, with the wrong key).  The
 RPM runs the same tests in its `%check`.
 
 Before the tests were written, the templates were also inserted one by
-one in Emacs 31, and the results read.  py-oxytempel has 16 files of code,
-packaging and tests, with about 3,500 lines, besides the two guides, the
-LaTeX of the cheatsheets (330 lines) and that of the two manuals (2,950
+one in Emacs 31, and the results read.  py-oxytempel has 18 files of code,
+packaging and tests, with about 4,200 lines, besides the two guides, the
+LaTeX of the cheatsheets (540 lines) and that of the two manuals (3,400
 lines).

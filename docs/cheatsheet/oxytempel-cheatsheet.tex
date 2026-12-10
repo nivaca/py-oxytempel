@@ -54,6 +54,10 @@ XML templates: in \cmd{nxml-mode}. XSLT, XSD, Schematron: in \cmd{nxml-mode}, on
 
 Names: \texttt{cit quote q ref} $\to$ \texttt{cit-quote-q-ref}, \texttt{>>> app} $\to$ \texttt{app}.
 
+\sect{Editing the templates}
+Edit the \texttt{.eld} file in Emacs, which\\ \kbd{M-x oxytempel-open-templates-file} visits;\\
+Tempel reads it again when it changes. If they changed in Oxygen instead, import them again.
+
 \columnbreak
 
 \sect{Inside a template}
@@ -74,9 +78,28 @@ The cursor starts at \texttt{\$\{caret\}}; the fields before it are reached with
 \kbd{C-c C-y C-h} & the keys of this buffer \\
 \kbd{C-h k C-c C-y e} & which template a key inserts \\
 \end{keys}
-Bound when a buffer's mode starts, for the templates that apply there: a buffer opened before
-\cmd{oxytempel-mode} needs \kbd{M-x revert-buffer}. Shortcuts ending in \texttt{F12} or another
-special key get none.
+Only where the template applies; which-key shows its name. Shortcuts ending in \texttt{F12} and
+the like get none.
+
+\sect{From Emacs}
+Menu \emph{Oxygen} (graphical Emacs): templates, and these commands (\kbd{M-x oxytempel-}\dots):
+\begin{keys}[0.3]
+\cmd{-list-templates} & a table of them; \kbd{RET} inserts \\
+\cmd{-import} & import again, rebind (\kbd{C-u}: stock too) \\
+\cmd{-export} & write a file for Oxygen (\kbd{C-u}: all) \\
+\cmd{-manual} & the manual (\kbd{C-u}: in Spanish) \\
+\end{keys}
+
+\sect{When something fails}
+\begin{keys}
+template not offered & the mode, the extension, \cmd{tempel-path} \\
+\texttt{XPath failed} & no saxonche (page 2), or bad XML \\
+\texttt{neither oxytempel.py\dots} & install again, or set \cmd{-script} \\
+\texttt{No template with\dots} & not for this buffer \\
+an import lost edits & they are in \texttt{oxygen.eld\textasciitilde} \\
+\end{keys}
+
+\columnbreak
 
 \sect{Oxygen variables}
 \begin{keys}[0.36]
@@ -91,13 +114,11 @@ a new line & \texttt{(ox-nl "  ")}: indented from the starting line \\
 \texttt{\$\{user\}}, \texttt{\$\{cfn\}}, \texttt{\$\{env(X)\}}\dots & \texttt{(ox-var "...")}: filled in; unknown ones left empty \\
 \end{keys}
 
-\columnbreak
-
 \sect{Options}
 {\footnotesize \kbd{M-x customize-group RET oxytempel}, or \cmd{setopt}. All begin with \cmd{oxytempel-}.}
 \begin{keys}[0.33]
 \cmd{-templates-file} & the \texttt{.eld} file; default \texttt{oxygen.eld} in \cmd{user-emacs-directory} \\
-\cmd{-key-prefix} & \texttt{"C-c C-y"}; nil: no keys \\
+\cmd{-key-prefix} & \texttt{"C-c C-y"}; nil: no keys; \cmd{setopt}: at once \\
 \cmd{-start-at-caret} & t: start at \texttt{\$\{caret\}}; nil: at the first field \\
 \cmd{-xpath-editable} & t: XPath result in a field; nil: fixed text \\
 \cmd{-id-function} & makes the ids; may be defined later \\
@@ -106,26 +127,9 @@ a new line & \texttt{(ox-nl "  ")}: indented from the starting line \\
 \cmd{-type-extensions} & file extensions of each Oxygen editor type \\
 \end{keys}
 
-\sect{Editing the templates}
-Edit the \texttt{.eld} file in Emacs; Tempel reads it again when it changes. If they changed in Oxygen
-instead, import them again (page 2).
-\begin{block}
-(ab-type-comment "<ab type=\textbackslash"comment\textbackslash">"\\
-\ind (ox-nl "  ") (ox-sel)\\
-\ind (ox-nl "") "</ab>"\\
-\ind :oxygen-name "ab type=comment"\\
-\ind :oxygen-type "text/xml")
-\end{block}
 
-\sect{When something fails}
-\begin{keys}
-template not offered & check the mode (\kbd{C-h m}), the extension, and \kbd{C-h v tempel-path} \\
-\texttt{XPath failed} & saxonche is missing (page 2), or the document is not well formed \\
-\texttt{neither oxytempel.py nor\dots} & install again (page 2), or set \cmd{oxytempel-script} \\
-\texttt{\$\{...\} is not supported} & a variable of Oxygen only; left empty \\
-\texttt{No template with the shortcut} & the template does not apply in this mode \\
-\texttt{oxytempel-id-function \dots\ not defined} & the built-in id is used; check the name \\
-\end{keys}
+
+
 
 \end{multicols}
 
@@ -162,9 +166,10 @@ Export}, which writes e.g.\ \texttt{code templates.xml}.
 
 \sect{What is there}
 \begin{keys}
-\cmd{oxytempel list FILE} & each template: \texttt{own} or \texttt{stock}, its type, name and shortcut \\
+\cmd{oxytempel list [FILE]} & each template: \texttt{own} or \texttt{stock}, type, name, shortcut, Emacs key \\
 \cmd{\dots\ --all} & the stock ones too \\
 \end{keys}
+Without FILE, \texttt{list} and \texttt{import} read Oxygen's newest settings file.
 \emph{Stock} templates are the 309 that come with Oxygen (XSLT, XSD, XQuery\dots); an edited one counts
 as one's own.
 
@@ -172,20 +177,22 @@ as one's own.
 
 \sect{Oxygen $\to$ Emacs}
 \begin{block}
-oxytempel import FILE -o \textasciitilde/.emacs.d/oxygen.eld
+oxytempel import [FILE] -o \textasciitilde/.emacs.d/oxygen.eld
 \end{block}
 \begin{keys}
 \cmd{-o, --output OUT} & the Tempel file to write; without it, standard output \\
 \cmd{--all} & import the stock templates too \\
 \end{keys}
-\texttt{import} overwrites OUT, edits by hand included: keep your own Tempel templates in another file,
-and \texttt{export} your edits before importing again.
+\texttt{import} overwrites OUT, edits by hand included, and keeps the old one as
+\texttt{OUT\textasciitilde}: keep your own Tempel templates in another file, and \texttt{export}
+your edits before importing again. It names the keys it gives, and warns when two shortcuts give
+the same one. In Emacs: \kbd{M-x oxytempel-import}.
 
 \sect{Emacs $\to$ Oxygen}
 \begin{block}
 oxytempel export \textasciitilde/.emacs.d/oxygen.eld -o back.xml
 \end{block}
-Then in Oxygen: \emph{Code Templates > Import}.
+Then in Oxygen: \emph{Code Templates > Import}. In Emacs: \kbd{M-x oxytempel-export}.
 \begin{keys}
 \cmd{FILE...} & one or more Tempel files (\texttt{.eld}) \\
 \cmd{-o, --output OUT} & the Oxygen file; without it, standard output \\
@@ -218,9 +225,8 @@ Check: \cmd{python3 -c "import saxonche"}.
 
 \sect{A whole round}
 \begin{block}
-oxytempel list oxyOptionsSa29.0.xml\\
-oxytempel import oxyOptionsSa29.0.xml \textbackslash\\
-\ind -o \textasciitilde/.emacs.d/oxygen.eld\\
+oxytempel list\\
+oxytempel import -o \textasciitilde/.emacs.d/oxygen.eld\\
 \textit{\rmfamily (use and edit the templates in Emacs)}\\
 oxytempel export \textasciitilde/.emacs.d/oxygen.eld \textbackslash\\
 \ind -o back.xml

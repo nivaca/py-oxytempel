@@ -114,19 +114,29 @@ has the change.
 Then look at what is there, and convert:
 
 ```sh
-oxytempel list ~/.com.oxygenxml/oxyOptionsSa29.0.xml
-oxytempel import ~/.com.oxygenxml/oxyOptionsSa29.0.xml -o ~/.emacs.d/oxygen.eld
+oxytempel list
+oxytempel import -o ~/.emacs.d/oxygen.eld
 ```
 
-`list` marks each template as `own` or as one of Oxygen's stock templates
-(309 of them, for XSLT, XSD, XQuery and so on).  `import` converts only
-one's own, unless `--all` is given.  The result, `oxygen.eld`, is a Tempel
-file: plain Emacs Lisp data, one template per list, which can be read and
+Given no file, both read the newest settings file in `~/.com.oxygenxml`,
+and say which; an exported file is given as the first argument.  `list`
+marks each template as `own` or as one of Oxygen's stock templates (309 of
+them, for XSLT, XSD, XQuery and so on), with its shortcut and the key it
+gets in Emacs.  `import` converts only one's own, unless `--all` is given,
+and names the keys it gives.  The result, `oxygen.eld`, is a Tempel file:
+plain Emacs Lisp data, one template per list, which can be read and
 edited by hand.
 
-`import` overwrites the file it writes.  Keep your own Tempel templates in
+`import` overwrites the file it writes, and keeps the old one as
+`oxygen.eld~`, until the next import.  Keep your own Tempel templates in
 another file (Tempel's usual `templates` or `tempel.eld`), never in
-`oxygen.eld`, or the next import will remove them.
+`oxygen.eld`, or the next import will remove them.  If two shortcuts would
+give the same key in Emacs, `import` says so.
+
+**From Emacs.**  Once oxytempel is installed, `M-x oxytempel-import` does
+the same without a terminal: it offers Oxygen's newest settings file (RET
+takes it), writes `oxytempel-templates-file`, and binds the new keys at
+once, in every buffer.  With `C-u`, the stock templates come too.
 
 
 4. Configuring Emacs
@@ -227,6 +237,17 @@ the ends, so `cit quote q ref` is `cit-quote-q-ref`, and `>>> app` is
 `app`.  The original name is kept in the template (`:oxygen-name`), and
 its Oxygen description, if it had one, is the template's `:doc`.
 
+**The Oxygen menu.**  In a graphical Emacs, a buffer with templates of
+its own type (XML, XSLT, CSS...) has an *Oxygen* menu in the menu bar: the
+templates with a key first, then all of them in *All Templates*, and the
+commands of this guide (list, import, export, open `oxygen.eld`,
+customize, the manual).
+
+**The list.**  `M-x oxytempel-list-templates` shows the templates of the
+buffer in a table, with their key, Oxygen shortcut, names and
+description.  RET inserts the template of the line in the buffer, `o`
+shows it in `oxygen.eld`, `g` reads them again, `q` closes the list.
+
 **Wrapping text.**  Select the text (the region), then insert a template
 that uses `${selection}`: the text goes where `${selection}` was.  If the
 template uses `${selection}` more than once, the selected text stays at
@@ -299,21 +320,21 @@ Ctrl+Alt+Shift+I becomes `C-c C-y i`.  Oxygen's keys could not be kept as
 they were: in Emacs, Ctrl+B and Ctrl+E already move the cursor.
 
 The keys are bound when a buffer's major mode starts, and only for the
-templates that apply in that mode.  So:
+templates that apply in that mode; turning `oxytempel-mode` on binds them
+in the buffers already open too, and turning it off takes them away.  So:
 
-- A buffer that was already open when `oxytempel-mode` was turned on has
-  no keys yet; `M-x revert-buffer`, or turning the mode on again
-  (`M-x nxml-mode`), binds them.
 - `C-c C-y C-h` lists the keys of the current buffer, and `C-h k C-c C-y e`
   tells which template a key inserts (the command is called
-  `oxytempel-insert-NAME`).
+  `oxytempel-insert-NAME`; its help gives the Oxygen name, shortcut and
+  description).  which-key shows the names of the templates.
 - If two shortcuts end in the same letter, only one of them keeps the key.
-  The other template is still inserted by name.
+  The other template is still inserted by name.  `import` warns about it.
 - A shortcut that ends in a function key or another special key
   (`alt F12`, the context menu key) gets no key in Emacs.
 
 Set `oxytempel-key-prefix` to another prefix, or to nil to bind no keys at
-all.  The change takes effect in the buffers whose mode starts after it.
+all.  Set with `setopt` or Customize, the change takes effect at once, in
+every buffer.
 
 Keys of one's own can go under `C-c C-y` too (say `C-c C-y t`, in
 `nxml-mode-map`, for a template of `tempel.eld`), but only with a letter
@@ -373,8 +394,9 @@ region, and the others) can be used too.  The properties at the end keep
 what Oxygen needs to take the template back.
 
 When the templates change in Oxygen instead, import them again (section
-3).  An import replaces `oxygen.eld`, edits by hand included; to keep
-those, export them to Oxygen first (section 10).
+3).  An import replaces `oxygen.eld`, edits by hand included (the old file
+stays as `oxygen.eld~`); to keep those, export them to Oxygen first
+(section 10).  `M-x oxytempel-open-templates-file` visits the file.
 
 
 10. Back to Oxygen
@@ -392,6 +414,10 @@ written by hand in Tempel are converted too (their fields become
 equivalent in Oxygen is left out, with a warning.  `--only-oxygen` takes
 only the templates that came from Oxygen.
 
+From Emacs, `M-x oxytempel-export` writes `oxytempel-templates-file` to
+`~/code-templates.xml` (or another file, if one is given); with `C-u`, the
+other files of `tempel-path` go too.
+
 
 11. When something does not work
 --------------------------------
@@ -400,7 +426,12 @@ only the templates that came from Oxygen.
 are offered only in `nxml-mode`, and those of XSLT, XSD and Schematron
 only in files with their extension.  Check that Tempel reads the file:
 `C-h v tempel-path` must include `oxygen.eld`.  Templates turned off in
-Oxygen are never offered.
+Oxygen are never offered.  `M-x oxytempel-list-templates` shows those the
+buffer has.
+
+**There is no Oxygen menu.**  It is there only in a graphical Emacs, with
+the menu bar on, and in buffers with templates of their own type, not
+only those of `text/any`.
 
 **"oxytempel: XPath failed: ..."**  saxonche is missing for the Python
 that `oxytempel-python` names (try `python3 -c "import saxonche"`), or the
@@ -422,9 +453,12 @@ example).  It is left empty; edit the template if it matters.
 `oxytempel-id-function` does not exist (yet).  The ids are still made, by
 `oxytempel-random-id`; check the name and that its file is loaded.
 
-**A key does nothing, or says "No template with the shortcut ... here"**.
-The buffer was opened before the mode was on (revert it), or the template
-does not apply in this mode.
+**A key says "No template with the shortcut ... here"**.  The template
+does not apply in this buffer (an XSLT one in a `.xml` file, say), or it
+is no longer in `oxygen.eld`.
+
+**An import lost my changes.**  They are in `oxygen.eld~`, the file the
+import replaced.
 
 **The templates work, but differently from Oxygen.**  Look at the
 template in `oxygen.eld`: the conversion keeps everything, and an element
