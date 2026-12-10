@@ -2,7 +2,7 @@
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## Sin publicar
+## 0.1.3
 
 - Emacs: un menú *Oxygen* en la barra de menús de los búferes con
   plantillas de su propio tipo (XML, XSLT...), con las plantillas que

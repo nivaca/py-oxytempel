@@ -3,7 +3,7 @@
 # RPM de py-oxytempel: packaging/build-rpm.sh lo construye.
 
 Name:           py-oxytempel
-Version:        0.1.2
+Version:        0.1.3
 Release:        1%{?dist}
 Summary:        Oxygen XML Editor code templates in Emacs (Tempel), and back
 License:        GPL-3.0-or-later
@@ -56,6 +56,14 @@ export HOME="$PWD/check-home"
 %{_emacs_sitelispdir}/oxytempel.el
 
 %changelog
+* Thu Dec 10 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.3-1
+- An Oxygen menu, a list of the templates, import and export from Emacs
+- Keys named for which-key, taken away with the mode; a new prefix applies
+  at once
+- Command line: Oxygen's settings file found by itself, a backup on import,
+  clearer list and errors
+- A user manual, in English and Spanish
+
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.2-1
 - Fix ${xpath_eval} in buffers that visit a file (saxonche 13)
 - lisp/ in place of elisp/: straight.el needs no :files; oxytempel.el finds

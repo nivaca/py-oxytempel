@@ -78,7 +78,7 @@ it without more configuration.  Tempel must still be installed in Emacs.
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.2-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.3-1.fc45.noarch.rpm
 ```
 
 **By hand.**  Unpack the source (`.zip` or `.tar.gz`) and copy the two

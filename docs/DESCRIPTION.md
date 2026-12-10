@@ -318,6 +318,8 @@ manuals brought up an old mistake: `\~` in LaTeX is an accent, so
 rearranged to stay on one page: the example of a template went out, and
 the table of problems moved to the second column.
 
+This work, with the manual of stage 10, was released as version 0.1.3.
+
 Testing
 -------
 

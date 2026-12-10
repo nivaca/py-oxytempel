@@ -2,7 +2,7 @@
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## Unreleased
+## 0.1.3
 
 - Emacs: an *Oxygen* menu in the menu bar of the buffers that have
   templates of their own type (XML, XSLT...), with the templates that
