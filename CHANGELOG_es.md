@@ -2,6 +2,16 @@
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
+## Sin publicar
+
+- Cada versión se deposita también en Zenodo, con el código y los mismos
+  archivos firmados (`tools/zenodo.py`, copiado de py-abbr, y
+  `.zenodo.json`); `tools/release.py` lo hace al final, después de GitHub.
+  La 0.1.3 es la primera:
+  [10.5281/zenodo.25062494](https://doi.org/10.5281/zenodo.25062494); el
+  DOI de concepto, que lleva siempre a la versión más nueva, es
+  [10.5281/zenodo.25062493](https://doi.org/10.5281/zenodo.25062493).
+
 ## 0.1.3
 
 - Emacs: un menú *Oxygen* en la barra de menús de los búferes con

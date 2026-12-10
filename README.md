@@ -80,7 +80,10 @@ gpg --verify SHA256SUMS.asc && sha256sum -c SHA256SUMS
 ```
 
 The code and the releases are on
-[GitHub](https://github.com/nivaca/py-oxytempel).
+[GitHub](https://github.com/nivaca/py-oxytempel). Every release since
+0.1.3 is also kept on Zenodo, with the source and the same signed files:
+[10.5281/zenodo.25062493](https://doi.org/10.5281/zenodo.25062493) (this
+DOI always leads to the newest version).
 
 ## Usage
 

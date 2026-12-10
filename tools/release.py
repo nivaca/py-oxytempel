@@ -5,14 +5,15 @@
 """Publica una versión de py-oxytempel en GitHub (con gh).
 
     python3 tools/release.py [--notes TEXT | --notes-file FILE] [--no-tests] [--redo]
-                             [--dry-run] [--yes]
+                             [--no-zenodo] [--zenodo-draft] [--dry-run] [--yes]
 
 La versión es la de pyproject.toml, que debe coincidir con la de oxytempel.py, la del
 spec y la de lisp/oxytempel.el.  En orden:
 
 1. comprueba que el repositorio está en main, sin nada pendiente, que las versiones
    coinciden, que están gh, gpg, rpmbuild y rpmsign, y que la clave de firma
-   (SIGNING_KEY de packaging/build-rpm.sh) está en gpg;
+   (SIGNING_KEY de packaging/build-rpm.sh) está en gpg, y que hay un token de Zenodo
+   (tools/zenodo.py check-token), salvo con --no-zenodo;
 2. corre las pruebas, en paralelo (tools/test.py);
 3. hace en build/release/ el código fuente en .tar.gz y en .zip (git archive de
    HEAD), y el RPM firmado en build/rpm/ (packaging/build-rpm.sh --sign, que comprueba
@@ -26,9 +27,14 @@ spec y la de lisp/oxytempel.el.  En orden:
    (git tag --verify) antes de mandarla;
 6. manda main y la etiqueta a origin (GitHub);
 7. crea la versión en GitHub, o completa la que haya, con los archivos, sus
-   firmas, SHA256SUMS y su firma, y la clave pública.
+   firmas, SHA256SUMS y su firma, y la clave pública;
+8. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py collect --packages:
+   el código de la etiqueta y lo publicado, firmado y comprobado) y lo sube y publica
+   con un DOI nuevo; con --zenodo-draft queda como borrador, y con --no-zenodo no se
+   hace.
 
-Al final borra build/release/: GitHub tiene ya lo que había allí.  Antes de
+Al final borra build/release/ y build/zenodo/: GitHub y Zenodo tienen ya lo que había
+allí.  Antes de
 hacer nada muestra las órdenes y pregunta; con --yes no pregunta, con --dry-run
 solo las muestra.
 """
@@ -168,6 +174,11 @@ class Release:
         have = subprocess.run(["gpg", "--batch", "--list-secret-keys", key], capture_output=True).returncode
         if not key or have != 0:
             sys.exit(f"release.py: the signing key {key or '(none pinned)'} is not in this machine's gpg keyring")
+        # sin token, Zenodo fallaría al final, después de publicar en GitHub
+        if not self.args.no_zenodo and not self.args.dry_run and subprocess.run(
+                [sys.executable, "tools/zenodo.py", "check-token"], cwd=ROOT, capture_output=True).returncode != 0:
+            sys.exit("release.py: the upload to Zenodo needs a token (see tools/zenodo.py check-token); "
+                     "--no-zenodo leaves it out")
         if not (ROOT / PUBLIC_KEY).is_file():
             sys.exit(f"release.py: there is no {PUBLIC_KEY}, the public key published with the release")
         found = versions()
@@ -263,6 +274,17 @@ class Release:
             self.plan("GitHub: make the release", "gh", "release", "create", TAG, *self.files, "--title", TITLE,
                       "--verify-tag", *self.notes(), "--repo", repo)
 
+    def zenodo(self):
+        # siempre después de GitHub: el depósito toma la etiqueta ya publicada
+        if self.args.no_zenodo:
+            return
+        zenodo = [sys.executable, "tools/zenodo.py"]
+        self.plan("Zenodo: collect the deposit in build/zenodo/, signed and checked", *zenodo, "collect",
+                  "--tag", TAG, "--packages")
+        draft = self.args.zenodo_draft
+        self.plan("Zenodo: upload the deposit" + (" as a draft (not published)" if draft else ", and publish it"),
+                  *zenodo, "upload", *([] if draft else ["--publish"]))
+
     def __call__(self):
         self.check()
         repo = self.repo()
@@ -271,7 +293,9 @@ class Release:
         self.sign()
         self.tag()
         self.github(repo)
-        self.plan("Delete build/release/ (GitHub has it now)", "rm", "-rf", OUT)
+        self.zenodo()
+        self.plan("Delete build/release/ and build/zenodo/ (GitHub and Zenodo have them now)",
+                  "rm", "-rf", OUT, "build/zenodo")
         self.run_plan()
 
 
@@ -282,6 +306,9 @@ def main(argv=None) -> int:
     notes.add_argument("--notes-file", help="a file with the notes of a new release")
     parser.add_argument("--no-tests", action="store_true", help="do not run the tests")
     parser.add_argument("--redo", action="store_true", help="move the tag to HEAD and replace the files")
+    parser.add_argument("--no-zenodo", action="store_true", help="do not deposit the release on Zenodo")
+    parser.add_argument("--zenodo-draft", action="store_true",
+                        help="leave the Zenodo deposit as a draft, to publish later with tools/zenodo.py publish")
     parser.add_argument("--dry-run", action="store_true", help="only show the commands")
     parser.add_argument("--yes", action="store_true", help="do not ask before running them")
     Release(parser.parse_args(argv))()

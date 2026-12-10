@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in eleven stages.
+in twelve stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -320,10 +320,32 @@ the table of problems moved to the second column.
 
 This work, with the manual of stage 10, was released as version 0.1.3.
 
+12. Zenodo
+----------
+
+My public projects are also kept on Zenodo, each version with a DOI of
+its own, and py-oxytempel had not been there yet.  I took
+`tools/zenodo.py` and its tests from py-abbr as they are: they read the
+name of the project from the published key, so nothing in them had to
+change.  `.zenodo.json` holds what Zenodo asks for (the author with his
+ORCID and university, the licence, the keywords, English and Spanish).
+`tools/release.py` now deposits each release last, after GitHub: it
+collects the source of the tag and the same signed files in
+`build/zenodo/`, checks every signature with the published key alone,
+uploads them and publishes them.  It checks at the start that there is
+a token, so that a release does not stop halfway, after GitHub.
+
+0.1.3 had already been published on GitHub when this was added, and
+`build/release/` had been deleted.  So its files were taken back from the
+GitHub release (they are the signed ones, and `collect` checks them
+against `SHA256SUMS` and the key) and deposited by hand:
+10.5281/zenodo.25062494.  The concept DOI, which always leads to the
+newest version, is 10.5281/zenodo.25062493.
+
 Testing
 -------
 
-There are 79 tests in six files, which `tools/test.py` runs in parallel.
+There are 99 tests in seven files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (15) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
@@ -347,13 +369,16 @@ exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
 lead somewhere, the two manuals have the same sections and the
 program's version, and the PDFs are not older than their LaTeX.
-`test_release.py` (5) checks that the versions agree, that the pinned key
+`test_zenodo.py` (20) collects a deposit from a release made with a
+throwaway key, checks its signatures, and uploads it to a fake Zenodo
+server, with the README as its description and each new version under
+the first.  `test_release.py` (5) checks that the versions agree, that the pinned key
 is the published one, and signs and verifies with a throwaway key in a
 temporary `GNUPGHOME` (and fails, as it should, with the wrong key).  The
 RPM runs the same tests in its `%check`.
 
 Before the tests were written, the templates were also inserted one by
-one in Emacs 31, and the results read.  py-oxytempel has 18 files of code,
-packaging and tests, with about 4,200 lines, besides the two guides, the
+one in Emacs 31, and the results read.  py-oxytempel has 20 files of code,
+packaging and tests, with about 5,600 lines, besides the two guides, the
 LaTeX of the cheatsheets (540 lines) and that of the two manuals (3,400
 lines).

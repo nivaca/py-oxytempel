@@ -133,7 +133,7 @@ cada versión.
 
 ## Validación
 
-Hay 79 pruebas en seis archivos, que `tools/test.py` corre en paralelo,
+Hay 99 pruebas en siete archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -160,6 +160,8 @@ reales, que la receta de straight.el sea la sencilla y encuentre el
 archivo de Lisp, que los enlaces lleven a algo, que los dos manuales
 tengan las mismas secciones y la versión del programa, y que los PDF no
 sean más viejos que su LaTeX.
+`test_zenodo.py` reúne el depósito de una versión firmada con una clave
+de prueba, comprueba sus firmas y lo sube a un Zenodo de mentira.
 `test_release.py` comprueba que las versiones coinciden y que la clave
 fijada es la que se publica, y firma y verifica con una clave desechable en
 un `GNUPGHOME` temporal.  El RPM corre las mismas pruebas en su `%check`,
@@ -180,7 +182,10 @@ Fue desarrollado en Python y Emacs Lisp, en Fedora Linux 45, con Emacs
 se publican también las versiones: un RPM firmado para Fedora y el código en `.zip` y `.tar.gz`,
 cada archivo con su firma, `SHA256SUMS` firmado y la clave pública
 y las dos hojas de referencia y los dos manuales (`tools/release.py`; véase
-`packaging/RELEASING.md`).  El RPM instala la orden `oxytempel`, pone
+`packaging/RELEASING.md`).  Desde la 0.1.3, cada versión se deposita
+también en Zenodo, con el código de la etiqueta y los mismos archivos
+firmados (`tools/zenodo.py`, `.zenodo.json`); el DOI de concepto,
+10.5281/zenodo.25062493, lleva siempre a la más nueva.  El RPM instala la orden `oxytempel`, pone
 `oxytempel.el` en el `site-lisp` de Emacs, y deja la guía, las hojas y los
 manuales entre su documentación.
 
