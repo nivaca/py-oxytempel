@@ -72,15 +72,17 @@ class Commands(unittest.TestCase):
         self.assertIn("templates written to ~/oxygen.eld (", done.stderr)
 
     def test_tutorial_sample_round_trip(self):
-        # The tutorial's sample (questions with values, XPath, dates) comes back byte for byte
-        sample = ROOT / "docs" / "tutorial" / "code-templates.xml"
-        eld, back = self.tmp / "oxygen.eld", self.tmp / "back.xml"
-        done = run("import", str(sample), "-o", str(eld))
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("keys under C-c C-y: a f n p", done.stderr)
-        done = run("export", str(eld), "-o", str(back))
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(back.read_bytes(), sample.read_bytes())
+        # The tutorials' samples (questions with values, XPath, dates) come back byte for byte
+        for name in ("code-templates.xml", "plantillas.xml"):
+            with self.subTest(sample=name):
+                sample = ROOT / "docs" / "tutorial" / name
+                eld, back = self.tmp / "oxygen.eld", self.tmp / "back.xml"
+                done = run("import", str(sample), "-o", str(eld))
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIn("keys under C-c C-y: a f n p", done.stderr)
+                done = run("export", str(eld), "-o", str(back))
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(back.read_bytes(), sample.read_bytes())
 
     def test_import_summary_and_backup(self):
         eld = self.tmp / "oxygen.eld"

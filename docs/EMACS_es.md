@@ -5,8 +5,8 @@ Las plantillas de Oxygen en Emacs
 Emacs y otra para la línea de comandos:
 [cheatsheet/oxytempel-cheatsheet_es.pdf](cheatsheet/oxytempel-cheatsheet_es.pdf).
 Todo en detalle, con un índice: [MANUAL_es.pdf](MANUAL_es.pdf).
-Un primer ensayo, paso a paso y con imágenes (en inglés, por ahora):
-[TUTORIAL.md](TUTORIAL.md).)*
+Un primer ensayo, paso a paso y con imágenes:
+[TUTORIAL_es.md](TUTORIAL_es.md).)*
 
 Esta guía es para quien tiene plantillas de código en Oxygen XML Editor y
 quiere usarlas en Emacs.  Va de la instalación al uso diario, y termina
@@ -81,7 +81,7 @@ Emacs.
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.4-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.5-1.fc45.noarch.rpm
 ```
 
 **A mano.**  Se descomprime el código fuente (`.zip` o `.tar.gz`) y se

@@ -2,13 +2,16 @@
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## Unreleased
+## 0.1.5
 
-- A tutorial with pictures, `docs/TUTORIAL.md`: a sample TEI document
-  and six templates (`docs/tutorial/`), imported, listed, inserted by
-  name, by key, with a question, with XPath, and a template written by
-  hand.  `tools/screenshots.py` makes its 21 pictures again, in an Emacs
-  without configuration on a virtual screen.
+- A tutorial with pictures, in English (`docs/TUTORIAL.md`) and Spanish
+  (`docs/TUTORIAL_es.md`): a sample TEI document and six templates
+  (`docs/tutorial/`, one sample for each language), imported, listed,
+  inserted by name, by key, with a question, with XPath, and a template
+  written by hand.  `tools/screenshots.py` makes its 21 pictures again
+  for each language, in an Emacs without configuration on a virtual
+  screen.  The RPM installs both tutorials with the rest of the
+  documentation.
 - Fixed: importing a template with `${ask(...)}` that offers values
   (`combobox`, `radio`...) stopped with a Python error, in every version
   since 0.1.0.

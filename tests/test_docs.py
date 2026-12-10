@@ -20,7 +20,7 @@ import release  # noqa: E402
 
 GUIDES = [ROOT / "docs" / "EMACS.md", ROOT / "docs" / "EMACS_es.md"]
 # El tutorial, con sus capturas (tools/screenshots.py)
-TUTORIALS = [ROOT / "docs" / "TUTORIAL.md"]
+TUTORIALS = [ROOT / "docs" / "TUTORIAL.md", ROOT / "docs" / "TUTORIAL_es.md"]
 STEPS = (ROOT / "tools" / "screenshots.el").read_text(encoding="utf-8")
 SHEETS = [ROOT / f"{s}.tex" for s in release.CHEATSHEETS]
 MANUALS = [ROOT / f"{m}.tex" for m in release.MANUALS]
@@ -120,6 +120,12 @@ class Guides(unittest.TestCase):
 
 
 class Tutorial(unittest.TestCase):
+    def test_same_sections(self):
+        # the two tutorials have the same numbered sections
+        counts = [len(re.findall(r"^\d+\. .+\n-+$", text(p), re.M)) for p in TUTORIALS]
+        self.assertEqual(counts[0], counts[1])
+        self.assertGreater(counts[0], 10)
+
     def test_every_screenshot_is_shown(self):
         # each (:shot NAME) of tools/screenshots.el is in the tutorial, and is there
         shots = re.findall(r'\(:(?:shot|menu) "([\w-]+)"', STEPS)

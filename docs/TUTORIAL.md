@@ -1,6 +1,8 @@
 A tutorial: Oxygen's templates in Emacs, with Tempel
 ====================================================
 
+*(Español: [TUTORIAL_es.md](TUTORIAL_es.md))*
+
 This tutorial is for someone who has code templates in Oxygen XML Editor,
 or wants to have templates like them, and is going to write XML in
 Emacs. It goes step by step through one small TEI document: the

@@ -14,8 +14,9 @@
 ;; la esquina, sobre negro, y screenshots.py lo recorta quitando el negro.
 ;;
 ;; Variables de entorno: SHOTS_RAW (la carpeta de las capturas sin
-;; recortar) y SHOTS_DONE (el archivo que se escribe al terminar, con
-;; "ok" o con el error).
+;; recortar), SHOTS_DONE (el archivo que se escribe al terminar, con
+;; "ok" o con el error) y SHOTS_LANG (en o es: el ejemplo y lo que se
+;; escribe en él).
 
 ;;; Code:
 
@@ -23,6 +24,22 @@
 
 (defvar shots-raw (getenv "SHOTS_RAW"))
 (defvar shots-done (getenv "SHOTS_DONE"))
+(defvar shots-lang (or (getenv "SHOTS_LANG") "en"))
+
+;; Lo que cambia con la lengua del tutorial: el archivo de ejemplo, lo que
+;; se escribe y lo que se selecciona
+(defconst shots-texts
+  '(("en" (sample . "sample.xml") (templates . "code") (draft . "First draft.")
+     (name . "Boethius") (ref . "boethius") (div-type . "section")
+     (div-text . "Text of the section."))
+    ("es" (sample . "ejemplo.xml") (templates . "plan") (draft . "Primer borrador.")
+     (name . "Boecio") (ref . "boecio") (div-type . "parte")
+     (div-text . "Texto de la parte."))))
+
+(defun shots-t (key)
+  "The text KEY in the language of the tutorial."
+  (or (alist-get key (cdr (assoc shots-lang shots-texts)))
+      (error "No text %s for %s" key shots-lang)))
 
 ;; ------------------------------------------------------------------
 ;; El aspecto: lo de siempre, sin barra de herramientas ni parpadeo
@@ -74,8 +91,8 @@
 
 (defun shots-sample ()
   "Select the window of the sample document, and make its buffer current."
-  (select-window (get-buffer-window "sample.xml"))
-  (set-buffer "sample.xml"))
+  (select-window (get-buffer-window (shots-t 'sample)))
+  (set-buffer (shots-t 'sample)))
 
 (defun shots-region (from to)
   "Select from the start of FROM to the end of TO, in the sample document."
@@ -99,7 +116,7 @@
 
 (defvar shots-steps
   `(;; El documento de ejemplo, recién abierto
-    (:eval (progn (find-file "~/sample.xml")
+    (:eval (progn (find-file ,(concat "~/" (shots-t 'sample)))
                   (delete-other-windows)
                   (goto-char (point-min))
                   (message nil)))
@@ -107,7 +124,7 @@
     (:shot "01-sample")
     ;; Importar las plantillas desde Emacs
     (:keys "M-x") (:type "oxytempel-import") (:keys "RET") (:wait 0.6)
-    (:type "code") (:wait 0.6)
+    (:type ,(shots-t 'templates)) (:wait 0.6)
     (:shot "02-import-prompt")
     (:keys "RET") (:wait 2.5)
     (:shot "03-imported")
@@ -117,7 +134,7 @@
                   (recenter 0) (message nil)))
     (:wait 0.4)
     (:shot "04-templates-file")
-    (:eval (progn (switch-to-buffer "sample.xml") (delete-other-windows)))
+    (:eval (progn (switch-to-buffer ,(shots-t 'sample)) (delete-other-windows)))
     ;; La lista de las plantillas
     (:keys "M-x") (:type "oxytempel-list-templates") (:keys "RET") (:wait 0.8)
     (:eval (message nil))
@@ -131,15 +148,15 @@
     (:type "ch") (:wait 0.6)
     (:shot "07-complete-ch")
     (:keys "RET") (:wait 0.6)
-    (:type "First draft.") (:wait 0.4)
+    (:type ,(shots-t 'draft)) (:wait 0.4)
     (:shot "08-change")
     ;; Envolver una selección con una tecla: persName
-    (:eval (shots-region "Boethius" "Boethius"))
+    (:eval (shots-region ,(shots-t 'name) ,(shots-t 'name)))
     (:wait 0.4)
     (:shot "09-select")
     (:keys "C-c C-y p") (:wait 0.6)
     (:shot "10-persname")
-    (:type "boethius")
+    (:type ,(shots-t 'ref))
     ;; Una pregunta: foreign
     (:eval (shots-region "Carmina" "modos"))
     ;; nXML avisa un momento del atributo sin cerrar: se espera a que se vaya el aviso
@@ -160,10 +177,10 @@
     (:shot "15-insert")
     (:type "div") (:keys "RET") (:wait 0.6)
     (:shot "16-div")
-    (:type "section") (:keys "<tab>") (:wait 0.5)
+    (:type ,(shots-t 'div-type)) (:keys "<tab>") (:wait 0.5)
     (:shot "17-div-next")
     (:keys "<tab>") (:wait 0.4)
-    (:type "Text of the section.") (:wait 0.4)
+    (:type ,(shots-t 'div-text)) (:wait 0.4)
     (:shot "18-div-done")
     ;; Las teclas: which-key, y la ayuda de una
     ;; Real key presses, from X: which-key does not see the second key of a

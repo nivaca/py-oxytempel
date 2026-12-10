@@ -2,14 +2,16 @@
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## Sin publicar
+## 0.1.5
 
-- Un tutorial con imágenes, `docs/TUTORIAL.md` (por ahora en inglés): un
-  documento TEI de ejemplo y seis plantillas (`docs/tutorial/`), que se
-  importan, se listan y se insertan por nombre, con una tecla, con una
-  pregunta y con XPath, y una plantilla escrita a mano.
-  `tools/screenshots.py` vuelve a hacer sus 21 imágenes, en un Emacs sin
-  configuración y en una pantalla virtual.
+- Un tutorial con imágenes, en inglés (`docs/TUTORIAL.md`) y en español
+  (`docs/TUTORIAL_es.md`): un documento TEI de ejemplo y seis plantillas
+  (`docs/tutorial/`, un ejemplo para cada lengua), que se importan, se
+  listan y se insertan por nombre, con una tecla, con una pregunta y con
+  XPath, y una plantilla escrita a mano.  `tools/screenshots.py` vuelve a
+  hacer sus 21 imágenes para cada lengua, en un Emacs sin configuración y
+  en una pantalla virtual.  El RPM instala los dos tutoriales con el resto
+  de la documentación.
 - Corregido: importar una plantilla con `${ask(...)}` que ofrece valores
   (`combobox`, `radio`...) se detenía con un error de Python, en todas
   las versiones desde la 0.1.0.

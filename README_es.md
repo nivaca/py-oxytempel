@@ -2,7 +2,7 @@
 
 *(English: [README.md](README.md))*
 
-**Versión 0.1.4** (`python3 oxytempel.py --version`)
+**Versión 0.1.5** (`python3 oxytempel.py --version`)
 
 `oxytempel.py` lee el archivo de plantillas de código que exporta Oxygen
 XML Editor y escribe uno de plantillas para [Tempel](https://github.com/minad/tempel),
@@ -20,7 +20,7 @@ salvo con `--all`; así solo se importan las propias.
 Una guía paso a paso para quien usa Emacs está en
 [docs/EMACS_es.md](docs/EMACS_es.md); un tutorial con imágenes, que
 recorre paso a paso un documento de ejemplo, en
-[docs/TUTORIAL.md](docs/TUTORIAL.md) (por ahora solo en inglés); y una
+[docs/TUTORIAL_es.md](docs/TUTORIAL_es.md); y una
 hoja de referencia, con una
 página para Emacs y otra para la línea de comandos, en
 [docs/cheatsheet/oxytempel-cheatsheet_es.pdf](docs/cheatsheet/oxytempel-cheatsheet_es.pdf).
@@ -66,7 +66,7 @@ Con el RPM de la versión (firmado; antes se importa la clave):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.4-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.5-1.fc45.noarch.rpm
 ```
 
 Instala la orden `oxytempel` y pone `oxytempel.el` en el `site-lisp` de

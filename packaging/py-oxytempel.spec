@@ -3,7 +3,7 @@
 # RPM de py-oxytempel: packaging/build-rpm.sh lo construye.
 
 Name:           py-oxytempel
-Version:        0.1.4
+Version:        0.1.5
 Release:        1%{?dist}
 Summary:        Oxygen XML Editor code templates in Emacs (Tempel), and back
 License:        GPL-3.0-or-later
@@ -51,11 +51,17 @@ export HOME="$PWD/check-home"
 %doc README.md README_es.md CHANGELOG.md CHANGELOG_es.md docs/DESCRIPTION.md docs/DESCRIPCIÓN_es.md docs/THIRD-PARTY.md docs/THIRD-PARTY_es.md
 %doc docs/EMACS.md docs/EMACS_es.md docs/cheatsheet/oxytempel-cheatsheet.pdf docs/cheatsheet/oxytempel-cheatsheet_es.pdf
 %doc docs/MANUAL_en.pdf docs/MANUAL_es.pdf
+%doc docs/TUTORIAL.md docs/TUTORIAL_es.md docs/img docs/tutorial
 %{_bindir}/oxytempel
 %{_datadir}/%{name}/
 %{_emacs_sitelispdir}/oxytempel.el
 
 %changelog
+* Thu Dec 10 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.5-1
+- A tutorial with pictures, in English and Spanish
+- Fixed: importing ${ask} with values failed; tempel-previous from text
+  typed at ${caret} ended the template
+
 * Thu Dec 10 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.4-1
 - Every release is also deposited on Zenodo, with a DOI of its own
 

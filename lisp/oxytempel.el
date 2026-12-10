@@ -3,7 +3,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
 ;; Author: Nicolas Vaughan <nicolasvaughan@proton.me>
-;; Version: 0.1.4
+;; Version: 0.1.5
 ;; Package-Requires: ((emacs "29.1") (tempel "1.0"))
 ;; This file is part of py-oxytempel.  See the LICENSE file for details.
 

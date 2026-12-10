@@ -350,11 +350,15 @@ first release to go to Zenodo by itself.
 
 The guide and the manual say everything, but a new user learns faster
 by doing a thing once and seeing it done. So I wrote a tutorial,
-`docs/TUTORIAL.md`, that goes through one small TEI document: six
+`docs/TUTORIAL.md`, and then its Spanish version, `docs/TUTORIAL_es.md`,
+that goes through one small TEI document: six
 templates, written as Oxygen exports them, are imported, listed, and
 inserted by name, by key, with a question and with XPath, and then a
-template is written by hand for Tempel. The two files are in
-`docs/tutorial/`, so that one can follow with the same ones.
+template is written by hand for Tempel. The files are in
+`docs/tutorial/`, so that one can follow with the same ones; the Spanish
+tutorial has its own sample, a Spanish text with templates whose
+descriptions and questions are in Spanish, and its own pictures, made
+by the same steps with a table of the words that change.
 
 I wanted the pictures to be real, and to be made again when the program
 changes, not taken by hand once. `tools/screenshots.py` starts an Xvfb
@@ -384,10 +388,12 @@ template, as in Tempel. A smaller thing came with it: the messages of
 `import` and `export` showed the whole path of a file in the home
 folder; now they show it with `~`.
 
+All this was released as version 0.1.5.
+
 Testing
 -------
 
-There are 103 tests in seven files, which `tools/test.py` runs in parallel.
+There are 104 tests in seven files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (16) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual, and a question with
@@ -395,7 +401,7 @@ values there and back.  `test_tempel.py` (20)
 checks the names, the Lisp reader and writer, the sections, the round trip
 of the 365 templates, and the export of templates written by hand.
 `test_cli.py` (25) runs the commands as a program: the settings file
-found by itself, the backup, the tutorial's sample there and back, the
+found by itself, the backup, the samples of the tutorials there and back, the
 home folder written as `~`, the columns and colours of `list`, the
 messages for a missing file or one that is not XML, the shortcuts and
 their keys, and the XPath on TEI documents with and without namespace
@@ -407,13 +413,14 @@ the place of the cursor (and the way back from it), the indentation, the questio
 id function that is not defined, where `oxytempel.py` is found, XPath
 in a buffer that visits a file, the menu, the list, the import and
 export from Emacs, a new prefix, and the keys taken away with the
-mode.  `test_docs.py` (16) checks the guides, the tutorial,
+mode.  `test_docs.py` (17) checks the guides, the two tutorials,
 the manuals and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
 lead somewhere, the two manuals have the same sections and the
 program's version, the PDFs are not older than their LaTeX, and every
-picture that `tools/screenshots.el` takes is shown in the tutorial.
+picture that `tools/screenshots.el` takes is shown in each tutorial,
+which have the same sections.
 `test_zenodo.py` (20) collects a deposit from a release made with a
 throwaway key, checks its signatures, and uploads it to a fake Zenodo
 server, with the README as its description and each new version under
@@ -426,6 +433,6 @@ Before the tests were written, the templates were also inserted one by
 one in Emacs 31, and the results read; the pictures of the tutorial
 were looked at one by one as well.  py-oxytempel has 22 files of code,
 packaging and tests, with about 6,100 lines, besides the two guides, the
-tutorial (340 lines),
+two tutorials (340 lines each),
 LaTeX of the cheatsheets (540 lines) and that of the two manuals (3,400
 lines).

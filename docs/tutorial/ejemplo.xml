@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Un ejemplo para el tutorial de py-oxytempel</title>
+      </titleStmt>
+      <publicationStmt>
+        <p>De uso libre, como el resto de py-oxytempel.</p>
+      </publicationStmt>
+      <sourceDesc>
+        <listWit>
+          <witness xml:id="A">El primer testigo (inventado)</witness>
+          <witness xml:id="B">El segundo testigo (inventado)</witness>
+          <witness xml:id="C">El tercer testigo (inventado)</witness>
+        </listWit>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc>
+    </revisionDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <p>En la cárcel, Boecio escribió sobre la Filosofía, que se le
+        apareció como una mujer de rostro muy venerable. El libro empieza
+        con un poema: Carmina qui quondam studio florente peregi, flebilis
+        heu maestos cogor inire modos.</p>
+    </body>
+  </text>
+</TEI>
