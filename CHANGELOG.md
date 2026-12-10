@@ -2,7 +2,7 @@
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## Unreleased
+## 0.1.4
 
 - Every release is also deposited on Zenodo, with the source and the same
   signed files (`tools/zenodo.py`, copied from py-abbr, and `.zenodo.json`);

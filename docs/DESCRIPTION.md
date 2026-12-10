@@ -342,6 +342,9 @@ against `SHA256SUMS` and the key) and deposited by hand:
 10.5281/zenodo.25062494.  The concept DOI, which always leads to the
 newest version, is 10.5281/zenodo.25062493.
 
+The READMEs, which give that DOI, came out with version 0.1.4, the
+first release to go to Zenodo by itself.
+
 Testing
 -------
 

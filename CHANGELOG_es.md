@@ -2,7 +2,7 @@
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## Sin publicar
+## 0.1.4
 
 - Cada versión se deposita también en Zenodo, con el código y los mismos
   archivos firmados (`tools/zenodo.py`, copiado de py-abbr, y

@@ -2,7 +2,7 @@
 
 *(Español: [README_es.md](README_es.md))*
 
-**Version 0.1.3** (`python3 oxytempel.py --version`)
+**Version 0.1.4** (`python3 oxytempel.py --version`)
 
 `oxytempel.py` reads the code templates file that Oxygen XML Editor exports
 and writes a template file for [Tempel](https://github.com/minad/tempel),
@@ -62,7 +62,7 @@ From the release's RPM (signed; import the key first):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.3-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.4-1.fc45.noarch.rpm
 ```
 
 It installs the command `oxytempel` and puts `oxytempel.el` in Emacs's

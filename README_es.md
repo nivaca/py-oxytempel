@@ -2,7 +2,7 @@
 
 *(English: [README.md](README.md))*
 
-**Versión 0.1.3** (`python3 oxytempel.py --version`)
+**Versión 0.1.4** (`python3 oxytempel.py --version`)
 
 `oxytempel.py` lee el archivo de plantillas de código que exporta Oxygen
 XML Editor y escribe uno de plantillas para [Tempel](https://github.com/minad/tempel),
@@ -63,7 +63,7 @@ Con el RPM de la versión (firmado; antes se importa la clave):
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.3-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.4-1.fc45.noarch.rpm
 ```
 
 Instala la orden `oxytempel` y pone `oxytempel.el` en el `site-lisp` de
