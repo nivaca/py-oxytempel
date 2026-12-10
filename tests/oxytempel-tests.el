@@ -128,6 +128,28 @@ minibuffer prompts.  Return the paragraph, with | at point."
     (should (string-match-p "<rdg wit=\"#|C\">"
                             (oxytempel-tests-insert 'rdg-current-witness)))))
 
+(ert-deftest oxytempel-previous-from-typed-caret ()
+  ;; lo escrito en ${caret} no cierra la plantilla al volver: tempel-previous
+  ;; sigue hasta el campo de antes (el del XPath), y la plantilla sigue activa
+  (with-temp-buffer
+    (insert oxytempel-tests-doc)
+    (nxml-mode)
+    (goto-char (point-min))
+    (search-forward "@")
+    (replace-match "" t t)
+    (tempel-insert 'rdg-current-witness)
+    (insert "x")
+    (let ((this-command 'tempel-previous))
+      (tempel-previous 1))
+    (should tempel--active)
+    (should (looking-at-p "C\">"))
+    ;; hacia adelante, como en Tempel: al final de lo escrito en ${caret},
+    ;; que termina la plantilla
+    (let ((this-command 'tempel-next))
+      (tempel-next 1))
+    (should (looking-back "#C\">\n *x" (line-beginning-position 0)))
+    (should-not tempel--active)))
+
 (ert-deftest oxytempel-date ()
   (should (equal (oxytempel-tests-insert 'date-time)
                  (format "<p>uno <!--%s-->| dos</p>" (format-time-string "%Y-%m-%d")))))

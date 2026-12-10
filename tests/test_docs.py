@@ -19,6 +19,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import release  # noqa: E402
 
 GUIDES = [ROOT / "docs" / "EMACS.md", ROOT / "docs" / "EMACS_es.md"]
+# El tutorial, con sus capturas (tools/screenshots.py)
+TUTORIALS = [ROOT / "docs" / "TUTORIAL.md"]
+STEPS = (ROOT / "tools" / "screenshots.el").read_text(encoding="utf-8")
 SHEETS = [ROOT / f"{s}.tex" for s in release.CHEATSHEETS]
 MANUALS = [ROOT / f"{m}.tex" for m in release.MANUALS]
 ELISP = (ROOT / "lisp" / "oxytempel.el").read_text(encoding="utf-8")
@@ -36,7 +39,7 @@ def text(path: Path) -> str:
 class Guides(unittest.TestCase):
     def test_named_symbols_exist(self):
         # toda opción u orden oxytempel-... que se nombra está definida
-        for path in GUIDES + SHEETS + MANUALS:
+        for path in GUIDES + TUTORIALS + SHEETS + MANUALS:
             # (no py-oxytempel-0.1.1, que es un archivo)
             for name in set(re.findall(r"(?<![\w-])oxytempel-[\w-]*\w", text(path))) - NOT_SYMBOLS:
                 with self.subTest(file=path.name, name=name):
@@ -87,7 +90,7 @@ class Guides(unittest.TestCase):
 
     def test_straight_recipe(self):
         # cada documento da la receta de straight.el, sin :files
-        docs = GUIDES + SHEETS + MANUALS + [ROOT / "README.md", ROOT / "README_es.md"]
+        docs = GUIDES + TUTORIALS + SHEETS + MANUALS + [ROOT / "README.md", ROOT / "README_es.md"]
         for path in docs:
             with self.subTest(file=path.name):
                 # sin los \ind ni los \\ del LaTeX, y los espacios juntos
@@ -104,7 +107,7 @@ class Guides(unittest.TestCase):
 
     def test_links(self):
         # los enlaces relativos de las guías y de los README llevan a archivos que existen
-        for path in GUIDES + [ROOT / "README.md", ROOT / "README_es.md"]:
+        for path in GUIDES + TUTORIALS + [ROOT / "README.md", ROOT / "README_es.md"]:
             for link in re.findall(r"\]\(([^)#:]+)\)", text(path)):
                 with self.subTest(file=path.name, link=link):
                     self.assertTrue((path.parent / link).exists())
@@ -114,6 +117,20 @@ class Guides(unittest.TestCase):
         counts = [len(re.findall(r"^\d+\. .+\n-+$", text(p), re.M)) for p in GUIDES]
         self.assertEqual(counts[0], counts[1])
         self.assertGreater(counts[0], 5)
+
+
+class Tutorial(unittest.TestCase):
+    def test_every_screenshot_is_shown(self):
+        # each (:shot NAME) of tools/screenshots.el is in the tutorial, and is there
+        shots = re.findall(r'\(:(?:shot|menu) "([\w-]+)"', STEPS)
+        self.assertGreater(len(shots), 10)
+        for path in TUTORIALS:
+            lang = "es" if path.stem.endswith("_es") else "en"
+            shown = re.findall(r"!\[[^]]*\]\(img/tutorial-([\w-]+)_" + lang + r"\.png\)", text(path))
+            self.assertEqual(shown, shots, path.name)
+            for name in shots:
+                with self.subTest(file=path.name, shot=name):
+                    self.assertTrue((ROOT / "docs" / "img" / f"tutorial-{name}_{lang}.png").is_file())
 
 
 class Cheatsheets(unittest.TestCase):

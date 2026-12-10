@@ -18,7 +18,9 @@ Oxygen's stock templates (309 of them, in `data/oxygen-stock.json`) are left out
 is given, so only one's own templates are imported.
 
 A step-by-step guide for the Emacs user is in
-[docs/EMACS.md](docs/EMACS.md), and a cheatsheet, one page for Emacs and
+[docs/EMACS.md](docs/EMACS.md); a tutorial with pictures, which goes
+through a sample document step by step, in
+[docs/TUTORIAL.md](docs/TUTORIAL.md); and a cheatsheet, one page for Emacs and
 one for the command line, in
 [docs/cheatsheet/oxytempel-cheatsheet.pdf](docs/cheatsheet/oxytempel-cheatsheet.pdf).
 Everything, with each option and key, is in the user manual,

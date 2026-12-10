@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in twelve stages.
+in thirteen stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -345,33 +345,75 @@ newest version, is 10.5281/zenodo.25062493.
 The READMEs, which give that DOI, came out with version 0.1.4, the
 first release to go to Zenodo by itself.
 
+13. A tutorial with pictures
+----------------------------
+
+The guide and the manual say everything, but a new user learns faster
+by doing a thing once and seeing it done. So I wrote a tutorial,
+`docs/TUTORIAL.md`, that goes through one small TEI document: six
+templates, written as Oxygen exports them, are imported, listed, and
+inserted by name, by key, with a question and with XPath, and then a
+template is written by hand for Tempel. The two files are in
+`docs/tutorial/`, so that one can follow with the same ones.
+
+I wanted the pictures to be real, and to be made again when the program
+changes, not taken by hand once. `tools/screenshots.py` starts an Xvfb
+screen, at scale 2 so that the pictures stay sharp on large screens, and
+an Emacs with no configuration and a temporary home folder;
+`tools/screenshots.el` sets it up as the tutorial does and sends it the
+keys of each step, as if they were typed, and ImageMagick takes the
+screen. Some things did not go as planned. Emacs built for pgtk opens a
+window "Warning" under X, which spoiled the cropping, so it is unmapped
+at the start. A GTK menu stops Emacs's timers while it is open, so the
+**Oxygen** menu is opened and taken from a process outside Emacs, with
+xdotool. And which-key did not see the second key of `C-c C-y` when it
+came through `unread-command-events`; those two keys are real key
+presses, sent by xdotool.
+
+The sample found two errors of the program itself. Importing a template
+whose `${ask(...)}` offers values stopped with a Python error, and had
+done so since 0.1.0: the dotted pairs were built with two arguments
+where the class takes one, and no test converted such a question; now
+one does, and the sample goes there and back byte for byte. The other
+was in Emacs. After typing at `${caret}`, `tempel-previous` stopped at
+the start of what was typed, which Tempel takes as the end of the
+template, and the template ended; the XPath field before it could not
+be reached, though the manual said it could. Now, going back, that place
+leads on to the field before it, and going forward still ends the
+template, as in Tempel. A smaller thing came with it: the messages of
+`import` and `export` showed the whole path of a file in the home
+folder; now they show it with `~`.
+
 Testing
 -------
 
-There are 99 tests in seven files, which `tools/test.py` runs in parallel.
-`test_oxygen.py` (15) reads the exported file and writes it back byte for
+There are 103 tests in seven files, which `tools/test.py` runs in parallel.
+`test_oxygen.py` (16) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
-scanner and `ask` on the hard cases of the manual.  `test_tempel.py` (20)
+scanner and `ask` on the hard cases of the manual, and a question with
+values there and back.  `test_tempel.py` (20)
 checks the names, the Lisp reader and writer, the sections, the round trip
 of the 365 templates, and the export of templates written by hand.
-`test_cli.py` (23) runs the commands as a program: the settings file
-found by itself, the backup, the columns and colours of `list`, the
+`test_cli.py` (25) runs the commands as a program: the settings file
+found by itself, the backup, the tutorial's sample there and back, the
+home folder written as `~`, the columns and colours of `list`, the
 messages for a missing file or one that is not XML, the shortcuts and
 their keys, and the XPath on TEI documents with and without namespace
 and on broken ones.  `test_emacs.py`
-runs, in an Emacs without configuration, the 33 ERT tests of
+runs, in an Emacs without configuration, the 34 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
-the place of the cursor, the indentation, the questions, the keys, an
+the place of the cursor (and the way back from it), the indentation, the questions, the keys, an
 id function that is not defined, where `oxytempel.py` is found, XPath
 in a buffer that visits a file, the menu, the list, the import and
 export from Emacs, a new prefix, and the keys taken away with the
-mode.  `test_docs.py` (15) checks the guides,
+mode.  `test_docs.py` (16) checks the guides, the tutorial,
 the manuals and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
 lead somewhere, the two manuals have the same sections and the
-program's version, and the PDFs are not older than their LaTeX.
+program's version, the PDFs are not older than their LaTeX, and every
+picture that `tools/screenshots.el` takes is shown in the tutorial.
 `test_zenodo.py` (20) collects a deposit from a release made with a
 throwaway key, checks its signatures, and uploads it to a fake Zenodo
 server, with the README as its description and each new version under
@@ -381,7 +423,9 @@ temporary `GNUPGHOME` (and fails, as it should, with the wrong key).  The
 RPM runs the same tests in its `%check`.
 
 Before the tests were written, the templates were also inserted one by
-one in Emacs 31, and the results read.  py-oxytempel has 20 files of code,
-packaging and tests, with about 5,600 lines, besides the two guides, the
+one in Emacs 31, and the results read; the pictures of the tutorial
+were looked at one by one as well.  py-oxytempel has 22 files of code,
+packaging and tests, with about 6,100 lines, besides the two guides, the
+tutorial (340 lines),
 LaTeX of the cheatsheets (540 lines) and that of the two manuals (3,400
 lines).

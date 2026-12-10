@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<serialized xml:space="preserve">
+	<serializableOrderedMap>
+		<entry>
+			<String>code-templates</String>
+			<codeTemplateItem-array>
+				<codeTemplateItem>
+					<field name="contentType">
+						<String>text/xml</String>
+					</field>
+					<field name="unparsedInsertString">
+						<String>&lt;app>
+  &lt;lem wit="${xpath_eval(string-join(//witness/@xml:id ! concat('#', .), ' '))}">${selection}&lt;/lem>
+  &lt;rdg wit="#${caret}">&lt;/rdg>
+&lt;/app></String>
+					</field>
+					<field name="descriptionString">
+						<String>An entry of the apparatus: the lemma with every witness, and a reading.</String>
+					</field>
+					<field name="renderString">
+						<String>app</String>
+					</field>
+					<field name="enabled">
+						<Boolean>true</Boolean>
+					</field>
+					<field name="accelerator">
+						<String>ctrl alt A</String>
+					</field>
+				</codeTemplateItem>
+				<codeTemplateItem>
+					<field name="contentType">
+						<String>text/xml</String>
+					</field>
+					<field name="unparsedInsertString">
+						<String>&lt;change when="${date(yyyy-MM-dd)}">${caret}&lt;/change></String>
+					</field>
+					<field name="descriptionString">
+						<String>An entry of the revision description, with today's date.</String>
+					</field>
+					<field name="renderString">
+						<String>change</String>
+					</field>
+					<field name="enabled">
+						<Boolean>true</Boolean>
+					</field>
+					<field name="accelerator">
+						<null/>
+					</field>
+				</codeTemplateItem>
+				<codeTemplateItem>
+					<field name="contentType">
+						<String>text/xml</String>
+					</field>
+					<field name="unparsedInsertString">
+						<String>&lt;foreign xml:lang="${ask('Language of the passage', combobox, ('la':'Latin';'grc':'Greek';'it':'Italian'), 'la')}">${selection}&lt;/foreign>${caret}</String>
+					</field>
+					<field name="descriptionString">
+						<String>A passage in another language; asks which.</String>
+					</field>
+					<field name="renderString">
+						<String>foreign</String>
+					</field>
+					<field name="enabled">
+						<Boolean>true</Boolean>
+					</field>
+					<field name="accelerator">
+						<String>ctrl alt F</String>
+					</field>
+				</codeTemplateItem>
+				<codeTemplateItem>
+					<field name="contentType">
+						<String>text/xml</String>
+					</field>
+					<field name="unparsedInsertString">
+						<String>&lt;note type="${ask('Type of note', editable_combobox, ('editorial':'Editorial';'translation':'On the translation'), 'editorial')}">${caret}&lt;/note></String>
+					</field>
+					<field name="descriptionString">
+						<String>A note; asks its type.</String>
+					</field>
+					<field name="renderString">
+						<String>note</String>
+					</field>
+					<field name="enabled">
+						<Boolean>true</Boolean>
+					</field>
+					<field name="accelerator">
+						<String>ctrl alt N</String>
+					</field>
+				</codeTemplateItem>
+				<codeTemplateItem>
+					<field name="contentType">
+						<String>text/xml</String>
+					</field>
+					<field name="unparsedInsertString">
+						<String>&lt;persName ref="#${caret}">${selection}&lt;/persName></String>
+					</field>
+					<field name="descriptionString">
+						<String>A person's name, with a reference to fill in.</String>
+					</field>
+					<field name="renderString">
+						<String>persName</String>
+					</field>
+					<field name="enabled">
+						<Boolean>true</Boolean>
+					</field>
+					<field name="accelerator">
+						<String>ctrl alt P</String>
+					</field>
+				</codeTemplateItem>
+				<codeTemplateItem>
+					<field name="contentType">
+						<String>text/xml</String>
+					</field>
+					<field name="unparsedInsertString">
+						<String>&lt;seg xml:id="${id}">${selection}&lt;/seg>${caret}</String>
+					</field>
+					<field name="descriptionString">
+						<String>A segment with a new xml:id.</String>
+					</field>
+					<field name="renderString">
+						<String>seg id</String>
+					</field>
+					<field name="enabled">
+						<Boolean>true</Boolean>
+					</field>
+					<field name="accelerator">
+						<null/>
+					</field>
+				</codeTemplateItem>
+			</codeTemplateItem-array>
+		</entry>
+	</serializableOrderedMap>
+</serialized>

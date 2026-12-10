@@ -56,6 +56,8 @@
 (declare-function tempel-path-templates "tempel" ())
 (declare-function tempel--templates "tempel" ())
 (declare-function tempel--done "tempel" (&optional st))
+(declare-function tempel--find "tempel" (dir))
+(declare-function tempel-previous "tempel" (&optional n))
 
 
 ;;;; Opciones
@@ -425,6 +427,17 @@ DEFAULT may name either a real or a shown value."
     (buffer-substring-no-properties (line-beginning-position)
                                     (progn (back-to-indentation) (point)))))
 
+(defun oxytempel--caret-enter (ov)
+  "Enter action of the ${caret} field OV, in place of Tempel's `tempel--done'.
+Going forward, it finishes the template, as Tempel's q does.  Going back
+\(`tempel-previous', from text typed at the caret), it goes on to the
+field before, so that the fields before the caret can still be reached."
+  (if (eq this-command 'tempel-previous)
+      ;; sin campo anterior, se queda aquí, con la plantilla activa
+      (when (tempel--find -1)
+        (tempel-previous 1))
+    (tempel--done ov)))
+
 (defun oxytempel--goto-caret (depth)
   "Move to the q field of the template just inserted, if it is still active.
 DEPTH is how many templates were active before."
@@ -432,6 +445,8 @@ DEPTH is how many templates were active before."
     (when-let* ((ov (cl-find-if (lambda (ov)
                                   (eq (overlay-get ov 'tempel--enter) #'tempel--done))
                                 (cdar (car tempel--active)))))
+      ;; Point starts here, so a step back must not end the template
+      (overlay-put ov 'tempel--enter #'oxytempel--caret-enter)
       (goto-char (overlay-start ov)))))
 
 (defun oxytempel--insert-advice (insert template region)

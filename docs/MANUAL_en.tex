@@ -186,8 +186,9 @@ Two shorter texts say the same in less space: the guide
 \texttt{docs/EMACS.md}, which goes step by step from the installation to
 the daily use, and the cheatsheet
 \texttt{docs/cheatsheet/oxytempel-cheatsheet.pdf}, two pages, one for
-Emacs and one for the command line. This manual has everything, and an
-index at the end.
+Emacs and one for the command line. \index{tutorial}For a first try,
+\texttt{docs/TUTORIAL.md} goes through a sample document, with a picture
+of each step. This manual has everything, and an index at the end.
 
 \subsection{Licence}
 
@@ -803,7 +804,8 @@ Typing in a field replaces what it had.
 \index{caret@\ox{caret}}\index{oxytempel-start-at-caret}%
 Oxygen leaves the cursor at \ox{caret}, and so does Emacs. The fields
 before it (the result of an XPath expression, say) are still there, and
-\el{tempel-previous} goes back to them. If you prefer Tempel's own way,
+\el{tempel-previous} goes back to them, also after something has been
+typed at the caret. If you prefer Tempel's own way,
 where the cursor starts at the first field, set
 \el{oxytempel-start-at-caret} to \texttt{nil}
 (section~\ref{sec:opt-caret}).

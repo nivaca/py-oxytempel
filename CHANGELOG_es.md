@@ -2,6 +2,23 @@
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
+## Sin publicar
+
+- Un tutorial con imágenes, `docs/TUTORIAL.md` (por ahora en inglés): un
+  documento TEI de ejemplo y seis plantillas (`docs/tutorial/`), que se
+  importan, se listan y se insertan por nombre, con una tecla, con una
+  pregunta y con XPath, y una plantilla escrita a mano.
+  `tools/screenshots.py` vuelve a hacer sus 21 imágenes, en un Emacs sin
+  configuración y en una pantalla virtual.
+- Corregido: importar una plantilla con `${ask(...)}` que ofrece valores
+  (`combobox`, `radio`...) se detenía con un error de Python, en todas
+  las versiones desde la 0.1.0.
+- Corregido: después de escribir en `${caret}`, `tempel-previous`
+  (`S-TAB`) terminaba la plantilla en vez de volver a los campos
+  anteriores (el resultado de un XPath, por ejemplo).
+- Los mensajes de `import` y `export` nombran con `~` un archivo de la
+  carpeta personal.
+
 ## 0.1.4
 
 - Cada versión se deposita también en Zenodo, con el código y los mismos

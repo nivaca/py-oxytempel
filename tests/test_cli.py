@@ -64,6 +64,24 @@ class Commands(unittest.TestCase):
         # Oxygen tiene que poder leerlo: es XML bien formado, con las 56
         self.assertEqual(len(ox.read_oxygen(back)), 56)
 
+    def test_home_abbreviated(self):
+        # A file under HOME is named with ~, as Emacs shows it
+        env = dict(os.environ, HOME=str(self.tmp))
+        done = run("import", str(DATA), "-o", str(self.tmp / "oxygen.eld"), env=env)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("templates written to ~/oxygen.eld (", done.stderr)
+
+    def test_tutorial_sample_round_trip(self):
+        # The tutorial's sample (questions with values, XPath, dates) comes back byte for byte
+        sample = ROOT / "docs" / "tutorial" / "code-templates.xml"
+        eld, back = self.tmp / "oxygen.eld", self.tmp / "back.xml"
+        done = run("import", str(sample), "-o", str(eld))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("keys under C-c C-y: a f n p", done.stderr)
+        done = run("export", str(eld), "-o", str(back))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(back.read_bytes(), sample.read_bytes())
+
     def test_import_summary_and_backup(self):
         eld = self.tmp / "oxygen.eld"
         done = run("import", str(DATA), "-o", str(eld))

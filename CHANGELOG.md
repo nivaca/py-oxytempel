@@ -2,6 +2,22 @@
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## Unreleased
+
+- A tutorial with pictures, `docs/TUTORIAL.md`: a sample TEI document
+  and six templates (`docs/tutorial/`), imported, listed, inserted by
+  name, by key, with a question, with XPath, and a template written by
+  hand.  `tools/screenshots.py` makes its 21 pictures again, in an Emacs
+  without configuration on a virtual screen.
+- Fixed: importing a template with `${ask(...)}` that offers values
+  (`combobox`, `radio`...) stopped with a Python error, in every version
+  since 0.1.0.
+- Fixed: after typing at `${caret}`, `tempel-previous` (`S-TAB`) ended
+  the template instead of going back to the fields before it (an XPath
+  result, for example).
+- The messages of `import` and `export` name a file in the home folder
+  with `~`.
+
 ## 0.1.4
 
 - Every release is also deposited on Zenodo, with the source and the same

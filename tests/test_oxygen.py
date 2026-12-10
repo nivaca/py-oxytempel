@@ -110,6 +110,15 @@ class Variables(unittest.TestCase):
         self.assertEqual(ox.render_ask(a), "ask('Operating System', combobox, "
                          "('win':'Microsoft Windows';'lnx':'Linux'), 'lnx', @os)")
 
+    def test_ask_with_values_round_trip(self):
+        # los valores son pares con punto, ((R . S) ...), y vuelven tal cual
+        text = "${ask('Language', combobox, ('la':'Latin';'grc':'Greek'), 'la')}"
+        elts = ox.oxygen_to_elements(text)
+        lisp = ox.lisp(elts[0])
+        self.assertIn('(("la" . "Latin") ("grc" . "Greek"))', lisp)
+        back = ox.Exporter("t", print).run(ox.read_lisp(lisp))
+        self.assertEqual(back, text)
+
     def test_ask_without_quotes_is_not_parsed(self):
         self.assertIsNone(ox.parse_ask("message"))
 

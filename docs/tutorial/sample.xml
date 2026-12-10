@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>A sample for the tutorial of py-oxytempel</title>
+      </titleStmt>
+      <publicationStmt>
+        <p>Free to use, as the rest of py-oxytempel.</p>
+      </publicationStmt>
+      <sourceDesc>
+        <listWit>
+          <witness xml:id="A">The first witness (made up)</witness>
+          <witness xml:id="B">The second witness (made up)</witness>
+          <witness xml:id="C">The third witness (made up)</witness>
+        </listWit>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc>
+    </revisionDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <p>In prison, Boethius wrote of Philosophy, who came to him as a
+        woman of a most venerable face. The book opens with a poem:
+        Carmina qui quondam studio florente peregi, flebilis heu maestos
+        cogor inire modos.</p>
+    </body>
+  </text>
+</TEI>

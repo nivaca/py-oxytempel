@@ -18,7 +18,10 @@ Las plantillas de fábrica de Oxygen (309, en `data/oxygen-stock.json`) se dejan
 salvo con `--all`; así solo se importan las propias.
 
 Una guía paso a paso para quien usa Emacs está en
-[docs/EMACS_es.md](docs/EMACS_es.md), y una hoja de referencia, con una
+[docs/EMACS_es.md](docs/EMACS_es.md); un tutorial con imágenes, que
+recorre paso a paso un documento de ejemplo, en
+[docs/TUTORIAL.md](docs/TUTORIAL.md) (por ahora solo en inglés); y una
+hoja de referencia, con una
 página para Emacs y otra para la línea de comandos, en
 [docs/cheatsheet/oxytempel-cheatsheet_es.pdf](docs/cheatsheet/oxytempel-cheatsheet_es.pdf).
 Todo, con cada opción y cada tecla, está en el manual del usuario,

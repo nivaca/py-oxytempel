@@ -338,7 +338,8 @@ def _ask_element(a: dict, raw: str) -> list:
     if "type" in a:
         elt += [Sym(":type"), a["type"]]
     if "values" in a:
-        elt += [Sym(":values"), [_Cons(r, s) for r, s in a["values"]]]
+        # _Cons es una tupla: recibe el par entero
+        elt += [Sym(":values"), [_Cons((r, s)) for r, s in a["values"]]]
     if "default" in a:
         elt += [Sym(":default"), a["default"]]
     if "id" in a:
@@ -1163,7 +1164,7 @@ def cmd_import(args) -> int:
     _write(to_tempel(chosen, source.name), args.output)
     if args.output not in (None, "-"):
         left = len(templates) - len(chosen)
-        print(f"{len(chosen)} templates written to {args.output} ({left} stock ones left out)",
+        print(f"{len(chosen)} templates written to {_home(args.output)} ({left} stock ones left out)",
               file=sys.stderr)
         keys = sorted({k[-1] for t in chosen if t.enabled and (k := emacs_key(t.accelerator))})
         if keys:
@@ -1187,7 +1188,7 @@ def cmd_export(args) -> int:
         _note(w)
     _write(write_oxygen(oxygen_order(found)), args.output)
     if args.output not in (None, "-"):
-        print(f"{len(found)} templates written to {args.output}", file=sys.stderr)
+        print(f"{len(found)} templates written to {_home(args.output)}", file=sys.stderr)
     return 0
 
 

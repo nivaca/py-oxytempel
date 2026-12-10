@@ -38,6 +38,22 @@ test file `tests/data/code-templates.xml` is a whole file exported by
 Oxygen, so it does hold the text of those stock templates; it is kept
 only for the tests.
 
+What makes the pictures of the tutorial
+---------------------------------------
+
+`tools/screenshots.py` makes the pictures of `docs/TUTORIAL.md` with
+these programs; none of them is needed to use py-oxytempel.
+
+| Software | What it is used for | Licence |
+|---|---|---|
+| [Vertico](https://github.com/minad/vertico), by Daniel Mendler | The lists in the minibuffer | GPL-3.0-or-later |
+| [Corfu](https://github.com/minad/corfu), by Daniel Mendler | The list of templates at the cursor | GPL-3.0-or-later |
+| [Modus themes](https://protesilaos.com/emacs/modus-themes), by Protesilaos Stavrou, part of GNU Emacs | The colours (Modus Operandi) | GPL-3.0-or-later |
+| [DejaVu fonts](https://dejavu-fonts.github.io/) | The font (DejaVu Sans Mono) | Bitstream Vera Fonts licence, and public domain |
+| [Xvfb](https://www.x.org/), of the X.Org project | A screen without a monitor, where Emacs runs | MIT |
+| [xdotool](https://github.com/jordansissel/xdotool), by Jordan Sissel | Opens the menu and presses keys from outside Emacs | BSD-3-Clause |
+| [ImageMagick](https://imagemagick.org/) | Takes the screenshots and trims them | ImageMagick License |
+
 What is used to test and release it
 -----------------------------------
 

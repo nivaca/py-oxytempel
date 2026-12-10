@@ -38,6 +38,22 @@ su texto.  El archivo de prueba `tests/data/code-templates.xml` es un
 archivo entero exportado por Oxygen, y sí trae el texto de esas
 plantillas; está ahí solo para las pruebas.
 
+Con qué se hacen las imágenes del tutorial
+------------------------------------------
+
+`tools/screenshots.py` hace las imágenes de `docs/TUTORIAL.md` con estos
+programas; ninguno hace falta para usar py-oxytempel.
+
+| Software | Para qué se usa | Licencia |
+|---|---|---|
+| [Vertico](https://github.com/minad/vertico), de Daniel Mendler | Las listas del minibúfer | GPL-3.0-or-later |
+| [Corfu](https://github.com/minad/corfu), de Daniel Mendler | La lista de plantillas junto al cursor | GPL-3.0-or-later |
+| [Modus themes](https://protesilaos.com/emacs/modus-themes), de Protesilaos Stavrou, parte de GNU Emacs | Los colores (Modus Operandi) | GPL-3.0-or-later |
+| [Fuentes DejaVu](https://dejavu-fonts.github.io/) | La letra (DejaVu Sans Mono) | Licencia de las fuentes Bitstream Vera, y dominio público |
+| [Xvfb](https://www.x.org/), del proyecto X.Org | Una pantalla sin monitor, donde corre Emacs | MIT |
+| [xdotool](https://github.com/jordansissel/xdotool), de Jordan Sissel | Abre el menú y oprime teclas desde fuera de Emacs | BSD-3-Clause |
+| [ImageMagick](https://imagemagick.org/) | Toma las capturas y las recorta | ImageMagick License |
+
 Con qué se prueba y se publica
 -----------------------------
 

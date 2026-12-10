@@ -133,7 +133,7 @@ cada versión.
 
 ## Validación
 
-Hay 99 pruebas en siete archivos, que `tools/test.py` corre en paralelo,
+Hay 103 pruebas en siete archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -142,9 +142,9 @@ lector y el escritor de Lisp, las secciones, la ida y la vuelta de las 365
 plantillas y la exportación de plantillas escritas a mano.
 `test_cli.py` corre las órdenes como programa (el archivo de Oxygen
 hallado solo, la copia `~`, las columnas de `list`, los mensajes de
-error), y el XPath sobre documentos TEI, sin espacio de nombres y mal
+error, el ejemplo del tutorial de ida y vuelta), y el XPath sobre documentos TEI, sin espacio de nombres y mal
 formados.  `test_emacs.py`
-corre, en un Emacs sin configuración, las 33 pruebas ERT de
+corre, en un Emacs sin configuración, las 34 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
 calculados, el lugar del cursor, la sangría, las preguntas, las teclas,
@@ -167,6 +167,12 @@ fijada es la que se publica, y firma y verifica con una clave desechable en
 un `GNUPGHOME` temporal.  El RPM corre las mismas pruebas en su `%check`,
 y el archivo Lisp compila sin avisos.
 
+El ejemplo del tutorial sacó a la luz dos errores, que ahora tienen sus
+pruebas: importar un `${ask(...)}` con valores se detenía con un error
+de Python desde la 0.1.0, y, después de escribir en `${caret}`,
+`tempel-previous` terminaba la plantilla en vez de volver al campo del
+XPath.  Las 21 imágenes del tutorial se revisaron una por una.
+
 ## Plataforma
 
 Funciona donde funcionen Python 3.14 y Emacs 29.1 o posteriores; se
@@ -187,7 +193,10 @@ también en Zenodo, con el código de la etiqueta y los mismos archivos
 firmados (`tools/zenodo.py`, `.zenodo.json`); el DOI de concepto,
 10.5281/zenodo.25062493, lleva siempre a la más nueva.  El RPM instala la orden `oxytempel`, pone
 `oxytempel.el` en el `site-lisp` de Emacs, y deja la guía, las hojas y los
-manuales entre su documentación.
+manuales entre su documentación.  Un tutorial con imágenes,
+`docs/TUTORIAL.md`, recorre un documento de ejemplo (`docs/tutorial/`);
+`tools/screenshots.py` rehace sus imágenes en un Emacs limpio sobre una
+pantalla virtual (Xvfb), con ImageMagick y xdotool.
 
 Desde el código fuente, se exportan las plantillas desde Oxygen (*Options >
 Preferences > Editor > Templates > Code Templates > Export*), o se toma su
