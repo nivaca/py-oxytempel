@@ -473,3 +473,21 @@ minibuffer prompts.  Return the paragraph, with | at point."
     (goto-char (point-min))
     (search-forward "xml:id=\"s")
     (should (member "s1" (mapcar #'car (oxytempel--ids-here))))))
+
+(ert-deftest oxytempel-ids-cache ()
+  "The ids are read again when the buffer changes, not while typing at the same place."
+  (oxytempel-tests-with-ids
+   (let ((ids (oxytempel--cached-ids)))
+     ;; sin cambios, la misma lista
+     (should (eq (oxytempel--cached-ids) ids))
+     ;; un id nuevo en otra parte aparece
+     (save-excursion
+       (goto-char (point-min))
+       (search-forward "<body>")
+       (insert "<seg xml:id=\"nuevo\"/>"))
+     (should (assoc "nuevo" (oxytempel--cached-ids)))
+     ;; escribiendo en el mismo lugar de la completación, no se lee otra vez
+     (let ((place (point))
+           (before (oxytempel--cached-ids (point))))
+       (insert "uv")
+       (should (eq (oxytempel--cached-ids place) before))))))

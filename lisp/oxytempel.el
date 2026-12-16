@@ -833,46 +833,76 @@ With a prefix argument (SPANISH), the Spanish one."
   "[ \t\n]\\(?:xml:\\)?id[ \t\n]*=[ \t\n]*\\([\"']\\)\\([^\"'<>]+\\)\\1"
   "An xml:id (or id) attribute; group 2 is its value.")
 
-(defun oxytempel--id-context (start)
-  "What the element that has its id at START holds: its name and its first words."
+(defun oxytempel--id-text (start name)
+  "The first words of the element NAME whose start tag has its id at START."
   (save-excursion
     (goto-char start)
-    ;; el nombre: el de la etiqueta que abre antes del atributo
-    (let ((name (and (re-search-backward "<\\([^ \t\n/>!?]+\\)" nil t)
-                     (match-string-no-properties 1)))
-          (text ""))
-      (goto-char start)
-      (when (search-forward ">" nil t)
-        ;; hasta el cierre del elemento, o 300 caracteres
-        (let* ((limit (min (point-max) (+ (point) 300)))
-               (end (or (and name (save-excursion
-                                    (and (search-forward (concat "</" name) limit t)
-                                         (match-beginning 0))))
-                        limit)))
-          ;; el texto que sigue, sin etiquetas y con los espacios juntos
-          (setq text (string-trim
-                      (replace-regexp-in-string
-                       "[ \t\n]+" " "
-                       (replace-regexp-in-string
-                        "<[^>]*>" " " (buffer-substring-no-properties (point) end)))))
-          (when (> (length text) 40)
-            (setq text (concat (substring text 0 40) "…")))))
-      (cons name text))))
+    (if (not (search-forward ">" nil t))
+        ""
+      ;; hasta el cierre del elemento, o 300 caracteres
+      (let* ((limit (min (point-max) (+ (point) 300)))
+             (end (or (and name (save-excursion
+                                  (and (search-forward (concat "</" name) limit t)
+                                       (match-beginning 0))))
+                      limit))
+             ;; el texto que sigue, sin etiquetas y con los espacios juntos
+             (text (string-trim
+                    (replace-regexp-in-string
+                     "[ \t\n]+" " "
+                     (replace-regexp-in-string
+                      "<[^>]*>" " " (buffer-substring-no-properties (point) end))))))
+        (if (> (length text) 40) (concat (substring text 0 40) "…") text)))))
 
-(defun oxytempel-document-ids ()
-  "The ids of the current buffer, as (ID ELEMENT . TEXT), in document order.
-They are the values of every xml:id (and id) attribute."
-  (let (ids)
+(defun oxytempel--scan-ids ()
+  "The ids of the current buffer, as (ID ELEMENT . POSITION), in order.
+Only the names of the elements are read here; their text is read later,
+for the ids that are shown."
+  (let ((seen (make-hash-table :test #'equal))
+        ids)
     (save-excursion
       (save-restriction
         (widen)
         (goto-char (point-min))
         (while (re-search-forward oxytempel--id-regexp nil t)
-          (let ((id (match-string-no-properties 2)))
-            ;; un id repetido, una vez
-            (unless (assoc id ids)
-              (push (cons id (oxytempel--id-context (match-beginning 0))) ids))))))
+          (let ((id (match-string-no-properties 2))
+                (start (match-beginning 0)))
+            ;; un id repetido, una vez (con una tabla: una lista sería cuadrática)
+            (unless (gethash id seen)
+              (puthash id t seen)
+              (save-excursion
+                (goto-char start)
+                ;; el nombre: el de la etiqueta que abre antes del atributo
+                (let ((name (and (search-backward "<" nil t)
+                                 (looking-at "<\\([^ \t\n/>!?]+\\)")
+                                 (match-string-no-properties 1))))
+                  (push (cons id (cons name start)) ids))))))))
     (nreverse ids)))
+
+;; Los ids del búfer, para no leerlo entero a cada tecla
+(defvar-local oxytempel--ids-cache nil
+  "The last ids read, as (TICK PLACE . IDS).")
+
+(defun oxytempel--cached-ids (&optional place)
+  "The ids of the buffer, read again only if it changed.
+PLACE is where a completion began: while it is the same, the ids are
+not read again, since only that attribute value is being typed."
+  (let ((tick (buffer-chars-modified-tick)))
+    (if (and oxytempel--ids-cache
+             (or (eql (car oxytempel--ids-cache) tick)
+                 (and place (eql (cadr oxytempel--ids-cache) place))))
+        (progn
+          ;; el lugar nuevo, para las teclas que siguen
+          (when place (setcar (cdr oxytempel--ids-cache) place))
+          (cddr oxytempel--ids-cache))
+      (let ((ids (oxytempel--scan-ids)))
+        (setq oxytempel--ids-cache (cons tick (cons place ids)))
+        ids))))
+
+(defun oxytempel-document-ids ()
+  "The ids of the current buffer, as (ID ELEMENT . TEXT), in document order.
+They are the values of every xml:id (and id) attribute."
+  (mapcar (lambda (id) (cons (car id) (cons (cadr id) (oxytempel--id-text (cddr id) (cadr id)))))
+          (oxytempel--scan-ids)))
 
 (defun oxytempel--attribute-at-point ()
   "The name of the attribute whose value point is in, or nil."
@@ -883,11 +913,12 @@ They are the values of every xml:id (and id) attribute."
                           (max (point-min) (- (point) 2000)))
         (match-string-no-properties 1)))))
 
-(defun oxytempel--ids-here (&optional attribute)
+(defun oxytempel--ids-here (&optional attribute place)
   "The ids to offer inside ATTRIBUTE (by default, the one at point).
 Only those of its elements in `oxytempel-id-attributes', if it has an
-entry there and the document has any; otherwise all of them."
-  (let* ((ids (oxytempel-document-ids))
+entry there and the document has any; otherwise all of them.  PLACE is
+passed to `oxytempel--cached-ids'."
+  (let* ((ids (oxytempel--cached-ids place))
          (attribute (or attribute (oxytempel--attribute-at-point)))
          (elements (cdr (assoc attribute oxytempel-id-attributes)))
          (some (and elements
@@ -904,10 +935,21 @@ entry there and the document has any; otherwise all of them."
       (complete-with-action action ids string pred))))
 
 (defun oxytempel--id-annotation (ids)
-  "An annotation function that shows the element and the text of each of IDS."
-  (lambda (id)
-    (when-let* ((info (cdr (assoc id ids))))
-      (format "  <%s> %s" (or (car info) "?") (cdr info)))))
+  "An annotation function that shows the element and the text of each of IDS.
+The text is read when an id is shown, once, and kept."
+  (let ((table (make-hash-table :test #'equal))
+        (buffer (current-buffer)))
+    (dolist (id ids)
+      ;; una copia: la caché guarda posiciones
+      (puthash (car id) (cons (cadr id) (cddr id)) table))
+    (lambda (id)
+      (when-let* ((info (gethash id table)))
+        ;; (ELEMENT . POSITION) se vuelve (ELEMENT . TEXT) la primera vez
+        (when (integerp (cdr info))
+          (setcdr info (if (buffer-live-p buffer)
+                           (with-current-buffer buffer (oxytempel--id-text (cdr info) (car info)))
+                         "")))
+        (format "  <%s> %s" (or (car info) "?") (cdr info))))))
 
 ;;;###autoload
 (defun oxytempel-insert-id-reference ()
@@ -940,9 +982,10 @@ they go in as \"#A #C\"."
 For `completion-at-point-functions'."
   (when (looking-back "=[ \t]*[\"'][^\"'<>]*#\\([-_.:[:alnum:]]*\\)" (line-beginning-position))
     ;; la búsqueda de los ids cambia los datos de la coincidencia
-    (let ((beg (match-beginning 1))
-          (end (match-end 1))
-          (ids (oxytempel--ids-here)))
+    (let* ((beg (match-beginning 1))
+           (end (match-end 1))
+           ;; mientras se escribe en el mismo lugar, los ids no se leen otra vez
+           (ids (oxytempel--ids-here nil beg)))
       (when ids
         (list beg end (oxytempel--id-table ids)
               :annotation-function (oxytempel--id-annotation ids)
