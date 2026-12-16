@@ -249,8 +249,8 @@ class Release:
             sys.exit(f"release.py: {TAG} is already the tag of {tagged[:7]}, not of HEAD ({head[:7]}); "
                      "--redo moves it")
         if tagged != head:
-            self.plan("Tag HEAD, signed", "git", *TAGGER, "tag", "--force", "--sign", "--local-user", signing_key(), TAG,
-                      "--message", TITLE)
+            self.plan("Tag HEAD, signed", "git", *TAGGER, "tag", "--force", "--sign",
+                      "--local-user", signing_key(), TAG, "--message", TITLE)
         # la firma de la etiqueta se comprueba siempre antes de mandarla
         self.plan("Check the signature of the tag", "git", "tag", "--verify", TAG)
         self.plan(f"Push {BRANCH} to {REMOTE}", "git", "push", REMOTE, BRANCH)
