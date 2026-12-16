@@ -3,7 +3,7 @@
 # RPM de py-oxytempel: packaging/build-rpm.sh lo construye.
 
 Name:           py-oxytempel
-Version:        0.1.6
+Version:        0.1.7
 Release:        1%{?dist}
 Summary:        Oxygen XML Editor code templates in Emacs (Tempel), and back
 License:        GPL-3.0-or-later
@@ -57,6 +57,10 @@ export HOME="$PWD/check-home"
 %{_emacs_sitelispdir}/oxytempel.el
 
 %changelog
+* Wed Dec 16 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.7-1
+- The tutorials show the references to ids; 24 pictures in each language
+- Manuals without overfull lines; the id keys in the cheatsheets
+
 * Wed Dec 16 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.6-1
 - References to ids, as in Oxygen: C-c C-y # and completion after #;
   only the witnesses in @wit, several at once

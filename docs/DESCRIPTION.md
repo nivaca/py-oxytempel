@@ -458,6 +458,8 @@ its test, which py-oxytempel shares with py-abbr, lost its long lines
 and one-letter names in both projects at once, so that they stay the
 same file.
 
+All this was released as version 0.1.7.
+
 Two first attempts were wrong, and the tests showed it: the text shown
 for an id ran past the end of its element, and the completion took its
 bounds from match data that the search for the ids had already

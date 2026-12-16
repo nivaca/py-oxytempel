@@ -81,7 +81,7 @@ Emacs.
 
 ```sh
 sudo rpm --import RPM-GPG-KEY-py-oxytempel
-sudo dnf install ./py-oxytempel-0.1.6-1.fc45.noarch.rpm
+sudo dnf install ./py-oxytempel-0.1.7-1.fc45.noarch.rpm
 ```
 
 **A mano.**  Se descomprime el código fuente (`.zip` o `.tar.gz`) y se

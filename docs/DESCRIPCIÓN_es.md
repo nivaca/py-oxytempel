@@ -1,4 +1,4 @@
-# py-oxytempel 0.1.6: descripción
+# py-oxytempel 0.1.7: descripción
 
 ## Análisis
 

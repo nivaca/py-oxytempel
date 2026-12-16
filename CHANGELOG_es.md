@@ -6,7 +6,7 @@ GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## Sin publicar
+## 0.1.7 — 2026-12-16
 
 - Los tutoriales tienen una sección nueva, “Referencias a ids”, con tres
   imágenes: `C-c C-y #` en `corresp`, los testigos en `wit` y el
