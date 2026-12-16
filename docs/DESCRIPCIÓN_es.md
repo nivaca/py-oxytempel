@@ -64,7 +64,9 @@ no plantillas; `#` no choca con ningún atajo de Oxygen, que siempre
 termina en una letra o en una tecla de función.  En `wit` solo se ofrecen
 los testigos (`<witness>`, `<listWit>`), y se pueden escoger varios, que
 entran como `#A #C`; la opción `oxytempel-id-attributes` dice qué
-atributos se comportan así y con qué elementos.
+atributos se comportan así y con qué elementos.  Los ids se guardan hasta
+que cambia el búfer, y el texto de cada uno se lee solo cuando se muestra:
+con 8000 ids, una lectura toma 0,017 s y una tecla 2 ms.
 
 ## Implementación
 
@@ -160,7 +162,7 @@ plantillas y la exportación de plantillas escritas a mano.
 hallado solo, la copia `~`, las columnas de `list`, los mensajes de
 error, los ejemplos de los tutoriales de ida y vuelta), y el XPath sobre documentos TEI, sin espacio de nombres y mal
 formados.  `test_emacs.py`
-corre, en un Emacs sin configuración, las 39 pruebas ERT de
+corre, en un Emacs sin configuración, las 40 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
 calculados, el lugar del cursor, la sangría, las preguntas, las teclas,

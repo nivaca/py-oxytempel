@@ -421,6 +421,18 @@ had its own trap: searching backwards, `looking-back` is happy with the
 shortest match, and took the `t` of `wit` for the attribute's name,
 until the name was made to start after a space.
 
+In my own editions the lists were slow to open, and slower with Corfu,
+which asks again at each key.  Measured on a document with 8,000 ids, one
+reading took 0.34 seconds, and showing the list as much again.  Three
+things were to blame: the check for repeated ids looked through a list
+(so the time grew with the square of the ids), the text beside each id
+was read for all of them though only a dozen are seen, and the whole
+document was read again at every key.  Now a hash table catches the
+repeated ids, the text is read only for the ids shown, and the ids are
+kept until the buffer changes, or, while completing, as long as the
+typing is in the same place.  A reading takes 0.017 seconds, and a key
+2 milliseconds.
+
 Two first attempts were wrong, and the tests showed it: the text shown
 for an id ran past the end of its element, and the completion took its
 bounds from match data that the search for the ids had already
@@ -445,7 +457,7 @@ home folder written as `~`, the columns and colours of `list`, the
 messages for a missing file or one that is not XML, the shortcuts and
 their keys, and the XPath on TEI documents with and without namespace
 and on broken ones.  `test_emacs.py`
-runs, in an Emacs without configuration, the 39 ERT tests of
+runs, in an Emacs without configuration, the 40 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor (and the way back from it), the indentation, the questions, the keys, an
