@@ -411,6 +411,16 @@ is bound in every XML buffer, also where there are no templates, under
 the same prefix; `#` cannot clash with an Oxygen shortcut, which always
 ends in a letter or a function key.
 
+Then the witnesses.  In `wit` only the ids of `<witness>` (and
+`<listWit>`) make sense, and a reading often has more than one; so there
+the list holds only those, and the key takes several at once, which go
+in as `#A #C`.  An option, `oxytempel-id-attributes`, says which
+attributes behave so and with which elements, so that `who` can offer
+the persons of a drama in the same way.  Finding the attribute at point
+had its own trap: searching backwards, `looking-back` is happy with the
+shortest match, and took the `t` of `wit` for the attribute's name,
+until the name was made to start after a space.
+
 Two first attempts were wrong, and the tests showed it: the text shown
 for an id ran past the end of its element, and the completion took its
 bounds from match data that the search for the ids had already
@@ -435,14 +445,15 @@ home folder written as `~`, the columns and colours of `list`, the
 messages for a missing file or one that is not XML, the shortcuts and
 their keys, and the XPath on TEI documents with and without namespace
 and on broken ones.  `test_emacs.py`
-runs, in an Emacs without configuration, the 38 ERT tests of
+runs, in an Emacs without configuration, the 39 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor (and the way back from it), the indentation, the questions, the keys, an
 id function that is not defined, where `oxytempel.py` is found, XPath
 in a buffer that visits a file, the menu, the list, the import and
 export from Emacs, a new prefix, the keys taken away with the
-mode, and the ids of a document, listed, inserted and completed.  `test_docs.py` (17) checks the guides, the two tutorials,
+mode, and the ids of a document, listed, inserted and completed (only the
+witnesses in `wit`).  `test_docs.py` (17) checks the guides, the two tutorials,
 the manuals and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
