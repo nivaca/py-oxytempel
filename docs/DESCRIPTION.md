@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in fourteen stages.
+in fifteen stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -434,6 +434,29 @@ typing is in the same place.  A reading takes 0.017 seconds, and a key
 2 milliseconds.
 
 All this was released as version 0.1.6.
+
+
+15. Loose ends
+--------------
+
+After 0.1.6 I went back to what had been left aside.  The tutorial
+did not know the references to ids, and its picture of the menu showed
+it without the new item; it got a section of its own, between the fields
+and the template written by hand, with three pictures in each language,
+and the samples gave their paragraph an `xml:id`, so that the list has
+something besides the witnesses.  The cheatsheets had a separate section
+for the ids, which pushed a page out of its place; the two rows went
+into the table of keys instead.
+
+The manuals had carried about 26 lines that ran into the margin since
+the first version.  Most were Lisp in code blocks, and went with a
+smaller font for them; the option names, long words in narrow columns,
+now may break after a hyphen (a small macro in expl3 that adds a break
+point after each one); and the long error messages of the last chapter
+wrap as labels.  None is left.  Last, the copy of `tools/zenodo.py` and
+its test, which py-oxytempel shares with py-abbr, lost its long lines
+and one-letter names in both projects at once, so that they stay the
+same file.
 
 Two first attempts were wrong, and the tests showed it: the text shown
 for an id ran past the end of its element, and the completion took its

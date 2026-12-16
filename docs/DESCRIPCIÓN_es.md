@@ -191,7 +191,9 @@ El ejemplo del tutorial sacó a la luz dos errores, que ahora tienen sus
 pruebas: importar un `${ask(...)}` con valores se detenía con un error
 de Python desde la 0.1.0, y, después de escribir en `${caret}`,
 `tempel-previous` terminaba la plantilla en vez de volver al campo del
-XPath.  Las 21 imágenes de cada tutorial se revisaron una por una.
+XPath.  Las 24 imágenes de cada tutorial se revisaron una por una.  Los manuales se
+compilan sin ninguna línea que se salga al margen, y ruff no encuentra
+nada en el código.
 
 ## Plataforma
 
