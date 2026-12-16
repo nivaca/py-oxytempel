@@ -73,7 +73,7 @@
 
 % verbatim blocks a bit smaller, so the Lisp lines fit
 \makeatletter
-\renewcommand*{\verbatim@font}{\ttfamily\small}
+\renewcommand*{\verbatim@font}{\ttfamily\footnotesize}
 \makeatother
 
 \definecolor{Link}{HTML}{408080}
@@ -120,7 +120,14 @@
 % una variable de Oxygen: \ox{caret} da ${caret}
 \newcommand*{\ox}[1]{\texttt{\$\{#1\}}}
 % una opción o una orden de Emacs
-\newcommand*{\el}[1]{\texttt{#1}}
+% a Lisp name, which may break after its hyphens in narrow columns
+\ExplSyntaxOn
+\NewDocumentCommand{\el}{m}{
+  \tl_set:Nn \l_tmpa_tl {#1}
+  \tl_replace_all:Nnn \l_tmpa_tl {-} {-\allowbreak}
+  \texttt{\tl_use:N \l_tmpa_tl}
+}
+\ExplSyntaxOff
 
 \begin{document}
 \maketitle
@@ -347,7 +354,8 @@ checked at once:
 
 \begin{verbatim}
 $ gpg --import RPM-GPG-KEY-py-oxytempel
-$ gpg --verify SHA256SUMS.asc && sha256sum -c --ignore-missing SHA256SUMS
+$ gpg --verify SHA256SUMS.asc
+$ sha256sum -c --ignore-missing SHA256SUMS
 \end{verbatim}
 
 \noindent
@@ -359,7 +367,7 @@ signed with it too (\texttt{git tag --verify v0.1.6}).
 \subsection{Updating and removing it}
 
 \index{updating}\index{removing}%
-With straight.el, \texttt{M-x straight-pull-package RET oxytempel}, and
+With straight.el, \key{M-x} \el{straight-pull-package}\texttt{ RET oxytempel}, and
 restart Emacs, which builds the new version. If your versions are frozen
 in a lockfile (\texttt{M-x straight-freeze-versions}), freeze them again
 afterwards, or the next start goes back to the old one. With the RPM,
@@ -400,7 +408,7 @@ Given no file, \texttt{list} and \texttt{import} read the settings file
 themselves: the newest version in \path{~/.com.oxygenxml}, which they
 name (\enquote{\texttt{reading
 ~/.com.oxygenxml/oxyOptionsSa29.0.xml}}). In Emacs,
-\texttt{M-x oxytempel-import} offers the same file
+\key{M-x} \el{oxytempel-import} offers the same file
 (section~\ref{sec:import-emacs}).
 
 \subsection{Seeing what is there}
@@ -417,11 +425,11 @@ oxytempel: reading ~/.com.oxygenxml/oxyOptionsSa29.0.xml
 own  text/any  id random
 own  text/xml  >>> app
 own  text/xml  ab ab
-own  text/xml  abbr @ana                     Ctrl+B            C-c C-y b
+own  text/xml  abbr @ana               Ctrl+B            C-c C-y b
 ...
-own  text/xml  ex                            Ctrl+Alt+E        C-c C-y e
+own  text/xml  ex                      Ctrl+Alt+E        C-c C-y e
 ...
-own  text/xml  xml:id auto                   Ctrl+Alt+Shift+I  C-c C-y i
+own  text/xml  xml:id auto             Ctrl+Alt+Shift+I  C-c C-y i
 ...
 57 own templates (309 stock ones not listed; --all lists them)
 \end{verbatim}
@@ -533,7 +541,7 @@ three things:
 \end{enumerate}
 
 \noindent
-\texttt{M-x oxytempel-mode} turns it off, and undoes all of it; once
+\key{M-x} \el{oxytempel-mode} turns it off, and undoes all of it; once
 more, turns it on again. If Tempel is not loaded yet when the mode is
 turned on, the first two steps wait until it is.
 
@@ -999,7 +1007,7 @@ From this, some things follow:
 \item \key{C-c C-y C-h} lists the keys of the current buffer, with their
   commands, and \key{C-h k C-c C-y e} tells what a key inserts: the
   template's name in Oxygen, its shortcut and its description.
-  \texttt{M-x oxytempel-list-templates} shows them all in a table
+  \key{M-x} \el{oxytempel-list-templates} shows them all in a table
   (section~\ref{sec:list-emacs}).
 \item \index{which-key}If you use which-key (built into Emacs 30), it
   shows the keys after \key{C-c C-y} with the names of the templates
@@ -1080,7 +1088,7 @@ goes where \ox{selection} is. The menu goes with the mode, as the keys do.
 \label{sec:list-emacs}
 
 \index{oxytempel-list-templates}\index{list of templates}%
-\texttt{M-x oxytempel-list-templates} shows, in a buffer of its own, the
+\key{M-x} \el{oxytempel-list-templates} shows, in a buffer of its own, the
 Oxygen templates that apply in the current buffer, one per line: the key,
 the shortcut in Oxygen, the name in Oxygen, the name in Tempel (the one
 typed for \key{M-+}), and the first line of the description. A click on
@@ -1129,7 +1137,7 @@ Which attributes do this, and with which elements, is said by
 \label{sec:import-emacs}
 
 \index{oxytempel-import}\index{oxytempel-export}%
-\texttt{M-x oxytempel-import} does what \texttt{oxytempel import} does
+\key{M-x} \el{oxytempel-import} does what \texttt{oxytempel import} does
 (section~\ref{sec:import}), into \el{oxytempel-templates-file}, and then
 reads the templates again and binds their keys, in every buffer, with no
 need to restart or revert anything. It asks for the file, and offers
@@ -1138,7 +1146,7 @@ takes it. With a prefix (\key{C-u M-x oxytempel-import}), the stock
 templates come too. The previous file stays as \texttt{oxygen.eld\textasciitilde{}}; if
 \texttt{oxygen.eld} is open with changes not saved, it asks first.
 
-\texttt{M-x oxytempel-export} writes the templates of
+\key{M-x} \el{oxytempel-export} writes the templates of
 \el{oxytempel-templates-file} to a file that Oxygen imports
 (section~\ref{sec:export}), \path{~/code-templates.xml} unless another
 is given; with a prefix, those of the other files of \el{tempel-path} go
@@ -1153,7 +1161,7 @@ command says.
 \subsection{This manual}
 
 \index{oxytempel-manual}\index{manual}%
-\texttt{M-x oxytempel-manual} opens this manual, as a PDF, in Emacs;
+\key{M-x} \el{oxytempel-manual} opens this manual, as a PDF, in Emacs;
 with a prefix, the Spanish one. It is looked for beside
 \texttt{oxytempel.py} (in straight.el's clone) and in
 \path{/usr/share/doc/py-oxytempel/} (the RPM); if it is in neither, it is
@@ -1164,7 +1172,7 @@ opened on GitHub.
 \label{sec:options}
 
 \index{options}\index{customize}%
-All the options are in a group of their own, \texttt{M-x customize-group
+All the options are in a group of their own, \key{M-x} \el{customize-group}\texttt{
 RET oxytempel}, and can be set in the init file with \el{setopt}, or in
 the \texttt{:custom} of \texttt{use-package}.
 \el{oxytempel-templates-file} is better set before the mode is turned on;
@@ -1379,7 +1387,7 @@ Element & From Oxygen's & What it does\\
 \texttt{(ox-id)} & \ox{id} & a new id\\
 \texttt{(ox-ask "msg" :type \ldots\ :values \ldots\ :default \ldots\ :id \ldots)} & \ox{ask(\ldots)} & a question in the minibuffer\\
 \texttt{(ox-answer "id")} & \ox{answer(@id)} & the answer to the question with that id\\
-\texttt{(ox-xpath "expr")} & \ox{xpath\_eval(expr)} & the value of the expression\\
+\texttt{(ox-xpath "expr")} & \ox{xpath\_eval(\allowbreak expr)} & the value of the expression\\
 \texttt{(ox-date "pattern")} & \ox{date(pattern)} & the date\\
 \texttt{(ox-var "\ldots")} & any other \ox{\ldots} & the value, for those of section~\ref{sec:vars}\\
 \bottomrule
@@ -1450,7 +1458,7 @@ $ oxytempel export ~/.emacs.d/oxygen.eld -o back.xml
 \noindent
 In Oxygen, \menu{Options\then Preferences\then Editor\then Templates\then
 Code Templates}, button \menu{Import}, and choose \texttt{back.xml}. From
-Emacs, \texttt{M-x oxytempel-export} does the same
+Emacs, \key{M-x} \el{oxytempel-export} does the same
 (section~\ref{sec:import-emacs}).
 A file that was
 imported and not changed comes back exactly as Oxygen exported it, in
@@ -1589,7 +1597,7 @@ that letter (section~\ref{sec:keys-oxygen}).\\
 \key{C-h k C-c C-y} \emph{letter} & tells which template a key
 inserts.\\
 \addlinespace
-\multicolumn{2}{@{}l}{\emph{In the list of templates (\texttt{M-x oxytempel-list-templates})}}\\
+\multicolumn{2}{@{}l}{\emph{In the list of templates (\key{M-x} \el{oxytempel-list-templates})}}\\
 \key{RET} & inserts the template of the line.\\
 \key{o} & shows it in \texttt{oxygen.eld}.\\
 \key{g}, \key{q} & reads the templates again; closes the list.\\
@@ -1609,18 +1617,18 @@ inserts.\\
 \key{C-g} & stops; the template is not inserted.\\
 \addlinespace
 \multicolumn{2}{@{}l}{\emph{Commands}}\\
-\texttt{M-x oxytempel-mode} & turns the mode on or off.\\
-\texttt{M-x oxytempel-list-templates} & the templates of the buffer, with
+\key{M-x} \el{oxytempel-mode} & turns the mode on or off.\\
+\key{M-x} \el{oxytempel-list-templates} & the templates of the buffer, with
 their keys.\\
-\texttt{M-x oxytempel-import} & imports from Oxygen, and binds the keys
+\key{M-x} \el{oxytempel-import} & imports from Oxygen, and binds the keys
 again (\key{C-u}: the stock templates too).\\
-\texttt{M-x oxytempel-export} & writes a file for Oxygen (\key{C-u}: all
+\key{M-x} \el{oxytempel-export} & writes a file for Oxygen (\key{C-u}: all
 of \el{tempel-path}).\\
-\texttt{M-x oxytempel-open-templates-file} & visits \texttt{oxygen.eld}.\\
-\texttt{M-x oxytempel-manual} & opens this manual (\key{C-u}: the Spanish
+\key{M-x} \el{oxytempel-open-templates-file} & visits \texttt{oxygen.eld}.\\
+\key{M-x} \el{oxytempel-manual} & opens this manual (\key{C-u}: the Spanish
 one).\\
-\texttt{M-x customize-group RET oxytempel} & all the options.\\
-\texttt{M-x straight-pull-package RET oxytempel} & updates it
+\key{M-x} \el{customize-group}\texttt{ RET oxytempel} & all the options.\\
+\key{M-x} \el{straight-pull-package}\texttt{ RET oxytempel} & updates it
 (straight.el).\\
 \bottomrule
 \end{longtable}
@@ -1657,7 +1665,7 @@ live in your init file, or where \texttt{customize} saves them.
 \label{sec:problems}
 
 \index{problems}%
-\begin{description}
+\begin{description}[style=unboxed]
 \item[A template is not offered] Check the mode with \key{C-h m}: XML
   templates are offered only in \texttt{nxml-mode}, and those of XSLT, XSD
   and Schematron only in files with their extension

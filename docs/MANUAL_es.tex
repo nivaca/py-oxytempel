@@ -76,7 +76,7 @@
 
 % los bloques de código, algo más pequeños, para que quepan las líneas de Lisp
 \makeatletter
-\renewcommand*{\verbatim@font}{\ttfamily\small}
+\renewcommand*{\verbatim@font}{\ttfamily\footnotesize}
 \makeatother
 
 \definecolor{Link}{HTML}{408080}
@@ -123,7 +123,14 @@
 % una variable de Oxygen: \ox{caret} da ${caret}
 \newcommand*{\ox}[1]{\texttt{\$\{#1\}}}
 % una opción o una orden de Emacs
-\newcommand*{\el}[1]{\texttt{#1}}
+% a Lisp name, which may break after its hyphens in narrow columns
+\ExplSyntaxOn
+\NewDocumentCommand{\el}{m}{
+  \tl_set:Nn \l_tmpa_tl {#1}
+  \tl_replace_all:Nnn \l_tmpa_tl {-} {-\allowbreak}
+  \texttt{\tl_use:N \l_tmpa_tl}
+}
+\ExplSyntaxOff
 
 \begin{document}
 \maketitle
@@ -358,7 +365,8 @@ todo de una vez:
 
 \begin{verbatim}
 $ gpg --import RPM-GPG-KEY-py-oxytempel
-$ gpg --verify SHA256SUMS.asc && sha256sum -c --ignore-missing SHA256SUMS
+$ gpg --verify SHA256SUMS.asc
+$ sha256sum -c --ignore-missing SHA256SUMS
 \end{verbatim}
 
 \noindent
@@ -370,7 +378,7 @@ están firmadas con ella también (\texttt{git tag --verify v0.1.6}).
 \subsection{Actualizar y desinstalar}
 
 \index{actualizar}\index{desinstalar}%
-Con straight.el, \texttt{M-x straight-pull-package RET oxytempel}, y se
+Con straight.el, \key{M-x} \el{straight-pull-package}\texttt{ RET oxytempel}, y se
 reinicia Emacs, que compila la versión nueva. Si las versiones están
 congeladas en un archivo de bloqueo (\texttt{M-x
 straight-freeze-versions}), hay que congelarlas de nuevo después, o el
@@ -429,11 +437,11 @@ oxytempel: reading ~/.com.oxygenxml/oxyOptionsSa29.0.xml
 own  text/any  id random
 own  text/xml  >>> app
 own  text/xml  ab ab
-own  text/xml  abbr @ana                     Ctrl+B            C-c C-y b
+own  text/xml  abbr @ana               Ctrl+B            C-c C-y b
 ...
-own  text/xml  ex                            Ctrl+Alt+E        C-c C-y e
+own  text/xml  ex                      Ctrl+Alt+E        C-c C-y e
 ...
-own  text/xml  xml:id auto                   Ctrl+Alt+Shift+I  C-c C-y i
+own  text/xml  xml:id auto             Ctrl+Alt+Shift+I  C-c C-y i
 ...
 57 own templates (309 stock ones not listed; --all lists them)
 \end{verbatim}
@@ -528,7 +536,7 @@ Con straight.el, basta la forma \texttt{use-package} de la
 sección~\ref{sec:straight}. Si no, en el archivo de inicio:
 
 \begin{verbatim}
-(add-to-list 'load-path "~/.emacs.d/lisp")   ; no hace falta con el RPM
+(add-to-list 'load-path "~/.emacs.d/lisp")  ; no hace falta con el RPM
 (require 'oxytempel)
 (oxytempel-mode 1)
 \end{verbatim}
@@ -547,7 +555,7 @@ cosas:
 \end{enumerate}
 
 \noindent
-\texttt{M-x oxytempel-mode} lo apaga, y deshace todo eso; otra vez, lo
+\key{M-x} \el{oxytempel-mode} lo apaga, y deshace todo eso; otra vez, lo
 enciende de nuevo. Si Tempel no está cargado todavía cuando se enciende
 el modo, los dos primeros pasos esperan a que lo esté.
 
@@ -1103,7 +1111,7 @@ igual que las teclas.
 \label{sec:list-emacs}
 
 \index{oxytempel-list-templates}\index{lista de plantillas}%
-\texttt{M-x oxytempel-list-templates} muestra, en un búfer aparte, las
+\key{M-x} \el{oxytempel-list-templates} muestra, en un búfer aparte, las
 plantillas de Oxygen que valen en el búfer actual, una por línea: la
 tecla, el atajo en Oxygen, el nombre en Oxygen, el nombre en Tempel (el
 que se escribe para \key{M-+}) y la primera línea de la descripción. Un
@@ -1153,7 +1161,7 @@ atributos hacen esto, y con qué elementos, lo dice
 \label{sec:import-emacs}
 
 \index{oxytempel-import}\index{oxytempel-export}%
-\texttt{M-x oxytempel-import} hace lo que \texttt{oxytempel import}
+\key{M-x} \el{oxytempel-import} hace lo que \texttt{oxytempel import}
 (sección~\ref{sec:import}), sobre \el{oxytempel-templates-file}, y luego
 lee otra vez las plantillas y asigna sus teclas, en todos los búferes,
 sin reiniciar ni revertir nada. Pregunta por el archivo, y propone el de
@@ -1163,7 +1171,7 @@ fábrica. El archivo anterior queda como
 \texttt{oxygen.eld\textasciitilde{}}; si \texttt{oxygen.eld} está abierto
 con cambios sin guardar, pregunta antes.
 
-\texttt{M-x oxytempel-export} escribe las plantillas de
+\key{M-x} \el{oxytempel-export} escribe las plantillas de
 \el{oxytempel-templates-file} en un archivo que Oxygen importa
 (sección~\ref{sec:export}), \path{~/code-templates.xml} si no se da
 otro; con prefijo, van también las de los demás archivos de
@@ -1178,7 +1186,7 @@ orden.
 \subsection{Este manual}
 
 \index{oxytempel-manual}\index{manual}%
-\texttt{M-x oxytempel-manual} abre este manual, en PDF, dentro de Emacs:
+\key{M-x} \el{oxytempel-manual} abre este manual, en PDF, dentro de Emacs:
 sin prefijo, la versión inglesa; con prefijo (\key{C-u}), esta. Se busca
 junto a \texttt{oxytempel.py} (en el clon de straight.el) y en
 \path{/usr/share/doc/py-oxytempel/} (el RPM); si no está en ninguno de
@@ -1189,7 +1197,7 @@ los dos, se abre en GitHub.
 \label{sec:options}
 
 \index{opciones}\index{customize}%
-Todas las opciones están en un grupo propio, \texttt{M-x customize-group
+Todas las opciones están en un grupo propio, \key{M-x} \el{customize-group}\texttt{
 RET oxytempel}, y se pueden fijar en el archivo de inicio con
 \el{setopt}, o en el \texttt{:custom} de \texttt{use-package}.
 \el{oxytempel-templates-file} conviene fijarla antes de encender el modo;
@@ -1407,7 +1415,7 @@ Elemento & Viene de & Qué hace\\
 \texttt{(ox-id)} & \ox{id} & un identificador nuevo\\
 \texttt{(ox-ask "msg" :type \ldots\ :values \ldots\ :default \ldots\ :id \ldots)} & \ox{ask(\ldots)} & una pregunta en el minibúfer\\
 \texttt{(ox-answer "id")} & \ox{answer(@id)} & la respuesta a la pregunta con ese identificador\\
-\texttt{(ox-xpath "expr")} & \ox{xpath\_eval(expr)} & el valor de la expresión\\
+\texttt{(ox-xpath "expr")} & \ox{xpath\_eval(\allowbreak expr)} & el valor de la expresión\\
 \texttt{(ox-date "patrón")} & \ox{date(patrón)} & la fecha\\
 \texttt{(ox-var "\ldots")} & cualquier otra \ox{\ldots} & el valor, para las de la sección~\ref{sec:vars}\\
 \bottomrule
@@ -1481,7 +1489,7 @@ En Oxygen, \menu{Options\then Preferences\then Editor\then Templates\then
 Code Templates}, botón \menu{Import}, y se escoge \texttt{back.xml}. Un
 archivo importado y no cambiado vuelve exactamente como lo exportó
 Oxygen, en el orden de Oxygen (por tipo y luego por nombre). Desde Emacs,
-\texttt{M-x oxytempel-export} hace lo mismo
+\key{M-x} \el{oxytempel-export} hace lo mismo
 (sección~\ref{sec:import-emacs}).
 
 \subsection{Plantillas escritas en Tempel}
@@ -1618,7 +1626,7 @@ esa letra (sección~\ref{sec:keys-oxygen}).\\
 \key{C-h k C-c C-y} \emph{letra} & dice qué plantilla inserta una
 tecla.\\
 \addlinespace
-\multicolumn{2}{@{}l}{\emph{En la lista de plantillas (\texttt{M-x oxytempel-list-templates})}}\\
+\multicolumn{2}{@{}l}{\emph{En la lista de plantillas (\key{M-x} \el{oxytempel-list-templates})}}\\
 \key{RET} & inserta la plantilla de la línea.\\
 \key{o} & la muestra en \texttt{oxygen.eld}.\\
 \key{g}, \key{q} & lee otra vez las plantillas; cierra la lista.\\
@@ -1640,18 +1648,18 @@ nada.\\
 \key{C-g} & detiene la inserción.\\
 \addlinespace
 \multicolumn{2}{@{}l}{\emph{Órdenes}}\\
-\texttt{M-x oxytempel-mode} & enciende o apaga el modo.\\
-\texttt{M-x oxytempel-list-templates} & las plantillas del búfer, con
+\key{M-x} \el{oxytempel-mode} & enciende o apaga el modo.\\
+\key{M-x} \el{oxytempel-list-templates} & las plantillas del búfer, con
 sus teclas.\\
-\texttt{M-x oxytempel-import} & importa de Oxygen y vuelve a asignar las
+\key{M-x} \el{oxytempel-import} & importa de Oxygen y vuelve a asignar las
 teclas (\key{C-u}: también las de fábrica).\\
-\texttt{M-x oxytempel-export} & escribe un archivo para Oxygen
+\key{M-x} \el{oxytempel-export} & escribe un archivo para Oxygen
 (\key{C-u}: todo \el{tempel-path}).\\
-\texttt{M-x oxytempel-open-templates-file} & abre \texttt{oxygen.eld}.\\
-\texttt{M-x oxytempel-manual} & abre este manual (\key{C-u}: en
+\key{M-x} \el{oxytempel-open-templates-file} & abre \texttt{oxygen.eld}.\\
+\key{M-x} \el{oxytempel-manual} & abre este manual (\key{C-u}: en
 español).\\
-\texttt{M-x customize-group RET oxytempel} & todas las opciones.\\
-\texttt{M-x straight-pull-package RET oxytempel} & lo actualiza
+\key{M-x} \el{customize-group}\texttt{ RET oxytempel} & todas las opciones.\\
+\key{M-x} \el{straight-pull-package}\texttt{ RET oxytempel} & lo actualiza
 (straight.el).\\
 \bottomrule
 \end{longtable}
@@ -1690,7 +1698,7 @@ opciones viven en el archivo de inicio, o donde las guarde
 \label{sec:problems}
 
 \index{problemas}%
-\begin{description}
+\begin{description}[style=unboxed]
 \item[No se ofrece una plantilla] Revísese el modo con \key{C-h m}: las
   plantillas XML se ofrecen solo en \texttt{nxml-mode}, y las de XSLT, XSD
   y Schematron solo en archivos con su extensión
