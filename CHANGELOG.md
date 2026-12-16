@@ -5,7 +5,7 @@ in the [releases on GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## Unreleased
+## 0.1.6 — 2026-12-16
 
 - **References to ids**, as in Oxygen: in an XML buffer, `C-c C-y #`
   (`oxytempel-insert-id-reference`) lists every `xml:id` of the document,

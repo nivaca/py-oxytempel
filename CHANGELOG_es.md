@@ -6,7 +6,7 @@ GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## Sin publicar
+## 0.1.6 — 2026-12-16
 
 - **Referencias a ids**, como en Oxygen: en un búfer XML, `C-c C-y #`
   (`oxytempel-insert-id-reference`) muestra todos los `xml:id` del

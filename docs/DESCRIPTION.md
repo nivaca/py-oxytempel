@@ -433,6 +433,8 @@ kept until the buffer changes, or, while completing, as long as the
 typing is in the same place.  A reading takes 0.017 seconds, and a key
 2 milliseconds.
 
+All this was released as version 0.1.6.
+
 Two first attempts were wrong, and the tests showed it: the text shown
 for an id ran past the end of its element, and the completion took its
 bounds from match data that the search for the ids had already
