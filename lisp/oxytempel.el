@@ -133,6 +133,15 @@ Otherwise it is inserted as fixed text, as Oxygen does."
 The fields before it are still reached with S-TAB."
   :type 'boolean)
 
+(defcustom oxytempel-id-attributes
+  '(("wit" "witness" "listWit"))
+  "Attributes whose references offer only the ids of some elements.
+Each entry is (ATTRIBUTE ELEMENT...): inside ATTRIBUTE, the references
+to ids list only those of the ELEMENTs, and the key lets one choose
+several at once.  In other attributes, every id is offered."
+  :type '(alist :key-type (string :tag "Attribute")
+                :value-type (repeat (string :tag "Element"))))
+
 (defcustom oxytempel-type-extensions
   '(("xsl" "xsl" "xslt") ("xsd" "xsd") ("sch" "sch") ("xpath" "xpath"))
   "File extensions of each Oxygen editor type, for `oxytempel-type-p'."
@@ -865,6 +874,26 @@ They are the values of every xml:id (and id) attribute."
               (push (cons id (oxytempel--id-context (match-beginning 0))) ids))))))
     (nreverse ids)))
 
+(defun oxytempel--attribute-at-point ()
+  "The name of the attribute whose value point is in, or nil."
+  (save-excursion
+    (save-match-data
+      ;; el espacio antes del nombre: si no, looking-back toma solo su última letra
+      (when (looking-back "[ \t\n]\\([-_.:[:alnum:]]+\\)[ \t\n]*=[ \t\n]*[\"'][^\"'<>]*"
+                          (max (point-min) (- (point) 2000)))
+        (match-string-no-properties 1)))))
+
+(defun oxytempel--ids-here (&optional attribute)
+  "The ids to offer inside ATTRIBUTE (by default, the one at point).
+Only those of its elements in `oxytempel-id-attributes', if it has an
+entry there and the document has any; otherwise all of them."
+  (let* ((ids (oxytempel-document-ids))
+         (attribute (or attribute (oxytempel--attribute-at-point)))
+         (elements (cdr (assoc attribute oxytempel-id-attributes)))
+         (some (and elements
+                    (cl-remove-if-not (lambda (id) (member (cadr id) elements)) ids))))
+    (or some ids)))
+
 (defun oxytempel--id-table (ids)
   "A completion table of IDS that keeps the order of the document."
   (lambda (string pred action)
@@ -885,15 +914,26 @@ They are the values of every xml:id (and id) attribute."
   "Choose one of the ids of the document, and insert a reference to it.
 The list shows each xml:id with its element and the start of its text,
 in the order of the document.  After a \"#\", only the id is inserted;
-elsewhere, \"#\" and the id."
+elsewhere, \"#\" and the id.  Inside an attribute of
+`oxytempel-id-attributes', as @wit, only the ids of its elements are
+offered (the witnesses), and several can be chosen, separated by commas:
+they go in as \"#A #C\"."
   (interactive)
-  (let* ((ids (or (oxytempel-document-ids) (user-error "No xml:id in this document")))
-         (id (let ((completion-extra-properties
-                    (list :annotation-function (oxytempel--id-annotation ids))))
-               (completing-read "Reference to id: " (oxytempel--id-table ids) nil t))))
-    (when (string-empty-p id)
+  (let* ((attribute (oxytempel--attribute-at-point))
+         ;; en @wit y los demás de `oxytempel-id-attributes', varios a la vez
+         (several (assoc attribute oxytempel-id-attributes))
+         (ids (or (oxytempel--ids-here attribute) (user-error "No xml:id in this document")))
+         (chosen (let ((completion-extra-properties
+                        (list :annotation-function (oxytempel--id-annotation ids))))
+                   (if several
+                       (completing-read-multiple (format "References in @%s (several with ,): " attribute)
+                                                 (oxytempel--id-table ids) nil t)
+                     (list (completing-read "Reference to id: " (oxytempel--id-table ids) nil t))))))
+    (setq chosen (remove "" chosen))
+    (unless chosen
       (user-error "No id chosen"))
-    (insert (if (eq (char-before) ?#) "" "#") id)))
+    (insert (if (eq (char-before) ?#) "" "#")
+            (mapconcat #'identity chosen " #"))))
 
 (defun oxytempel-id-completion-at-point ()
   "Complete an id after a \"#\" in an attribute value, as in corresp=\"#\".
@@ -902,7 +942,7 @@ For `completion-at-point-functions'."
     ;; la búsqueda de los ids cambia los datos de la coincidencia
     (let ((beg (match-beginning 1))
           (end (match-end 1))
-          (ids (oxytempel-document-ids)))
+          (ids (oxytempel--ids-here)))
       (when ids
         (list beg end (oxytempel--id-table ids)
               :annotation-function (oxytempel--id-annotation ids)

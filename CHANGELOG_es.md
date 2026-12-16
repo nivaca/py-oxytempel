@@ -16,6 +16,10 @@ GitHub](https://github.com/nivaca/py-oxytempel/releases).
   `completion-at-point` (`C-M-i`, o Corfu) también completa los ids.  La
   tecla está aun en los búferes sin plantillas, y el menú Oxygen tiene la
   orden.
+- Dentro de `wit`, las referencias ofrecen solo los testigos
+  (`<witness>`, `<listWit>`), y `C-c C-y #` deja escoger varios a la vez,
+  que entran como `#A #C`.  La nueva opción `oxytempel-id-attributes` dice
+  qué atributos hacen esto, y con qué elementos.
 - Los registros de cambios dan la fecha de cada versión.
 
 ## 0.1.5 — 2026-12-10

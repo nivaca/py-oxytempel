@@ -1142,6 +1142,13 @@ después de un \texttt{\#}, \key{C-M-i} (\texttt{completion-at-point})
 los ofrece, y Corfu los muestra en su lista. Las primeras letras que se
 escriban reducen la lista.
 
+\index{wit@\texttt{wit}}\index{testigos}%
+Dentro de \texttt{wit} los dos ofrecen solo los testigos, los ids de
+\texttt{<witness>} y \texttt{<listWit>}, y con la tecla se pueden escoger
+varios a la vez, separados por comas; entran como \texttt{\#A \#C}. Qué
+atributos hacen esto, y con qué elementos, lo dice
+\texttt{oxytempel-id-attributes} (sección~\ref{sec:opt-id-attributes}).
+
 \subsection{Importar y exportar}
 \label{sec:import-emacs}
 
@@ -1295,6 +1302,24 @@ carpeta más arriba (el clon de straight.el). Si no encuentra ninguno, la
 opción vale \texttt{nil}, y se usa la orden \texttt{oxytempel} del
 \texttt{PATH}, como la instala el RPM. Solo hay que fijarla si
 \texttt{oxytempel.py} está en otra parte.
+
+\subsection{\texttt{oxytempel-id-attributes}}
+\label{sec:opt-id-attributes}
+
+\index{oxytempel-id-attributes}%
+Los atributos cuyas referencias a ids ofrecen solo los ids de algunos
+elementos, como una lista de entradas \texttt{(ATRIBUTO ELEMENTO\ldots)}.
+De entrada hay una, \texttt{("wit" "witness" "listWit")}. Dentro de un
+atributo así, \key{C-c C-y \#} y la completación después de
+\texttt{\#} ofrecen solo los ids de esos elementos (todos, si el
+documento no tiene ninguno), y la tecla deja escoger varios. Para los
+hablantes de un drama, por ejemplo:
+
+\begin{verbatim}
+(setopt oxytempel-id-attributes
+        '(("wit" "witness" "listWit")
+          ("who" "person" "personGrp")))
+\end{verbatim}
 
 \subsection{\texttt{oxytempel-type-extensions}}
 \label{sec:opt-ext}

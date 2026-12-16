@@ -362,7 +362,11 @@ elemento y el comienzo de su texto, e inserta el que se escoja.  Después
 de un `#`, como en `corresp="#`, inserta solo el id; en otra parte, `#`
 y el id.  La tecla está aun donde no hay plantillas.  Dentro del valor de
 un atributo, después de un `#`, `completion-at-point` (`C-M-i`, o la
-lista de Corfu) ofrece los mismos ids.
+lista de Corfu) ofrece los mismos ids.  Dentro de `wit`, los dos ofrecen solo los
+testigos (los ids de `<witness>` y `<listWit>`), y con la tecla se pueden
+escoger varios, separados por comas, que entran como `#A #C`.  La opción
+`oxytempel-id-attributes` dice qué atributos hacen esto, y con qué
+elementos: `("who" "person")`, por ejemplo, para los hablantes.
 
 
 8. Opciones
@@ -380,6 +384,7 @@ Están todas en `M-x customize-group RET oxytempel`, o se ponen con
 | `oxytempel-id-function` | `oxytempel-random-id` | la función que hace los ids |
 | `oxytempel-python` | `"python3"` | el Python que corre `oxytempel.py` |
 | `oxytempel-script` | `oxytempel.py` junto a `oxytempel.el`, o en el clon de straight.el | si no, se usa la orden `oxytempel` |
+| `oxytempel-id-attributes` | `wit`: witness, listWit | atributos que ofrecen solo los ids de algunos elementos |
 | `oxytempel-type-extensions` | xsl, xsd, sch, xpath | las extensiones de archivo de cada tipo de editor de Oxygen |
 
 `oxytempel-id-function` puede nombrar una función que se define después,

@@ -14,6 +14,10 @@ in the [releases on GitHub](https://github.com/nivaca/py-oxytempel/releases).
   attribute value, after `#`, `completion-at-point` (`C-M-i`, or Corfu)
   completes the ids too.  The key is there even in buffers with no
   templates, and the Oxygen menu has the command.
+- Inside `wit`, the references offer only the witnesses (`<witness>`,
+  `<listWit>`), and `C-c C-y #` lets one choose several at once, which
+  go in as `#A #C`.  The new option `oxytempel-id-attributes` says which
+  attributes do this, and with which elements.
 - The changelogs give the date of each version.
 
 ## 0.1.5 — 2026-12-10

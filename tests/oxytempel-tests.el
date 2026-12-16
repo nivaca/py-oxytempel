@@ -450,3 +450,26 @@ minibuffer prompts.  Return the paragraph, with | at point."
     (let ((b (keymap-lookup (current-local-map) "C-c C-y #")))
       ;; (NAME . COMMAND), o solo la orden
       (should (eq (if (consp b) (cdr b) b) #'oxytempel-insert-id-reference)))))
+
+(ert-deftest oxytempel-id-witnesses ()
+  "In @wit, only the witnesses, and several at once."
+  (with-temp-buffer
+    (insert oxytempel-tests-doc)
+    (nxml-mode)
+    (goto-char (point-min))
+    (search-forward "<p>")
+    (insert "<seg xml:id=\"s1\">x</seg><rdg wit=\"\"/>")
+    (backward-char 3)
+    (should (equal (oxytempel--attribute-at-point) "wit"))
+    (should (equal (mapcar #'car (oxytempel--ids-here)) '("A" "B" "C")))
+    (cl-letf (((symbol-function 'completing-read-multiple) (lambda (&rest _) '("A" "C"))))
+      (oxytempel-insert-id-reference))
+    (should (looking-back "wit=\"#A #C" (line-beginning-position)))
+    ;; la completación, también solo con los testigos
+    (insert " #")
+    (should (equal (all-completions "" (nth 2 (oxytempel-id-completion-at-point)))
+                   '("A" "B" "C")))
+    ;; en otro atributo, todos
+    (goto-char (point-min))
+    (search-forward "xml:id=\"s")
+    (should (member "s1" (mapcar #'car (oxytempel--ids-here))))))

@@ -350,7 +350,11 @@ and the start of its text, and inserts the one chosen.  After a `#`, as
 in `corresp="#`, it inserts only the id; elsewhere, `#` and the id.  The
 key is there even where there are no templates.  Inside an attribute
 value, after a `#`, `completion-at-point` (`C-M-i`, or Corfu's popup)
-offers the same ids.
+offers the same ids.  Inside `wit`, both offer only the witnesses (the
+ids of `<witness>` and `<listWit>`), and the key lets one choose several,
+separated by commas, which go in as `#A #C`.  The option
+`oxytempel-id-attributes` says which attributes do this, and with which
+elements: add `("who" "person")`, say, for speakers.
 
 
 8. Options
@@ -368,6 +372,7 @@ All are in `M-x customize-group RET oxytempel`, or can be set with
 | `oxytempel-id-function` | `oxytempel-random-id` | the function that makes the ids |
 | `oxytempel-python` | `"python3"` | the Python that runs `oxytempel.py` |
 | `oxytempel-script` | `oxytempel.py` beside `oxytempel.el`, or in straight.el's clone | otherwise the command `oxytempel` is used |
+| `oxytempel-id-attributes` | `wit`: witness, listWit | attributes that offer only the ids of some elements |
 | `oxytempel-type-extensions` | xsl, xsd, sch, xpath | the file extensions of each Oxygen editor type |
 
 `oxytempel-id-function` may name a function that is defined later, in a

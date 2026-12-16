@@ -1118,6 +1118,13 @@ The same ids complete at point: inside an attribute value, after a
 \texttt{\#}, \key{C-M-i} (\texttt{completion-at-point}) offers them, and
 Corfu shows them in its popup. Typing the first letters narrows the list.
 
+\index{wit@\texttt{wit}}\index{witnesses}%
+Inside \texttt{wit} both offer only the witnesses, the ids of
+\texttt{<witness>} and \texttt{<listWit>}, and the key lets one choose
+several at once, separated by commas; they go in as \texttt{\#A \#C}.
+Which attributes do this, and with which elements, is said by
+\texttt{oxytempel-id-attributes} (section~\ref{sec:opt-id-attributes}).
+
 \subsection{Importing and exporting}
 \label{sec:import-emacs}
 
@@ -1269,6 +1276,23 @@ folder up (the clone of straight.el). If it finds none, the option is
 \texttt{nil}, and the command \texttt{oxytempel} of the \texttt{PATH} is
 used, as the RPM installs it. Set it only if \texttt{oxytempel.py} is
 somewhere else.
+
+\subsection{\texttt{oxytempel-id-attributes}}
+\label{sec:opt-id-attributes}
+
+\index{oxytempel-id-attributes}%
+The attributes whose references to ids offer only the ids of some
+elements, as a list of entries \texttt{(ATTRIBUTE ELEMENT\ldots)}. By
+default there is one, \texttt{("wit" "witness" "listWit")}. Inside such an
+attribute, \key{C-c C-y \#} and the completion after \texttt{\#} offer
+only the ids of those elements (all of them, if the document has none),
+and the key lets one choose several. For the speakers of a drama, say:
+
+\begin{verbatim}
+(setopt oxytempel-id-attributes
+        '(("wit" "witness" "listWit")
+          ("who" "person" "personGrp")))
+\end{verbatim}
 
 \subsection{\texttt{oxytempel-type-extensions}}
 \label{sec:opt-ext}
