@@ -50,6 +50,19 @@ La lista de plantillas de fábrica, `data/oxygen-stock.json`, guarda el
 tipo, el nombre y una suma SHA-256 del texto de cada una.  Una plantilla
 de fábrica que se haya editado ya no coincide, y cuenta como propia.
 
+### Referencias a ids
+
+Fuera de las plantillas, `oxytempel.el` copia otra costumbre de Oxygen:
+con el cursor después del `#` de `corresp="#`, una tecla muestra los ids
+del documento para escoger uno.  `C-c C-y #`
+(`oxytempel-insert-id-reference`) lee del búfer todos los `xml:id` (y
+los `id`), en su orden, y muestra cada uno con su elemento y las primeras
+palabras de su texto, porque un id como `uvk_ycv_51c` no dice nada por sí
+solo.  La misma lista sirve a `completion-at-point` dentro del valor de un
+atributo, después de `#`.  La tecla se asigna en todo búfer XML, haya o
+no plantillas; `#` no choca con ningún atajo de Oxygen, que siempre
+termina en una letra o en una tecla de función.
+
 ## Implementación
 
 `oxytempel.py` está escrito en Python 3.14, con la biblioteca estándar
@@ -133,7 +146,7 @@ cada versión.
 
 ## Validación
 
-Hay 104 pruebas en siete archivos, que `tools/test.py` corre en paralelo,
+Hay 105 pruebas en siete archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
@@ -144,7 +157,7 @@ plantillas y la exportación de plantillas escritas a mano.
 hallado solo, la copia `~`, las columnas de `list`, los mensajes de
 error, los ejemplos de los tutoriales de ida y vuelta), y el XPath sobre documentos TEI, sin espacio de nombres y mal
 formados.  `test_emacs.py`
-corre, en un Emacs sin configuración, las 34 pruebas ERT de
+corre, en un Emacs sin configuración, las 38 pruebas ERT de
 `tests/oxytempel-tests.el`, que insertan las plantillas reales en un
 documento TEI y miran el resultado: la selección, los testigos
 calculados, el lugar del cursor, la sangría, las preguntas, las teclas,
@@ -152,7 +165,8 @@ una función de ids que no existe y dónde se encuentra `oxytempel.py` y el XPat
 un archivo (un error que venía desde 0.1.0: con saxonche 13, el URI base
 del documento ya no se puede asignar como atributo, y esos valores
 salían vacíos), además del menú, la lista, importar y exportar desde
-Emacs, el cambio de prefijo y las teclas que se van con el modo.
+Emacs, el cambio de prefijo, las teclas que se van con el modo y los ids
+de un documento, listados, insertados y completados.
 `test_docs.py` contrasta las guías,
 los manuales y las hojas de referencia con el código: que exista cada opción y función
 que nombran, que cada opción esté documentada, que las órdenes sean

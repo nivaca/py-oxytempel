@@ -10,7 +10,7 @@ did in Oxygen.  Nicolas Vaughan made it in November 2026, to use in
 Emacs the fifty-odd templates he had made in Oxygen for his TEI editions:
 those for the critical apparatus (`<app>`, `<lem>`, `<rdg>` with the
 witnesses filled in), for quotations, glosses and notes.  Here I explain how it was made,
-in thirteen stages.
+in fourteen stages.
 
 py-oxytempel is free software, under the GNU General Public License,
 version 3 or later.  It runs with Python and GNU Emacs, extends Tempel,
@@ -390,10 +390,39 @@ folder; now they show it with `~`.
 
 All this was released as version 0.1.5.
 
+14. References to ids
+---------------------
+
+One thing of Oxygen I missed in Emacs had nothing to do with templates.
+Oxygen remembers the ids of a document: with the caret after the `#` of
+`corresp="#`, a key shows every `xml:id`, and one is chosen from the
+list.  In a TEI edition, where glosses, notes and readings point to
+passages by their id (and ids like `uvk_ycv_51c` cannot be remembered),
+this is used all the time.
+
+So `C-c C-y #` (`oxytempel-insert-id-reference`) does the same.  It
+reads the ids from the buffer, every `xml:id` and `id`, in the order of
+the document, and shows each one with its element and the first words
+of its text, since the id alone says nothing; the chosen one goes in
+after the `#`, or with a `#` of its own elsewhere.  The same list is a
+`completion-at-point` function, active after a `#` inside an attribute
+value, so that Corfu, or `C-M-i`, offers the ids while typing.  The key
+is bound in every XML buffer, also where there are no templates, under
+the same prefix; `#` cannot clash with an Oxygen shortcut, which always
+ends in a letter or a function key.
+
+Two first attempts were wrong, and the tests showed it: the text shown
+for an id ran past the end of its element, and the completion took its
+bounds from match data that the search for the ids had already
+overwritten.  In the same version the changelogs got the date of each
+release, and the Spanish angle quotes were replaced everywhere by
+curly ones.
+
+
 Testing
 -------
 
-There are 104 tests in seven files, which `tools/test.py` runs in parallel.
+There are 105 tests in seven files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (16) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual, and a question with
@@ -406,14 +435,14 @@ home folder written as `~`, the columns and colours of `list`, the
 messages for a missing file or one that is not XML, the shortcuts and
 their keys, and the XPath on TEI documents with and without namespace
 and on broken ones.  `test_emacs.py`
-runs, in an Emacs without configuration, the 34 ERT tests of
+runs, in an Emacs without configuration, the 38 ERT tests of
 `tests/oxytempel-tests.el`, which insert the real templates in a TEI
 document and look at the result: the selection, the computed witnesses,
 the place of the cursor (and the way back from it), the indentation, the questions, the keys, an
 id function that is not defined, where `oxytempel.py` is found, XPath
 in a buffer that visits a file, the menu, the list, the import and
-export from Emacs, a new prefix, and the keys taken away with the
-mode.  `test_docs.py` (17) checks the guides, the two tutorials,
+export from Emacs, a new prefix, the keys taken away with the
+mode, and the ids of a document, listed, inserted and completed.  `test_docs.py` (17) checks the guides, the two tutorials,
 the manuals and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
@@ -431,8 +460,8 @@ RPM runs the same tests in its `%check`.
 
 Before the tests were written, the templates were also inserted one by
 one in Emacs 31, and the results read; the pictures of the tutorial
-were looked at one by one as well.  py-oxytempel has 22 files of code,
-packaging and tests, with about 6,100 lines, besides the two guides, the
+were looked at one by one as well.  py-oxytempel has 21 files of code,
+packaging and tests, with about 6,400 lines, besides the two guides, the
 two tutorials (340 lines each),
 LaTeX of the cheatsheets (540 lines) and that of the two manuals (3,400
 lines).
