@@ -352,7 +352,17 @@ Bajo `C-c C-y` pueden ir también teclas propias (por ejemplo `C-c C-y t`,
 en `nxml-mode-map`, para una plantilla de `tempel.eld`), pero solo con una
 letra en la que no termine ningún atajo de Oxygen de ese modo: las teclas
 de Oxygen se asignan cada vez que arranca un modo, después del archivo de
-inicio, y la reemplazarían.  `oxytempel list` muestra los atajos.
+inicio, y la reemplazarían.  `oxytempel list` muestra los atajos.  También `#`
+está ocupada: véase lo que sigue.
+
+**Referencias a ids.**  En un búfer XML, `C-c C-y #`
+(`oxytempel-insert-id-reference`) muestra los ids del documento (todos
+los `xml:id`, y los `id`), en el orden del documento, cada uno con su
+elemento y el comienzo de su texto, e inserta el que se escoja.  Después
+de un `#`, como en `corresp="#`, inserta solo el id; en otra parte, `#`
+y el id.  La tecla está aun donde no hay plantillas.  Dentro del valor de
+un atributo, después de un `#`, `completion-at-point` (`C-M-i`, o la
+lista de Corfu) ofrece los mismos ids.
 
 
 8. Opciones

@@ -1038,7 +1038,9 @@ but only with a letter that no Oxygen shortcut of that mode ends in. The
 Oxygen keys are bound each time a buffer's mode starts, in the mode's own
 map, after the init file has run: if a shortcut ends in \key{T}, its key
 replaces \key{C-c C-y t}. \texttt{oxytempel list} shows the shortcuts
-(section~\ref{sec:list}), and \key{C-c C-y C-h} the keys a buffer has. In
+(section~\ref{sec:list}), and \key{C-c C-y C-h} the keys a buffer has.
+\key{C-c C-y \#} is taken too, by the references to ids
+(section~\ref{sec:ids-emacs}). In
 another mode there is no clash: \key{C-c C-y e} in \texttt{LaTeX-mode}
 and the \key{C-c C-y e} of an XML template live in different maps.
 
@@ -1096,6 +1098,25 @@ Key & In the list\\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\subsection{References to ids}
+\label{sec:ids-emacs}
+
+\index{oxytempel-insert-id-reference}\index{ids!references to}%
+Oxygen remembers the ids of a document: in \texttt{corresp="\#}, a key
+shows them all, to pick one. In an XML buffer, \key{C-c C-y \#}
+(\texttt{oxytempel-insert-id-reference}) does the same. It lists the ids
+of the document (every \texttt{xml:id}, and \texttt{id}) in the order of
+the document, each with its element and the start of its text, and
+inserts the one chosen: only the id after a \texttt{\#}, and \texttt{\#}
+and the id elsewhere. The key is there in every XML buffer, with
+templates or without, and under another prefix if
+\texttt{oxytempel-key-prefix} has another.
+
+\index{completion-at-point}%
+The same ids complete at point: inside an attribute value, after a
+\texttt{\#}, \key{C-M-i} (\texttt{completion-at-point}) offers them, and
+Corfu shows them in its popup. Typing the first letters narrows the list.
 
 \subsection{Importing and exporting}
 \label{sec:import-emacs}

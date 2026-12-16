@@ -11,18 +11,18 @@
     oxytempel xpath EXPR ... < DOCUMENTO.xml
     oxytempel install CARPETA
 
-«import» lee el archivo que exporta Oxygen (Preferences > Editor > Templates >
+“import” lee el archivo que exporta Oxygen (Preferences > Editor > Templates >
 Code Templates > Export) y escribe un archivo de plantillas de Tempel; deja
 fuera las plantillas de fábrica de Oxygen, salvo con --all.  Sin ARCHIVO, lee
-el archivo de opciones de Oxygen más nuevo de ~/.com.oxygenxml.  «export» hace el
+el archivo de opciones de Oxygen más nuevo de ~/.com.oxygenxml.  “export” hace el
 camino inverso: escribe un archivo que Oxygen puede importar.  Las variables
 de Oxygen (${caret}, ${selection}, ${id}, ${ask(...)}, ${xpath_eval(...)},
 ${date(...)} y las demás) pasan a elementos propios (ox-...), que define
 lisp/oxytempel.el; así la ida y la vuelta no pierden nada.
 
-«xpath» es lo que llama Emacs para ${xpath_eval(...)}: evalúa las expresiones
+“xpath” es lo que llama Emacs para ${xpath_eval(...)}: evalúa las expresiones
 con Saxon (saxonche) sobre el documento que recibe por la entrada estándar y
-escribe los resultados en JSON.  «install» copia oxytempel.el y este archivo a
+escribe los resultados en JSON.  “install” copia oxytempel.el y este archivo a
 la carpeta de Lisp de Emacs.
 """
 
@@ -506,7 +506,7 @@ def to_tempel(templates: list[Template], source: str = "") -> str:
     out = [";;; oxygen.eld --- plantillas de Oxygen para Tempel -*- mode: lisp-data; coding: utf-8 -*-",
            ";;",
            f";; Generado por oxytempel {VERSION} el {today}" + (f" a partir de {source}." if source else "."),
-           ";; Se puede editar a mano; «oxytempel export» lo devuelve a Oxygen.",
+           ";; Se puede editar a mano; “oxytempel export” lo devuelve a Oxygen.",
            ";; Elements: q = ${caret}, (ox-sel) = ${selection}, (ox-id) = ${id},",
            ";; (ox-nl INDENT) = a newline, (ox-ask ...), (ox-xpath ...), (ox-date ...),",
            ";; (ox-var ...) = any other ${...}.  They need oxytempel.el.",

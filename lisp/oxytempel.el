@@ -9,7 +9,7 @@
 
 ;;; Commentary:
 
-;; Define los elementos (ox-...) que escribe «oxytempel import» en
+;; Define los elementos (ox-...) que escribe “oxytempel import” en
 ;; oxygen.eld, para que las plantillas de Oxygen hagan en Emacs lo que
 ;; hacían allá:
 ;;
@@ -532,7 +532,14 @@ M1 is Command on macOS, Ctrl elsewhere.")
 The keys go in the mode's map; the command looks the template up when
 it is called, so a key works only where its template applies.  The
 \"Oxygen\" menu goes there too, if the buffer has templates of its own
-type."
+type.  In XML buffers, `oxytempel-key-prefix' and # inserts a reference
+to an id, with or without templates."
+  ;; la tecla de las referencias a ids, en todo búfer XML
+  (when-let* ((map (current-local-map))
+              (oxytempel-key-prefix)
+              ((derived-mode-p 'nxml-mode)))
+    (oxytempel--bind map (concat oxytempel-key-prefix " #")
+                     (cons "id reference" #'oxytempel-insert-id-reference)))
   (when-let* ((map (current-local-map))
               (here (oxytempel--here)))
     (dolist (tpl here)
@@ -601,6 +608,8 @@ type."
                      (list ["No templates here" ignore :enable nil])))
            "---"
            ["Insert a Template..." tempel-insert]
+           ["Insert an id Reference..." oxytempel-insert-id-reference
+            :enable (derived-mode-p 'nxml-mode)]
            ["List the Templates" oxytempel-list-templates]
            "---"
            ["Import from Oxygen..." oxytempel-import]
@@ -809,6 +818,102 @@ With a prefix argument (SPANISH), the Spanish one."
   (oxytempel--rebind-all))
 
 ;;;###autoload
+;;;; Referencias a ids
+
+(defconst oxytempel--id-regexp
+  "[ \t\n]\\(?:xml:\\)?id[ \t\n]*=[ \t\n]*\\([\"']\\)\\([^\"'<>]+\\)\\1"
+  "An xml:id (or id) attribute; group 2 is its value.")
+
+(defun oxytempel--id-context (start)
+  "What the element that has its id at START holds: its name and its first words."
+  (save-excursion
+    (goto-char start)
+    ;; el nombre: el de la etiqueta que abre antes del atributo
+    (let ((name (and (re-search-backward "<\\([^ \t\n/>!?]+\\)" nil t)
+                     (match-string-no-properties 1)))
+          (text ""))
+      (goto-char start)
+      (when (search-forward ">" nil t)
+        ;; hasta el cierre del elemento, o 300 caracteres
+        (let* ((limit (min (point-max) (+ (point) 300)))
+               (end (or (and name (save-excursion
+                                    (and (search-forward (concat "</" name) limit t)
+                                         (match-beginning 0))))
+                        limit)))
+          ;; el texto que sigue, sin etiquetas y con los espacios juntos
+          (setq text (string-trim
+                      (replace-regexp-in-string
+                       "[ \t\n]+" " "
+                       (replace-regexp-in-string
+                        "<[^>]*>" " " (buffer-substring-no-properties (point) end)))))
+          (when (> (length text) 40)
+            (setq text (concat (substring text 0 40) "…")))))
+      (cons name text))))
+
+(defun oxytempel-document-ids ()
+  "The ids of the current buffer, as (ID ELEMENT . TEXT), in document order.
+They are the values of every xml:id (and id) attribute."
+  (let (ids)
+    (save-excursion
+      (save-restriction
+        (widen)
+        (goto-char (point-min))
+        (while (re-search-forward oxytempel--id-regexp nil t)
+          (let ((id (match-string-no-properties 2)))
+            ;; un id repetido, una vez
+            (unless (assoc id ids)
+              (push (cons id (oxytempel--id-context (match-beginning 0))) ids))))))
+    (nreverse ids)))
+
+(defun oxytempel--id-table (ids)
+  "A completion table of IDS that keeps the order of the document."
+  (lambda (string pred action)
+    (if (eq action 'metadata)
+        `(metadata (category . oxytempel-id)
+                   (display-sort-function . identity)
+                   (cycle-sort-function . identity))
+      (complete-with-action action ids string pred))))
+
+(defun oxytempel--id-annotation (ids)
+  "An annotation function that shows the element and the text of each of IDS."
+  (lambda (id)
+    (when-let* ((info (cdr (assoc id ids))))
+      (format "  <%s> %s" (or (car info) "?") (cdr info)))))
+
+;;;###autoload
+(defun oxytempel-insert-id-reference ()
+  "Choose one of the ids of the document, and insert a reference to it.
+The list shows each xml:id with its element and the start of its text,
+in the order of the document.  After a \"#\", only the id is inserted;
+elsewhere, \"#\" and the id."
+  (interactive)
+  (let* ((ids (or (oxytempel-document-ids) (user-error "No xml:id in this document")))
+         (id (let ((completion-extra-properties
+                    (list :annotation-function (oxytempel--id-annotation ids))))
+               (completing-read "Reference to id: " (oxytempel--id-table ids) nil t))))
+    (when (string-empty-p id)
+      (user-error "No id chosen"))
+    (insert (if (eq (char-before) ?#) "" "#") id)))
+
+(defun oxytempel-id-completion-at-point ()
+  "Complete an id after a \"#\" in an attribute value, as in corresp=\"#\".
+For `completion-at-point-functions'."
+  (when (looking-back "=[ \t]*[\"'][^\"'<>]*#\\([-_.:[:alnum:]]*\\)" (line-beginning-position))
+    ;; la búsqueda de los ids cambia los datos de la coincidencia
+    (let ((beg (match-beginning 1))
+          (end (match-end 1))
+          (ids (oxytempel-document-ids)))
+      (when ids
+        (list beg end (oxytempel--id-table ids)
+              :annotation-function (oxytempel--id-annotation ids)
+              :exclusive 'no)))))
+
+(defun oxytempel--setup-ids ()
+  "In an XML buffer, complete ids after \"#\" (as `completion-at-point')."
+  (when (derived-mode-p 'nxml-mode)
+    (add-hook 'completion-at-point-functions #'oxytempel-id-completion-at-point nil t)))
+
+
 (define-minor-mode oxytempel-mode
   "Use the Oxygen code templates of `oxytempel-templates-file' in Tempel.
 Their shortcuts get keys under `oxytempel-key-prefix', and the buffers
@@ -821,9 +926,17 @@ with templates of their own type get an \"Oxygen\" menu."
             (oxytempel--setup-tempel)
           (with-eval-after-load 'tempel
             (when oxytempel-mode (oxytempel--setup-tempel))))
-        (add-hook 'after-change-major-mode-hook #'oxytempel--bind-keys))
+        (add-hook 'after-change-major-mode-hook #'oxytempel--bind-keys)
+        (add-hook 'after-change-major-mode-hook #'oxytempel--setup-ids)
+        ;; los búferes XML que ya están abiertos
+        (dolist (buf (buffer-list))
+          (with-current-buffer buf (oxytempel--setup-ids))))
     ;; deshacer lo que hizo el modo, teclas y menú incluidos
     (remove-hook 'after-change-major-mode-hook #'oxytempel--bind-keys)
+    (remove-hook 'after-change-major-mode-hook #'oxytempel--setup-ids)
+    (dolist (buf (buffer-list))
+      (with-current-buffer buf
+        (remove-hook 'completion-at-point-functions #'oxytempel-id-completion-at-point t)))
     (oxytempel--unbind-all)
     (when (featurep 'tempel)
       (setq tempel-path (remove oxytempel-templates-file (ensure-list tempel-path)))

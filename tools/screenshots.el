@@ -47,7 +47,7 @@
 (setq inhibit-startup-screen t
       ring-bell-function #'ignore
       use-short-answers t
-      ;; nada de «You can run the command ... with M-x ...», que tapa los mensajes
+      ;; nada de “You can run the command ... with M-x ...”, que tapa los mensajes
       suggest-key-bindings nil
       extended-command-suggest-shorter nil
       ;; The frame starts away from the corner, on a black screen, so that
@@ -256,7 +256,7 @@ and takes a screenshot, from outside Emacs.")
           (shots-finish "ok"))
       (error (shots-finish (format "error in %S: %s" step (error-message-string err)))))))
 
-;; pgtk, en X, abre una ventana «Warning» (que no es Wayland): se oculta, para que
+;; pgtk, en X, abre una ventana “Warning” (que no es Wayland): se oculta, para que
 ;; la pantalla quede negra alrededor del marco
 (defun shots-start ()
   "Hide pgtk's warning window, and start the steps."

@@ -1,8 +1,24 @@
-# Cambios
+# Registro de cambios
+
+Los cambios notables de py-oxytempel.  Los paquetes de cada versión
+están en las [publicaciones de
+GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## 0.1.5
+## Sin publicar
+
+- **Referencias a ids**, como en Oxygen: en un búfer XML, `C-c C-y #`
+  (`oxytempel-insert-id-reference`) muestra todos los `xml:id` del
+  documento, en su orden, con su elemento y el comienzo de su texto, e
+  inserta el que se escoja; después de un `#`, como en `corresp="#`, solo
+  el id.  Dentro del valor de un atributo, después de `#`,
+  `completion-at-point` (`C-M-i`, o Corfu) también completa los ids.  La
+  tecla está aun en los búferes sin plantillas, y el menú Oxygen tiene la
+  orden.
+- Los registros de cambios dan la fecha de cada versión.
+
+## 0.1.5 — 2026-12-10
 
 - Un tutorial con imágenes, en inglés (`docs/TUTORIAL.md`) y en español
   (`docs/TUTORIAL_es.md`): un documento TEI de ejemplo y seis plantillas
@@ -21,7 +37,7 @@
 - Los mensajes de `import` y `export` nombran con `~` un archivo de la
   carpeta personal.
 
-## 0.1.4
+## 0.1.4 — 2026-12-10
 
 - Cada versión se deposita también en Zenodo, con el código y los mismos
   archivos firmados (`tools/zenodo.py`, copiado de py-abbr, y
@@ -31,7 +47,7 @@
   DOI de concepto, que lleva siempre a la versión más nueva, es
   [10.5281/zenodo.25062493](https://doi.org/10.5281/zenodo.25062493).
 
-## 0.1.3
+## 0.1.3 — 2026-12-10
 
 - Emacs: un menú *Oxygen* en la barra de menús de los búferes con
   plantillas de su propio tipo (XML, XSLT...), con las plantillas que
@@ -80,7 +96,7 @@
   dirección de quien etiqueta, para que GitHub la muestre como
   verificada; los commits conservan la suya.
 
-## 0.1.2
+## 0.1.2 — 2026-12-01
 
 - Corregido: las plantillas con `${xpath_eval(...)}` daban un valor vacío
   en todo búfer que visita un archivo.  Emacs pasa entonces el archivo
@@ -97,10 +113,10 @@
   las plantillas con XPath funcionan con esa receta sencilla.
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
   no se mantiene al día.
-- La documentación y la hoja de referencia en español dicen «línea de
-  comandos», en vez de «línea de órdenes».
+- La documentación y la hoja de referencia en español dicen “línea de
+  comandos”, en vez de “línea de órdenes”.
 
-## 0.1.1
+## 0.1.1 — 2026-11-29
 
 - `oxytempel-id-function` puede nombrar una función que se define
   después, en un archivo que se carga tras `oxytempel.el`: `setopt` ya no
@@ -120,7 +136,7 @@
 - El README dice que el archivo de preferencias de Oxygen se puede
   convertir tal cual, sin exportar.
 
-## 0.1.0
+## 0.1.0 — 2026-11-29
 
 - Primera versión.  `oxytempel.py import` convierte el archivo de
   plantillas de código que exporta Oxygen XML Editor en uno de Tempel, y

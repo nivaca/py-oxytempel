@@ -85,7 +85,7 @@ esto en su archivo de inicio:
 Sin straight.el, instale `tempel` (y, si quiere, `vertico` y `corfu`) con
 `M-x package-install`, quite las líneas `:straight` y cargue oxytempel
 desde un clon del repositorio, como explica el manual en su sección
-«La instalación».
+“La instalación”.
 
 `M-+` y `M-*` son solo una sugerencia. Tempel no asigna por sí mismo
 ninguna tecla para insertar una plantilla; cualquier tecla libre sirve.

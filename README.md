@@ -119,7 +119,8 @@ Tempel template; to wrap text, select it first.  In a graphical Emacs,
 XML buffers have an *Oxygen* menu with the templates and the commands;
 `M-x oxytempel-list-templates` shows the templates of the buffer with
 their keys, and `M-x oxytempel-import` imports them again from Oxygen
-and binds the new keys at once.
+and binds the new keys at once.  `C-c C-y #` lists the `xml:id`s of the
+document and inserts a reference to one, as Oxygen does after `#`.
 
 Back to Oxygen:
 

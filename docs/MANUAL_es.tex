@@ -1060,7 +1060,8 @@ asignan cada vez que arranca el modo de un búfer, en el mapa del modo,
 después de que se ejecutó el archivo de inicio: si un atajo termina en
 \key{T}, su tecla reemplaza a \key{C-c C-y t}. \texttt{oxytempel list}
 muestra los atajos (sección~\ref{sec:list}), y \key{C-c C-y C-h} las
-teclas que tiene un búfer. En otro modo no hay choque: \key{C-c C-y e}
+teclas que tiene un búfer. También \key{C-c C-y \#} está ocupada, por
+las referencias a ids (sección~\ref{sec:ids-emacs}). En otro modo no hay choque: \key{C-c C-y e}
 en \texttt{LaTeX-mode} y el \key{C-c C-y e} de una plantilla XML viven en
 mapas distintos.
 
@@ -1120,6 +1121,26 @@ Tecla & En la lista\\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\subsection{Referencias a ids}
+\label{sec:ids-emacs}
+
+\index{oxytempel-insert-id-reference}\index{ids!referencias a}%
+Oxygen recuerda los ids de un documento: en \texttt{corresp="\#}, una
+tecla los muestra todos, para escoger uno. En un búfer XML,
+\key{C-c C-y \#} (\texttt{oxytempel-insert-id-reference}) hace lo mismo.
+Muestra los ids del documento (todos los \texttt{xml:id}, y los
+\texttt{id}) en el orden del documento, cada uno con su elemento y el
+comienzo de su texto, e inserta el que se escoja: solo el id después de
+un \texttt{\#}, y \texttt{\#} y el id en otra parte. La tecla está en
+todo búfer XML, con plantillas o sin ellas, y bajo otro prefijo si
+\texttt{oxytempel-key-prefix} tiene otro.
+
+\index{completion-at-point}%
+Los mismos ids se completan en el punto: dentro del valor de un atributo,
+después de un \texttt{\#}, \key{C-M-i} (\texttt{completion-at-point})
+los ofrece, y Corfu los muestra en su lista. Las primeras letras que se
+escriban reducen la lista.
 
 \subsection{Importar y exportar}
 \label{sec:import-emacs}

@@ -9,7 +9,7 @@
 ;; Las corre tests/test_emacs.py:
 ;;   emacs -Q --batch -L TEMPEL -L COMPAT -L lisp -l tests/oxytempel-tests.el \
 ;;         -f ert-run-tests-batch-and-exit
-;; OXYTEMPEL_ELD es el oxygen.eld que acaba de escribir «oxytempel import».
+;; OXYTEMPEL_ELD es el oxygen.eld que acaba de escribir “oxytempel import”.
 
 ;;; Code:
 
@@ -390,3 +390,63 @@ minibuffer prompts.  Return the paragraph, with | at point."
     (should (eq (keymap-lookup nxml-mode-map "C-c C-y e") 'oxytempel-insert-ex))))
 
 ;;; oxytempel-tests.el ends here
+
+
+;;;; Referencias a ids
+
+(defconst oxytempel-tests-ids-doc
+  (concat "<TEI><text><body>\n<p><foreign xml:lang=\"lat\" xml:id=\"uvk_ycv_51c\">\n"
+          "  patriarcharum\n</foreign> y <seg id='s2'>otro <hi>segmento</hi></seg>"
+          " <seg xml:id=\"uvk_ycv_51c\">repetido</seg></p>\n"
+          "<p><gloss xml:lang=\"spa\" corresp=\"#@\"/></p></body></text></TEI>")
+  "A document with ids; @ marks point.")
+
+(defmacro oxytempel-tests-with-ids (&rest body)
+  "Run BODY in a buffer with `oxytempel-tests-ids-doc', point at @."
+  `(with-temp-buffer
+     (insert oxytempel-tests-ids-doc)
+     (nxml-mode)
+     (goto-char (point-min))
+     (search-forward "@")
+     (delete-char -1)
+     ,@body))
+
+(ert-deftest oxytempel-ids-of-document ()
+  "The ids, in order, once each, with their element and their text."
+  (oxytempel-tests-with-ids
+   (should (equal (oxytempel-document-ids)
+                  '(("uvk_ycv_51c" "foreign" . "patriarcharum") ("s2" "seg" . "otro segmento"))))))
+
+(ert-deftest oxytempel-id-reference-after-hash ()
+  "After #, only the id goes in; elsewhere, # and the id."
+  (oxytempel-tests-with-ids
+   (cl-letf (((symbol-function 'completing-read) (lambda (&rest _) "uvk_ycv_51c")))
+     (oxytempel-insert-id-reference)
+     (should (looking-back "corresp=\"#uvk_ycv_51c" (line-beginning-position)))
+     (insert " ")
+     (oxytempel-insert-id-reference)
+     (should (looking-back "#uvk_ycv_51c #uvk_ycv_51c" (line-beginning-position))))))
+
+(ert-deftest oxytempel-id-completion-at-point ()
+  "After # in an attribute value, the ids complete; elsewhere, nothing."
+  (oxytempel-tests-with-ids
+   (should (memq #'oxytempel-id-completion-at-point completion-at-point-functions))
+   (insert "uvk")
+   (let ((capf (oxytempel-id-completion-at-point)))
+     (should capf)
+     (should (equal (buffer-substring (nth 0 capf) (nth 1 capf)) "uvk"))
+     (should (equal (all-completions "uvk" (nth 2 capf)) '("uvk_ycv_51c")))
+     (should (equal (funcall (plist-get (nthcdr 3 capf) :annotation-function) "s2")
+                    "  <seg> otro segmento")))
+   ;; en el texto, fuera de un atributo, no
+   (goto-char (point-min))
+   (search-forward "patriarch")
+   (should-not (oxytempel-id-completion-at-point))))
+
+(ert-deftest oxytempel-id-key ()
+  "The key is there in XML buffers, even without templates."
+  (with-temp-buffer
+    (nxml-mode)
+    (let ((b (keymap-lookup (current-local-map) "C-c C-y #")))
+      ;; (NAME . COMMAND), o solo la orden
+      (should (eq (if (consp b) (cdr b) b) #'oxytempel-insert-id-reference)))))

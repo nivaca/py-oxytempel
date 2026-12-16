@@ -1,8 +1,22 @@
 # Changelog
 
+All notable changes to py-oxytempel.  The packages of each version are
+in the [releases on GitHub](https://github.com/nivaca/py-oxytempel/releases).
+
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## 0.1.5
+## Unreleased
+
+- **References to ids**, as in Oxygen: in an XML buffer, `C-c C-y #`
+  (`oxytempel-insert-id-reference`) lists every `xml:id` of the document,
+  in order, with its element and the start of its text, and inserts the
+  one chosen; after a `#`, as in `corresp="#`, only the id.  In an
+  attribute value, after `#`, `completion-at-point` (`C-M-i`, or Corfu)
+  completes the ids too.  The key is there even in buffers with no
+  templates, and the Oxygen menu has the command.
+- The changelogs give the date of each version.
+
+## 0.1.5 — 2026-12-10
 
 - A tutorial with pictures, in English (`docs/TUTORIAL.md`) and Spanish
   (`docs/TUTORIAL_es.md`): a sample TEI document and six templates
@@ -21,7 +35,7 @@
 - The messages of `import` and `export` name a file in the home folder
   with `~`.
 
-## 0.1.4
+## 0.1.4 — 2026-12-10
 
 - Every release is also deposited on Zenodo, with the source and the same
   signed files (`tools/zenodo.py`, copied from py-abbr, and `.zenodo.json`);
@@ -30,7 +44,7 @@
   concept DOI, which always leads to the newest version, is
   [10.5281/zenodo.25062493](https://doi.org/10.5281/zenodo.25062493).
 
-## 0.1.3
+## 0.1.3 — 2026-12-10
 
 - Emacs: an *Oxygen* menu in the menu bar of the buffers that have
   templates of their own type (XML, XSLT...), with the templates that
@@ -76,7 +90,7 @@
   the tagger's address, so that GitHub shows the tag as verified; the
   commits keep their own address.
 
-## 0.1.2
+## 0.1.2 — 2026-12-01
 
 - Fixed: the `${xpath_eval(...)}` templates gave an empty value in every
   buffer that visits a file.  Emacs then passes the file as base URI, and
@@ -92,10 +106,10 @@
   templates work with that plain recipe.
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.
-- Spanish documentation and cheatsheet: «línea de comandos» for the
-  command line, instead of «línea de órdenes».
+- Spanish documentation and cheatsheet: “línea de comandos” for the
+  command line, instead of “línea de órdenes”.
 
-## 0.1.1
+## 0.1.1 — 2026-11-29
 
 - `oxytempel-id-function` may name a function that is defined later, in a
   file loaded after `oxytempel.el`: `setopt` no longer warns at startup,
@@ -114,7 +128,7 @@
 - The README says that Oxygen's settings file can be converted as it is,
   with no export.
 
-## 0.1.0
+## 0.1.0 — 2026-11-29
 
 - First version.  `oxytempel.py import` converts the code templates file
   exported by Oxygen XML Editor into a Tempel file, leaving out Oxygen's

@@ -123,7 +123,9 @@ de Tempel; para envolver un texto, se selecciona antes.  En un Emacs
 gráfico, los búferes XML tienen un menú *Oxygen* con las plantillas y las
 órdenes; `M-x oxytempel-list-templates` muestra las plantillas del búfer
 con sus teclas, y `M-x oxytempel-import` las vuelve a importar de Oxygen
-y asigna enseguida las teclas nuevas.
+y asigna enseguida las teclas nuevas.  `C-c C-y #` muestra los
+`xml:id` del documento e inserta una referencia a uno, como hace Oxygen
+después de `#`.
 
 De vuelta a Oxygen:
 

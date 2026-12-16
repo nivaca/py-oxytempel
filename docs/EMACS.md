@@ -341,7 +341,16 @@ Keys of one's own can go under `C-c C-y` too (say `C-c C-y t`, in
 `nxml-mode-map`, for a template of `tempel.eld`), but only with a letter
 that no Oxygen shortcut of that mode ends in: the Oxygen keys are bound
 each time a mode starts, after the init file, and would replace it.
-`oxytempel list` shows the shortcuts.
+`oxytempel list` shows the shortcuts.  `#` is taken too: see below.
+
+**References to ids.**  In an XML buffer, `C-c C-y #`
+(`oxytempel-insert-id-reference`) lists the ids of the document (every
+`xml:id`, and `id`), in the order of the document, each with its element
+and the start of its text, and inserts the one chosen.  After a `#`, as
+in `corresp="#`, it inserts only the id; elsewhere, `#` and the id.  The
+key is there even where there are no templates.  Inside an attribute
+value, after a `#`, `completion-at-point` (`C-M-i`, or Corfu's popup)
+offers the same ids.
 
 
 8. Options

@@ -79,8 +79,8 @@ class Guides(unittest.TestCase):
             # de una línea, entre `...` o en \cmd{...}
             pattern = r"(?:^|^\$ |`|\\cmd\{|\\texttt\{)(?:python3 )?oxytempel(?:\.py)? ([a-z]\w*)"
             if path in MANUALS:
-                # en LaTeX, una línea que empieza por «oxytempel» puede ser prosa:
-                # solo «$ oxytempel», \texttt{oxytempel ...} y la sinopsis (ARCHIVO, [-o ...])
+                # en LaTeX, una línea que empieza por “oxytempel” puede ser prosa:
+                # solo “$ oxytempel”, \texttt{oxytempel ...} y la sinopsis (ARCHIVO, [-o ...])
                 pattern = (r"(?:^\$ |\\texttt\{)(?:python3 )?oxytempel(?:\.py)? ([a-z]\w*)"
                            r"|^oxytempel ([a-z]\w*)(?= [A-Z\[]| -|$)")
             found = {m if isinstance(m, str) else "".join(m) for m in re.findall(pattern, text(path), re.M)}
