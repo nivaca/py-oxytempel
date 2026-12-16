@@ -21,7 +21,7 @@
   </teiHeader>
   <text>
     <body>
-      <p>En la cárcel, Boecio escribió sobre la Filosofía, que se le
+      <p xml:id="p1">En la cárcel, Boecio escribió sobre la Filosofía, que se le
         apareció como una mujer de rostro muy venerable. El libro empieza
         con un poema: Carmina qui quondam studio florente peregi, flebilis
         heu maestos cogor inire modos.</p>

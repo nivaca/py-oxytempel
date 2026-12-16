@@ -77,6 +77,8 @@ The cursor starts at \texttt{\$\{caret\}}; the fields before it are reached with
 \kbd{C-c C-y} \textit{letter} & the template whose shortcut ends in that letter: Ctrl+Alt+E $\to$ \kbd{C-c C-y e} \\
 \kbd{C-c C-y C-h} & the keys of this buffer \\
 \kbd{C-h k C-c C-y e} & which template a key inserts \\
+\kbd{C-c C-y \#} & insert an id (in \texttt{wit}: witnesses, several) \\
+\kbd{C-M-i} after \texttt{\#} & completes the ids \\
 \end{keys}
 Only where the template applies; which-key shows its name. Shortcuts ending in \texttt{F12} and
 the like get none.
@@ -89,8 +91,7 @@ Menu \emph{Oxygen} (graphical Emacs): templates, and these commands (\kbd{M-x ox
 \cmd{-export} & write a file for Oxygen (\kbd{C-u}: all) \\
 \cmd{-manual} & the manual (\kbd{C-u}: in Spanish) \\
 \end{keys}
-\kbd{C-c C-y \#}, in XML: the ids of the document; inserts one after \texttt{\#}.
-\kbd{C-M-i} after \texttt{\#} in an attribute completes them.
+
 
 \sect{When something fails}
 \begin{keys}

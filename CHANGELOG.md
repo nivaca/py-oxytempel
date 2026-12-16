@@ -5,6 +5,19 @@ in the [releases on GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## Unreleased
+
+- The tutorials have a new section, "References to ids", with three
+  pictures: `C-c C-y #` in `corresp`, the witnesses in `wit`, and the
+  result.  Their samples give the paragraph an `xml:id`, and the picture
+  of the menu shows the new item.  24 pictures in each language.
+- The cheatsheets have the id keys in the table of keys, with `wit`.
+- The manuals have no lines that run into the margin: code blocks a size
+  smaller, option names that break after their hyphens, and long error
+  messages that wrap.
+- `tools/zenodo.py` and `tests/test_zenodo.py`, as in py-abbr, and
+  `tools/release.py` pass ruff with no long lines.
+
 ## 0.1.6 — 2026-12-16
 
 - **References to ids**, as in Oxygen: in an XML buffer, `C-c C-y #`

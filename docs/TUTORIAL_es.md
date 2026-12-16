@@ -42,7 +42,7 @@ ellos.
 1. Qué hace falta
 -----------------
 
-- Emacs 29.1 o posterior. which-key, que se usa en el paso 11, viene con
+- Emacs 29.1 o posterior. which-key, que se usa en el paso 12, viene con
   Emacs 30.1 o posterior.
 - Python 3.14 o posterior.
 - El paquete de Python `saxonche`, solo para las plantillas que calculan
@@ -260,7 +260,41 @@ teclas propias de Tempel para lo mismo, `M-}` y `M-{`, funcionan en
 cualquier caso.
 
 
-10. Una plantilla propia
+10. Referencias a ids
+---------------------
+
+En TEI un elemento apunta a otro por su id: una nota al pasaje que
+comenta, una lectura a sus testigos.  El párrafo del ejemplo tiene uno,
+`xml:id="p1"`, y los testigos tienen los suyos.  Abra una línea después
+del párrafo, escriba `<note corresp="#` y oprima `C-c C-y #`
+(`oxytempel-insert-id-reference`).  Muestra todos los ids del documento,
+en su orden, cada uno con su elemento y las primeras palabras de su
+texto:
+
+![C-c C-y # después de corresp="#: los ids del documento](img/tutorial-15-ids_es.png)
+
+Escoja `p1`.  Después de un `#` entra solo el id; en otra parte la tecla
+escribe también el `#`.  Cierre el elemento y escriba la nota.
+
+Dentro de `wit` la lista es más corta.  Ponga el cursor en la lectura,
+después de `#B` y un espacio, y oprima otra vez `C-c C-y #`: ahora solo
+se ofrecen los testigos, y se pueden escoger varios a la vez, separados
+por comas:
+
+![En wit, solo los testigos](img/tutorial-16-ids-wit_es.png)
+
+Escriba `C` y `RET`. La lectura tiene ahora dos testigos:
+
+![La lectura con #B #C](img/tutorial-17-ids-done_es.png)
+
+Los ids también se completan mientras se escribe: dentro de un
+atributo, después de un `#`, `C-M-i` (o la lista de Corfu) ofrece los
+mismos.  La opción `oxytempel-id-attributes` dice qué atributos ofrecen
+solo algunos elementos, como hace `wit`; el manual explica cómo agregar
+`who`, por ejemplo.
+
+
+11. Una plantilla propia
 ------------------------
 
 Las plantillas también se pueden escribir directamente para Tempel, en
@@ -284,50 +318,51 @@ Guarde el archivo, abra una línea después del párrafo y oprima `M-*`
 (`tempel-insert`). Muestra todas las plantillas del búfer, las suyas y
 las de Oxygen, en una sola lista:
 
-![M-* muestra todas las plantillas del búfer, primero la propia](img/tutorial-15-insert_es.png)
+![M-* muestra todas las plantillas del búfer, primero la propia](img/tutorial-18-insert_es.png)
 
 Escriba `div` y `RET`. El cursor está en el primer campo, que muestra
 `capítulo`; lo que se escriba lo reemplaza, y si no se escribe nada, se
 queda:
 
-![El div insertado, el cursor en su primer campo](img/tutorial-16-div_es.png)
+![El div insertado, el cursor en su primer campo](img/tutorial-19-div_es.png)
 
 Escriba `parte`: reemplaza a `capítulo`. `TAB` lleva al segundo campo,
 el número, que puede quedarse como está:
 
-![Después de TAB, el cursor en el segundo campo](img/tutorial-17-div-next_es.png)
+![Después de TAB, el cursor en el segundo campo](img/tutorial-20-div-next_es.png)
 
 Un `TAB` más, y el cursor queda en `q`, dentro del elemento, donde va el
 texto. La plantilla terminó:
 
-![El div terminado, con su texto](img/tutorial-18-div-done_es.png)
+![El div terminado, con su texto](img/tutorial-21-div-done_es.png)
 
 Una plantilla propia también puede ir a Oxygen: `M-x oxytempel-export`
 escribe un archivo que Oxygen importa (*Code Templates*, *Import*). Con
 `C-u`, agrega las plantillas de `tempel.eld` a las de `oxygen.eld`.
 
 
-11. Volver a encontrar las teclas
+12. Volver a encontrar las teclas
 ---------------------------------
 
 Nadie recuerda todas las teclas. Oprima `C-c C-y` y espere: which-key
 muestra lo que viene después, con los nombres de las plantillas:
 
-![which-key después de C-c C-y: a app, f foreign, n note, p persName](img/tutorial-19-which-key_es.png)
+![which-key después de C-c C-y: a app, f foreign, n note, p persName](img/tutorial-22-which-key_es.png)
 
 `C-h k` y una tecla dicen qué hace: aquí, `C-h k C-c C-y p` da la
 plantilla, su atajo de Oxygen y su descripción en Oxygen.
 
-![C-h k C-c C-y p: la ayuda de la tecla](img/tutorial-20-help_es.png)
+![C-h k C-c C-y p: la ayuda de la tecla](img/tutorial-23-help_es.png)
 
 Y el menú **Oxygen** lo tiene todo: las plantillas con tecla, todas
-ellas en *All Templates*, y las órdenes de este tutorial (insertar,
-listar, importar, exportar, abrir el archivo), con el manual al final.
+ellas en *All Templates*, y las órdenes de este tutorial (insertar, las
+referencias a ids, listar, importar, exportar, abrir el archivo), con el
+manual al final.
 
-![El menú Oxygen](img/tutorial-21-menu_es.png)
+![El menú Oxygen](img/tutorial-24-menu_es.png)
 
 
-12. De aquí en adelante
+13. De aquí en adelante
 -----------------------
 
 Con sus propias plantillas, el camino es el mismo de aquí: impórtelas de

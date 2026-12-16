@@ -31,10 +31,10 @@
 (defconst shots-texts
   '(("en" (sample . "sample.xml") (templates . "code") (draft . "First draft.")
      (name . "Boethius") (ref . "boethius") (div-type . "section")
-     (div-text . "Text of the section."))
+     (div-text . "Text of the section.") (note . "On the poem."))
     ("es" (sample . "ejemplo.xml") (templates . "plan") (draft . "Primer borrador.")
      (name . "Boecio") (ref . "boecio") (div-type . "parte")
-     (div-text . "Texto de la parte."))))
+     (div-text . "Texto de la parte.") (note . "Sobre el poema."))))
 
 (defun shots-t (key)
   "The text KEY in the language of the tutorial."
@@ -171,29 +171,46 @@
     (:type "B") (:keys "<backtab>") (:wait 0.5)
     (:shot "14-app-back")
     (:eval (tempel-done))
+    ;; Referencias a ids: una nota sobre el párrafo, y otro testigo en la lectura
+    (:eval (progn (shots-new-line-after "</foreign>.</p>")
+                  (insert "<note corresp=\"#")
+                  (message nil)))
+    (:keys "C-c C-y #") (:wait 0.8)
+    (:shot "15-ids")
+    (:type "p1") (:keys "RET") (:wait 0.4)
+    (:eval (insert "\">"))
+    (:type ,(shots-t 'note))
+    (:eval (progn (insert "</note>") (message nil)))
+    (:eval (progn (shots-sample) (goto-char (point-min))
+                  (search-forward "wit=\"#B") (insert " ") (message nil)))
+    (:keys "C-c C-y #") (:wait 0.8)
+    (:shot "16-ids-wit")
+    (:type "C") (:keys "RET") (:wait 0.5)
+    (:eval (message nil))
+    (:shot "17-ids-done")
     ;; Una plantilla propia, con campos: div
     (:eval (progn (shots-new-line-after "</foreign>.</p>") (message nil)))
     (:keys "M-*") (:wait 0.8)
-    (:shot "15-insert")
+    (:shot "18-insert")
     (:type "div") (:keys "RET") (:wait 0.6)
-    (:shot "16-div")
+    (:shot "19-div")
     (:type ,(shots-t 'div-type)) (:keys "<tab>") (:wait 0.5)
-    (:shot "17-div-next")
+    (:shot "20-div-next")
     (:keys "<tab>") (:wait 0.4)
     (:type ,(shots-t 'div-text)) (:wait 0.4)
-    (:shot "18-div-done")
+    (:shot "21-div-done")
     ;; Las teclas: which-key, y la ayuda de una
     ;; Real key presses, from X: which-key does not see the second key of a
     ;; prefix that comes through `unread-command-events'
     (:xkeys "ctrl+c" "ctrl+y") (:wait 2.0)
-    (:shot "19-which-key")
+    (:shot "22-which-key")
     (:keys "C-g") (:wait 0.4)
     (:keys "C-h k C-c C-y p") (:wait 0.8)
     (:eval (message nil))
-    (:shot "20-help")
+    (:shot "23-help")
     (:eval (progn (delete-other-windows) (message nil)))
     ;; El menú Oxygen, abierto desde fuera: mientras está abierto, Emacs no corre sus timers
-    (:menu "21-menu" 5))
+    (:menu "24-menu" 5))
   "What is done, in order.  Each step is one of:
 \(:keys KEYS) keys, as `kbd' reads them; (:type TEXT) text typed;
 \(:eval FORM); (:wait SECONDS); (:shot NAME) a screenshot;

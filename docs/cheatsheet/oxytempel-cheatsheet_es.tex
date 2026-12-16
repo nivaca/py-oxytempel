@@ -78,6 +78,8 @@ El cursor empieza en \texttt{\$\{caret\}}; a los campos anteriores se vuelve con
 \kbd{C-c C-y} \textit{letra} & la plantilla cuyo atajo termina en esa letra: Ctrl+Alt+E $\to$ \kbd{C-c C-y e} \\
 \kbd{C-c C-y C-h} & las teclas de este búfer \\
 \kbd{C-h k C-c C-y e} & qué plantilla inserta una tecla \\
+\kbd{C-c C-y \#} & inserta un id (en \texttt{wit}: testigos, varios) \\
+\kbd{C-M-i} tras \texttt{\#} & completa los ids \\
 \end{keys}
 Solo donde la plantilla vale; which-key muestra su nombre. Los atajos que terminan en \texttt{F12}
 y similares no reciben ninguna.
@@ -90,8 +92,7 @@ Menú \emph{Oxygen} (Emacs gráfico): plantillas, y estas órdenes (\kbd{M-x oxy
 \cmd{-export} & escribe un archivo para Oxygen (\kbd{C-u}: todo) \\
 \cmd{-manual} & el manual (\kbd{C-u}: en español) \\
 \end{keys}
-\kbd{C-c C-y \#}, en XML: los ids del documento; inserta uno después de \texttt{\#}.
-\kbd{C-M-i} después de \texttt{\#} en un atributo los completa.
+
 
 \sect{Cuando algo falla}
 \begin{keys}

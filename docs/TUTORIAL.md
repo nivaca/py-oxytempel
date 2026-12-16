@@ -40,11 +40,11 @@ This tutorial shows the way through, and leaves the details to them.
 1. What you need
 ----------------
 
-- Emacs 29.1 or later. which-key, used in step 11, comes with Emacs
+- Emacs 29.1 or later. which-key, used in step 12, comes with Emacs
   30.1 or later.
 - Python 3.14 or later.
 - The Python package `saxonche`, only for templates that compute
-  XPath (step 8): `python3 -m pip install --user saxonche`.
+  XPath (step 9): `python3 -m pip install --user saxonche`.
 - Oxygen is not needed. If it is installed, Emacs can read its templates
   directly from its settings; if not, a file exported from it is enough,
   like the sample here.
@@ -256,7 +256,38 @@ While a template is active, these keys move through it:
 Tempel's own keys for it, `M-}` and `M-{`, work in any case.
 
 
-10. A template of your own
+10. References to ids
+---------------------
+
+TEI points from one element to another by its id: a note to the passage
+it comments, a reading to its witnesses.  The paragraph of the sample
+has one, `xml:id="p1"`, and the witnesses have theirs.  Open a line
+after the paragraph, type `<note corresp="#` and press `C-c C-y #`
+(`oxytempel-insert-id-reference`).  It lists every id of the document,
+in its order, each with its element and the first words of its text:
+
+![C-c C-y # after corresp="#: the ids of the document](img/tutorial-15-ids_en.png)
+
+Choose `p1`.  After a `#` only the id goes in; elsewhere the key writes
+the `#` too.  Close the element and write the note.
+
+Inside `wit` the list is shorter.  Put the cursor in the reading, after
+`#B` and a space, and press `C-c C-y #` again: now only the witnesses
+are offered, and several can be chosen at once, separated by commas:
+
+![In wit, only the witnesses](img/tutorial-16-ids-wit_en.png)
+
+Type `C` and `RET`.  The reading now has two witnesses:
+
+![The reading with #B #C](img/tutorial-17-ids-done_en.png)
+
+The ids also complete while typing: inside an attribute, after a `#`,
+`C-M-i` (or Corfu's popup) offers the same ones.  The option
+`oxytempel-id-attributes` says which attributes offer only some
+elements, as `wit` does; the manual tells how to add `who`, for one.
+
+
+11. A template of your own
 --------------------------
 
 Templates can also be written directly for Tempel, in the file of
@@ -278,50 +309,50 @@ Save the file, open a line after the paragraph, and press `M-*`
 (`tempel-insert`). It shows all the templates of the buffer, yours and
 those of Oxygen, in one list:
 
-![M-* lists every template of the buffer, the own one first](img/tutorial-15-insert_en.png)
+![M-* lists every template of the buffer, the own one first](img/tutorial-18-insert_en.png)
 
 Type `div` and `RET`. The cursor is in the first field, which shows
 `chapter`; what is typed replaces it, and if nothing is typed, it stays:
 
-![The div inserted, the cursor in its first field](img/tutorial-16-div_en.png)
+![The div inserted, the cursor in its first field](img/tutorial-19-div_en.png)
 
 Type `section`: it replaces `chapter`. `TAB` goes to the second field,
 the number, which can stay as it is:
 
-![After TAB, the cursor in the second field](img/tutorial-17-div-next_en.png)
+![After TAB, the cursor in the second field](img/tutorial-20-div-next_en.png)
 
 One more `TAB`, and the cursor is at `q`, inside the element, where the
 text goes. The template has ended:
 
-![The div finished, with its text](img/tutorial-18-div-done_en.png)
+![The div finished, with its text](img/tutorial-21-div-done_en.png)
 
 A template of your own can go to Oxygen as well: `M-x oxytempel-export`
 writes a file that Oxygen imports (*Code Templates*, *Import*). With
 `C-u`, it adds the templates of `tempel.eld` to those of `oxygen.eld`.
 
 
-11. Finding the keys again
+12. Finding the keys again
 --------------------------
 
 Nobody remembers every key. Press `C-c C-y` and wait: which-key shows
 what comes after it, with the names of the templates:
 
-![which-key after C-c C-y: a app, f foreign, n note, p persName](img/tutorial-19-which-key_en.png)
+![which-key after C-c C-y: a app, f foreign, n note, p persName](img/tutorial-22-which-key_en.png)
 
 `C-h k` and a key say what it does: here, `C-h k C-c C-y p` gives the
 template, its Oxygen shortcut, and its description in Oxygen.
 
-![C-h k C-c C-y p: the help of the key](img/tutorial-20-help_en.png)
+![C-h k C-c C-y p: the help of the key](img/tutorial-23-help_en.png)
 
 And the **Oxygen** menu has everything: the templates with a key, all
 of them under *All Templates*, and the commands of this tutorial
-(insert, list, import, export, open the file), with the manual at the
-end.
+(insert, the references to ids, list, import, export, open the file),
+with the manual at the end.
 
-![The Oxygen menu](img/tutorial-21-menu_en.png)
+![The Oxygen menu](img/tutorial-24-menu_en.png)
 
 
-12. From here
+13. From here
 -------------
 
 With your own templates, the round is the same as here: import them

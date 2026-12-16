@@ -21,7 +21,7 @@
   </teiHeader>
   <text>
     <body>
-      <p>In prison, Boethius wrote of Philosophy, who came to him as a
+      <p xml:id="p1">In prison, Boethius wrote of Philosophy, who came to him as a
         woman of a most venerable face. The book opens with a poem:
         Carmina qui quondam studio florente peregi, flebilis heu maestos
         cogor inire modos.</p>

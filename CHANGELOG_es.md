@@ -6,6 +6,20 @@ GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
+## Sin publicar
+
+- Los tutoriales tienen una sección nueva, “Referencias a ids”, con tres
+  imágenes: `C-c C-y #` en `corresp`, los testigos en `wit` y el
+  resultado.  Sus ejemplos le dan un `xml:id` al párrafo, y la imagen del
+  menú muestra la entrada nueva.  24 imágenes en cada lengua.
+- Las hojas de referencia tienen las teclas de los ids en la tabla de
+  teclas, con `wit`.
+- Los manuales no tienen líneas que se salgan al margen: los bloques de
+  código un tamaño más pequeños, nombres de opciones que se parten después
+  de sus guiones y mensajes de error largos que pasan a otra línea.
+- `tools/zenodo.py` y `tests/test_zenodo.py`, como en py-abbr, y
+  `tools/release.py` pasan ruff sin líneas largas.
+
 ## 0.1.6 — 2026-12-16
 
 - **Referencias a ids**, como en Oxygen: en un búfer XML, `C-c C-y #`
