@@ -28,8 +28,8 @@ spec y la de lisp/oxytempel.el.  En orden:
 6. manda main y la etiqueta a origin (GitHub);
 7. crea la versión en GitHub, o completa la que haya, con los archivos, sus
    firmas, SHA256SUMS y su firma, y la clave pública;
-8. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py collect --packages:
-   el código de la etiqueta y lo publicado, firmado y comprobado) y lo sube y publica
+8. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py collect: el código
+   de la etiqueta en un .zip, firmado y comprobado; los paquetes quedan en GitHub) y lo sube y publica
    con un DOI nuevo; con --zenodo-draft queda como borrador, y con --no-zenodo no se
    hace.
 
@@ -280,7 +280,7 @@ class Release:
             return
         zenodo = [sys.executable, "tools/zenodo.py"]
         self.plan("Zenodo: collect the deposit in build/zenodo/, signed and checked", *zenodo, "collect",
-                  "--tag", TAG, "--packages")
+                  "--tag", TAG)
         draft = self.args.zenodo_draft
         self.plan("Zenodo: upload the deposit" + (" as a draft (not published)" if draft else ", and publish it"),
                   *zenodo, "upload", *([] if draft else ["--publish"]))

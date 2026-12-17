@@ -34,8 +34,8 @@
    files, their signatures, `SHA256SUMS`, its signature, the two
    cheatsheet and manual PDFs (signed too) and `packaging/RPM-GPG-KEY-py-oxytempel`
    to the GitHub release.  Last, it deposits the release on Zenodo
-   (`tools/zenodo.py collect --packages`, then `upload --publish`): the
-   source of the tag and the same signed files, with a new DOI under the
+   (`tools/zenodo.py collect`, then `upload --publish`): the source of
+   the tag as a signed `.zip`, manuals included, with a new DOI under the
    concept DOI 10.5281/zenodo.25062493; the metadata are in `.zenodo.json`.
    It needs a Zenodo token (`$ZENODO_TOKEN`, or the keyring:
    `secret-tool store --label="Zenodo token" service zenodo`), checked at

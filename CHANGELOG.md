@@ -5,6 +5,15 @@ in the [releases on GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
+## Unreleased
+
+- The Zenodo deposit holds the source of the tag as a `.zip`
+  (`py-oxytempel-VERSION-source.zip`, made by `git archive`, manuals
+  included), with its signature, a signed `SHA256SUMS` and the public key;
+  before, it was a `.tar.gz`, with the packages of the release beside it,
+  which now stay on GitHub only. `tools/zenodo.py` still takes a deposit
+  with a `.tar.gz`, as older drafts have.
+
 ## 0.1.7 — 2026-12-16
 
 - The tutorials have a new section, "References to ids", with three

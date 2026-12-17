@@ -6,6 +6,15 @@ GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
+## Sin publicar
+
+- El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
+  (`py-oxytempel-VERSIÓN-source.zip`, hecho con `git archive`, con los
+  manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes
+  era un `.tar.gz`, y llevaba al lado los paquetes de la versión, que ahora
+  quedan solo en GitHub. `tools/zenodo.py` sigue aceptando un depósito con
+  `.tar.gz`, como los borradores de antes.
+
 ## 0.1.7 — 2026-12-16
 
 - Los tutoriales tienen una sección nueva, “Referencias a ids”, con tres
