@@ -5,7 +5,7 @@ in the [releases on GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(Español: [CHANGELOG_es.md](CHANGELOG_es.md))*
 
-## Unreleased
+## 0.1.8 — 2026-12-30
 
 - The Spanish manual has curly quotes (“ ”), as all the other texts, and no
   longer angle ones.

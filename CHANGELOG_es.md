@@ -6,7 +6,7 @@ GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 *(English: [CHANGELOG.md](CHANGELOG.md))*
 
-## Sin publicar
+## 0.1.8 — 2026-12-30
 
 - El manual en español lleva comillas inglesas (“ ”), como los demás textos,
   y ya no angulares.

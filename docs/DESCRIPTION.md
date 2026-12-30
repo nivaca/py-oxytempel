@@ -468,10 +468,15 @@ release, and the Spanish angle quotes were replaced everywhere by
 curly ones.
 
 
+In version 0.1.8 the quotes of the Spanish manual are curly, as in my other
+texts.  The LaTeX package csquotes prints the angle ones in its Spanish
+style, and I had not seen it; a test looks now for that style.  The deposit
+for Zenodo became a `.zip` with only the source of the tag.
+
 Testing
 -------
 
-There are 105 tests in seven files, which `tools/test.py` runs in parallel.
+There are 107 tests in seven files, which `tools/test.py` runs in parallel.
 `test_oxygen.py` (16) reads the exported file and writes it back byte for
 byte, separates the 56 own templates from the stock ones, and checks the
 scanner and `ask` on the hard cases of the manual, and a question with
@@ -492,7 +497,7 @@ id function that is not defined, where `oxytempel.py` is found, XPath
 in a buffer that visits a file, the menu, the list, the import and
 export from Emacs, a new prefix, the keys taken away with the
 mode, and the ids of a document, listed, inserted and completed (only the
-witnesses in `wit`).  `test_docs.py` (17) checks the guides, the two tutorials,
+witnesses in `wit`).  `test_docs.py` (18) checks the guides, the two tutorials,
 the manuals and the cheatsheets against the code: every option and function they name
 exists, every option is documented, the commands are real ones, the
 straight.el recipe is the plain one and finds the Lisp file, the links
@@ -500,7 +505,7 @@ lead somewhere, the two manuals have the same sections and the
 program's version, the PDFs are not older than their LaTeX, and every
 picture that `tools/screenshots.el` takes is shown in each tutorial,
 which have the same sections.
-`test_zenodo.py` (20) collects a deposit from a release made with a
+`test_zenodo.py` (22) collects a deposit from a release made with a
 throwaway key, checks its signatures, and uploads it to a fake Zenodo
 server, with the README as its description and each new version under
 the first.  `test_release.py` (5) checks that the versions agree, that the pinned key

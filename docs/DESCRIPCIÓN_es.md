@@ -1,4 +1,4 @@
-# py-oxytempel 0.1.7: descripción
+# py-oxytempel 0.1.8: descripción
 
 ## Análisis
 
@@ -151,7 +151,7 @@ cada versión.
 
 ## Validación
 
-Hay 105 pruebas en siete archivos, que `tools/test.py` corre en paralelo,
+Hay 107 pruebas en siete archivos, que `tools/test.py` corre en paralelo,
 cada archivo en un proceso propio.  `test_oxygen.py` lee el archivo
 exportado por Oxygen y lo vuelve a escribir idéntico, separa las 56
 plantillas propias de las de fábrica y prueba el lector de variables con
