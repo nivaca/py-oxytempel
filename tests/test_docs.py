@@ -173,6 +173,12 @@ class Manuals(unittest.TestCase):
         self.assertEqual(counts[0], counts[1])
         self.assertGreater(counts[0], 30)
 
+    def test_curly_quotes(self):
+        # Las comillas son siempre “ ”; el estilo spanish de csquotes pone las angulares
+        for path in MANUALS:
+            with self.subTest(file=path.name):
+                self.assertNotRegex(text(path), "style=spanish|[\u00ab\u00bb]")
+
     def test_same_version(self):
         # the manuals say the program's version
         for path in MANUALS:

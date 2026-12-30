@@ -42,7 +42,7 @@
 \SetTracking{ encoding = *, shape = sc }{ 30 }
 \SetTracking[context = notracking, ]{encoding = *}{0}
 
-\usepackage[autostyle=false, style=spanish]{csquotes}
+\usepackage[autostyle=false, style=mexican]{csquotes}
 \usepackage{latexcolors}
 
 \usepackage{graphicx}
@@ -1745,6 +1745,8 @@ opciones viven en el archivo de inicio, o donde las guarde
   un búfer que no visita ningún archivo, \texttt{base-uri()} y
   \texttt{doc()} relativo no tienen de dónde partir: guárdese antes el
   archivo.
+% dos líneas más en esta página: si no, el último párrafo queda solo en otra
+\enlargethispage{2\baselineskip}
 \item[Una importación borró mis cambios] \texttt{import} reemplaza
   \texttt{oxygen.eld}, pero guarda el archivo que reemplazó como
   \texttt{oxygen.eld\textasciitilde{}}: de ahí se recuperan, y antes de

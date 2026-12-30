@@ -7,6 +7,8 @@ in the [releases on GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 ## Unreleased
 
+- The Spanish manual has curly quotes (“ ”), as all the other texts, and no
+  longer angle ones.
 - The Zenodo deposit holds the source of the tag as a `.zip`
   (`py-oxytempel-VERSION-source.zip`, made by `git archive`, manuals
   included), with its signature, a signed `SHA256SUMS` and the public key;

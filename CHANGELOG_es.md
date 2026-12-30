@@ -8,6 +8,8 @@ GitHub](https://github.com/nivaca/py-oxytempel/releases).
 
 ## Sin publicar
 
+- El manual en español lleva comillas inglesas (“ ”), como los demás textos,
+  y ya no angulares.
 - El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
   (`py-oxytempel-VERSIÓN-source.zip`, hecho con `git archive`, con los
   manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes
