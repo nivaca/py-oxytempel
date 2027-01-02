@@ -72,7 +72,7 @@ con 8000 ids, una lectura toma 0,017 s y una tecla 2 ms.
 
 `oxytempel.py` está escrito en Python 3.14, con la biblioteca estándar
 (ElementTree para leer el XML) y, solo para XPath, saxonche (Saxon HE).
-`oxytempel.el` necesita Emacs 29.1 y Tempel.  Son unas 1.300 líneas de
+`oxytempel.el` necesita Emacs 29.1 y Tempel.  Son unas 1300 líneas de
 Python y 820 de Lisp, más las pruebas.
 
 ### El fin de una variable
